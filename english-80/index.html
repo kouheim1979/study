@@ -2203,9 +2203,43 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     const stage = GROWTH_STAGES.find(g => g.id === filter);
     return stage ? GROWTH_ORDER.filter(p => stage.ids.includes(p.id)) : DATA.patterns.filter(p => filter === "all" || !filter || p.catId === filter);
   }
+  const TRAIN_SESSION_LIMIT = 10;
+  function questionKey(ex) {
+    return String(ex.en || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  function nextUniqueQuestion(pool, seen, pick) {
+    const available = pool.map(p => ({...p, examples:p.examples.filter(ex => !seen.has(questionKey(ex)))})).filter(p => p.examples.length);
+    if (!available.length) return null;
+    const item = pick(available);
+    if (!item || !item.example) return null;
+    seen.add(questionKey(item.example));
+    return item;
+  }
   function pickTraining() {
-    const pool = stagePool(state.trainCat, state.trainPid);
-    return STORE.pickAdaptiveExample(pool.length ? pool : DATA.patterns, "all", null);
+    const rawPool = stagePool(state.trainCat, state.trainPid);
+    const pool = rawPool.length ? rawPool : DATA.patterns;
+    const scope = [state.trainMode, state.trainCat, state.trainPid].join("|");
+    let session = state.trainSession;
+    if (!session || session.scope !== scope) {
+      const total = new Set(pool.flatMap(p => p.examples.map(questionKey))).size;
+      session = state.trainSession = {scope, seen:new Set(), limit:Math.min(TRAIN_SESSION_LIMIT,total), finished:false};
+    }
+    if (session.finished || session.seen.size >= session.limit) {
+      session.finished = true;
+      return null;
+    }
+    const item = nextUniqueQuestion(pool, session.seen, p => STORE.pickAdaptiveExample(p,"all",null));
+    if (!item) session.finished = true;
+    return item;
+  }
+  function resetTrainingSession() {
+    state.trainSession = null;
+    state.instantItem = null;
+    state.listenItem = null;
+    state.shadowItem = null;
+  }
+  function trainingComplete(count) {
+    return `<div class="card" style="text-align:center;padding:24px;"><span class="pill success">練習完了</span><h2 class="mt-12">${count}問の練習が終了しました！</h2><p class="muted">学習履歴は保存されています。次の練習は自分で開始できます。</p><div class="grid-2 mt-12"><button class="btn btn-secondary" data-action="back-home">ホームへ</button><button class="btn btn-primary" data-action="train-restart">もう一度練習</button></div></div>`;
   }
   const AUDIO = window.English80Audio;
   const STORE = window.English80Store;
@@ -2268,6 +2302,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     trainMode: "instant", // drill | instant | listening | shadowing
     trainCat: "all",
     trainPid: "",
+    trainSession: null,
     // Drill
     drillTab: "swap", // swap | subject | tense | negative | question
     drillIdx: 0,
@@ -2302,6 +2337,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     walkPhase: "idle", // idle | jp | think | en | repeat
     walkItem: null,
     walkCount: 0,
+    walkSeen: new Set(),
+    walkGeneration: 0,
     walkThinkSec: 5,
     walkRepeatSec: 4,
     walkDurationMin: 30,
@@ -2350,9 +2387,9 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     state.view = view;
     if (opts) Object.assign(state, opts);
     if (view === "train") {
-      if (state.trainMode === "instant" && !state.instantItem) loadNextInstant(false);
-      if (state.trainMode === "listening" && !state.listenItem) loadNextListening();
-      if (state.trainMode === "shadowing" && !state.shadowItem) loadNextShadowing();
+      if (state.trainMode === "instant" && !state.instantItem && !state.trainSession?.finished) loadNextInstant(false);
+      if (state.trainMode === "listening" && !state.listenItem && !state.trainSession?.finished) loadNextListening();
+      if (state.trainMode === "shadowing" && !state.shadowItem && !state.trainSession?.finished) loadNextShadowing();
     }
     updateBottomNav();
     render();
@@ -2645,6 +2682,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         </div>
       </div>
 
+      ${state.trainMode !== "drill" && state.trainSession && !state.trainSession.finished ? `<div class="muted" style="margin-bottom:8px;">問題 ${state.trainSession.seen.size} / ${state.trainSession.limit}</div>` : ""}
       ${body}
     `;
   }
@@ -2661,13 +2699,15 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       ["question", "疑問文"]
     ];
 
+    const drillTotal = state.drillTab === "swap" ? p.examples.length : 1;
+    if (state.drillIdx >= drillTotal) return trainingComplete(drillTotal);
     let activeEn = "";
     let activeTpl = "";
     let activeJp = "";
     let activeExId = "";
 
     if (state.drillTab === "swap") {
-      const ex = p.examples[state.drillIdx % p.examples.length];
+      const ex = p.examples[state.drillIdx];
       activeEn = ex.en;
       activeTpl = ex.tpl;
       activeJp = ex.jp;
@@ -2696,7 +2736,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         </div>
 
         <div style="padding:18px 4px;text-align:center;">
-          ${state.drillTab === "swap" ? `<div class="muted" style="margin-bottom:8px;">入れ替え例文 ${(state.drillIdx % p.examples.length) + 1} / ${p.examples.length}</div>` : `<div class="muted" style="margin-bottom:8px;">応用展開トレーニング</div>`}
+          ${state.drillTab === "swap" ? `<div class="muted" style="margin-bottom:8px;">入れ替え例文 ${state.drillIdx + 1} / ${p.examples.length}</div>` : `<div class="muted" style="margin-bottom:8px;">応用展開トレーニング</div>`}
           <div class="en-sentence-lg">${state.drillTab === "swap" ? renderColoredTemplate(activeTpl) : esc(activeEn)}</div>
           <div style="font-size:15px;color:var(--text-2);margin-top:10px;">${esc(activeJp)}</div>
         </div>
@@ -2734,7 +2774,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     state.instantStartMs = Date.now();
     state.instantRemainMs = state.instantLimit * 1000;
 
-    if (autoStartTimer && state.instantLimit > 0) {
+    if (state.instantItem && autoStartTimer && state.instantLimit > 0) {
       startInstantTimer();
     }
   }
@@ -2790,7 +2830,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
 
   function renderInstantMode() {
-    if (!state.instantItem) loadNextInstant(false);
+    if (!state.instantItem && !state.trainSession?.finished) loadNextInstant(false);
+    if (!state.instantItem) return trainingComplete(state.trainSession?.seen.size || 0);
     const { pattern, example, isUnseen } = state.instantItem;
     const limits = [[3, "3秒"], [5, "5秒"], [10, "10秒"], [0, "無制限"]];
 
@@ -2876,7 +2917,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
 
   function renderListeningMode() {
-    if (!state.listenItem) loadNextListening();
+    if (!state.listenItem && !state.trainSession?.finished) loadNextListening();
+    if (!state.listenItem) return trainingComplete(state.trainSession?.seen.size || 0);
     const { pattern, example } = state.listenItem;
 
     return `
@@ -2927,7 +2969,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
 
   function renderShadowingMode() {
-    if (!state.shadowItem) loadNextShadowing();
+    if (!state.shadowItem && !state.trainSession?.finished) loadNextShadowing();
+    if (!state.shadowItem) return trainingComplete(state.trainSession?.seen.size || 0);
     const { pattern, example } = state.shadowItem;
 
     return `
@@ -3091,6 +3134,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   // ==================== MODE G: WALKING MODE ====================
   function stopWalkingMode() {
     state.walkRunning = false;
+    state.walkGeneration++;
     state.walkPhase = "idle";
     if (state.walkTimerId) { clearTimeout(state.walkTimerId); state.walkTimerId = null; }
     AUDIO.stopAll();
@@ -3099,7 +3143,9 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
 
   async function runWalkingLoop() {
-    if (!state.walkRunning) return;
+    const generation = ++state.walkGeneration;
+    const active = () => state.walkRunning && state.walkGeneration === generation;
+    if (!active()) return;
     if (Date.now() >= state.walkSessionEndAt) {
       stopWalkingMode();
       showToast("ウォーキングセッションが完了しました！");
@@ -3107,32 +3153,34 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       return;
     }
 
-    state.walkItem = STORE.pickAdaptiveExample(DATA.patterns, state.walkCat, null);
+    const pool = stagePool(state.walkCat);
+    state.walkItem = nextUniqueQuestion(pool, state.walkSeen, p => STORE.pickAdaptiveExample(p,"all",null));
+    if (!state.walkItem) { stopWalkingMode(); showToast("出題範囲の全問題が終了しました！"); render(); return; }
     const { pattern, example } = state.walkItem;
 
     // 1. Japanese Prompt
     state.walkPhase = "jp";
     render();
     await AUDIO.speak(example.jp, { lang: "ja-JP", rate: 1.05 });
-    if (!state.walkRunning) return;
+    if (!active()) return;
 
     // 2. Answer Pause
     state.walkPhase = "think";
     render();
     await new Promise((r) => { state.walkTimerId = setTimeout(r, state.walkThinkSec * 1000); });
-    if (!state.walkRunning) return;
+    if (!active()) return;
 
     // 3. English Model Answer
     state.walkPhase = "en";
     render();
     await AUDIO.speak(example.en, { lang: STORE.state.settings.accent, rate: STORE.state.settings.rate });
-    if (!state.walkRunning) return;
+    if (!active()) return;
 
     // 4. Repeat Pause
     state.walkPhase = "repeat";
     render();
     await new Promise((r) => { state.walkTimerId = setTimeout(r, state.walkRepeatSec * 1000); });
-    if (!state.walkRunning) return;
+    if (!active()) return;
 
     state.walkCount += 1;
     STORE.markDrillCompleted(pattern.id, example.id);
@@ -3477,8 +3525,10 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       const trainMode = target.getAttribute("data-train-mode");
       if (trainMode) {
         cleanupActiveTasks();
+        if (state.trainMode === trainMode) return;
         state.trainMode = trainMode;
-        state.instantItem = null; state.listenItem = null; state.shadowItem = null;
+        resetTrainingSession();
+        state.drillIdx = 0; state.drillResult = null;
         if (trainMode === "instant" && !state.instantItem) loadNextInstant(false);
         if (trainMode === "listening" && !state.listenItem) loadNextListening();
         if (trainMode === "shadowing" && !state.shadowItem) loadNextShadowing();
@@ -3487,6 +3537,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       }
       const drillTab = target.getAttribute("data-drill-tab");
       if (drillTab) {
+        if (state.drillTab !== drillTab) state.drillIdx = 0;
         state.drillTab = drillTab;
         state.drillResult = null;
         render();
@@ -3498,7 +3549,9 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.instantLimit = sec;
         STORE.state.settings.instantLimit = sec;
         STORE.save();
-        loadNextInstant(false);
+        if (state.instantTimerId) { clearInterval(state.instantTimerId); state.instantTimerId = null; }
+        state.instantRemainMs = sec * 1000;
+        state.instantStartMs = Date.now();
         render();
         return;
       }
@@ -3543,8 +3596,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.trainMode = "instant";
         state.trainCat = action === "practice-stage" ? target.getAttribute("data-stage") : activeStage().id;
         state.trainPid = "";
-        state.listenItem = null;
-        state.shadowItem = null;
+        resetTrainingSession();
         loadNextInstant(false);
         navigate("train");
       } else if (action === "go-walk") {
@@ -3559,7 +3611,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.trainMode = "drill";
         state.trainPid = target.getAttribute("data-pid");
         state.trainCat = "all";
-        state.instantItem = null; state.listenItem = null; state.shadowItem = null;
+        resetTrainingSession();
         state.drillIdx = 0;
         state.drillTab = "swap";
         state.drillResult = null;
@@ -3568,7 +3620,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.trainMode = "instant";
         state.trainPid = target.getAttribute("data-pid");
         state.trainCat = "all";
-        state.listenItem = null; state.shadowItem = null;
+        resetTrainingSession();
         loadNextInstant(false);
         navigate("train");
       } else if (action === "play-dialogue") {
@@ -3596,6 +3648,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         STORE.save();
         applySettingsToEngine();
         showToast(STORE.state.settings.accent === "en-GB" ? "イギリス英語に切り替えました" : "アメリカ英語に切り替えました");
+        render();
+      } else if (action === "train-restart") {
+        cleanupActiveTasks();
+        resetTrainingSession();
+        state.drillIdx = 0; state.drillResult = null;
         render();
       } else if (action === "drill-prev") {
         state.drillIdx = Math.max(0, state.drillIdx - 1);
@@ -3775,12 +3832,15 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           stopWalkingMode();
           render();
         } else {
+          state.walkSeen = new Set();
+          state.walkCount = 0;
           state.walkRunning = true;
           state.walkSessionEndAt = Date.now() + state.walkDurationMin * 60000;
           state.walkWakeLocked = await AUDIO.requestWakeLock();
           runWalkingLoop();
         }
       } else if (action === "walk-skip") {
+        state.walkGeneration++;
         if (state.walkTimerId) clearTimeout(state.walkTimerId);
         AUDIO.stopSpeaking();
         runWalkingLoop();
@@ -3810,8 +3870,10 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.studyScene = e.target.value;
         render();
       } else if (e.target.id === "trainCatSelect") {
+        cleanupActiveTasks();
         state.trainCat = e.target.value;
         state.trainPid = "";
+        resetTrainingSession();
         state.drillIdx = 0;
         state.drillResult = null;
         state.instantItem = null;
@@ -3828,7 +3890,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         showToast(`再生速度を ${STORE.state.settings.rate}x に設定しました`);
       } else if (e.target.id === "drillPatternSelect") {
         state.trainPid = e.target.value;
-        state.instantItem = null; state.listenItem = null; state.shadowItem = null;
+        resetTrainingSession();
         state.drillIdx = 0;
         state.drillResult = null;
         render();
