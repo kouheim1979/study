@@ -3524,8 +3524,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       }
       const trainMode = target.getAttribute("data-train-mode");
       if (trainMode) {
-        cleanupActiveTasks();
         if (state.trainMode === trainMode) return;
+        cleanupActiveTasks();
         state.trainMode = trainMode;
         resetTrainingSession();
         state.drillIdx = 0; state.drillResult = null;
