@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0071E3">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ENGLISH 80">
@@ -123,6 +123,7 @@ button {
   top: 0;
   z-index: 40;
   height: var(--header-h);
+  background: var(--surface);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -204,6 +205,7 @@ button {
   z-index: 45;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -986,6 +988,94 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .growth-group-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0 12px}
 .mot-map{scroll-margin-top:calc(var(--header-h) + 12px)}
 @media(max-width:600px){.growth-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.growth-step-name{font-size:13px}.growth-step{padding:11px}.growth-step.current{padding:10px}}
+
+/* ===== Brush-up: mobile polish, instant flow, chat helpers ===== */
+/* Tabs never truncate: they size to their labels and wrap to a 2nd row on very narrow screens */
+.seg-bar{display:flex;flex-wrap:wrap;gap:4px}
+.seg-btn{flex:1 1 auto;white-space:nowrap;padding:9px 8px}
+@media(max-width:420px){.seg-btn{font-size:12.5px;padding:9px 5px}}
+.streak-pill{white-space:nowrap}
+@media(max-width:360px){.brand>span:last-child{display:none}}
+.btn{line-height:1.3;text-align:center}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-lg{min-height:54px;font-size:16px;padding:12px 24px}
+.btn-ghost{background:none;border:0;box-shadow:none;color:var(--accent);font-weight:700;min-height:40px;padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+.btn-ng{background:var(--danger-soft);color:var(--danger);box-shadow:0 2px 0 var(--border)}
+.btn-recording,.icon-btn.recording{background:#dc2626;color:#fff;box-shadow:none;animation:micPulse 1.3s infinite}
+.text-success{color:var(--success)}.text-danger{color:var(--danger)}.text-warn{color:var(--warn)}
+h1,h2,.section-title,.btn,.seg-btn,.mot-heading,.prompt-jp,.start-gate-title{word-break:auto-phrase}
+.train-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.train-controls>select{flex:1 1 220px;width:auto;min-height:40px;padding:6px 10px}
+.train-audio select{width:auto;min-height:40px;padding:4px 8px}
+.focus-chip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1 1 220px}
+.session-progress{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:13px;font-weight:700;color:var(--text-2)}
+.session-progress .bar-track{flex:1;height:6px;background:var(--border)}
+.limit-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip-group{display:inline-flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:12px}
+.chip{min-height:34px;padding:4px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--text-2)}
+.chip.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm)}
+.prompt-block{text-align:center;padding:18px 4px 16px}
+.prompt-jp{font-size:22px;font-weight:800;margin-top:8px;line-height:1.45}
+.start-gate{text-align:center;padding:22px 6px 6px;display:grid;gap:12px;justify-items:center}
+.start-gate-title{font-size:17px;font-weight:800}
+.start-steps{text-align:left;margin:4px 0 0;padding-left:20px;color:var(--text-3);font-size:12.5px;line-height:1.75}
+.timer-fill.paused{background:var(--success)}
+.result-box{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:14px}
+.reveal-box{text-align:center}
+.self-grade .btn{min-height:54px;font-size:15px}
+.issue-list{display:grid;gap:4px;font-size:13px;color:var(--danger);font-weight:600}
+.diff-line{line-height:1.9;overflow-wrap:anywhere}
+.complete-card{text-align:center;padding:24px}
+.complete-score{margin-top:10px;font-size:15px;color:var(--text-2)}
+.complete-score strong{font-size:34px;color:var(--accent);letter-spacing:-.03em}
+.drill-head-row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.drill-pattern{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.drill-head-row select{width:auto;max-width:100%;min-height:38px;padding:5px 8px}
+.drill-stage{padding:18px 4px;text-align:center}
+.drill-jp{font-size:15px;color:var(--text-2);margin-top:10px}
+.reveal-slot{width:100%;padding:18px;border:1.5px dashed var(--border-strong);border-radius:14px;color:var(--text-3);font-size:13px;line-height:1.7}
+.reveal-slot strong{color:var(--accent);font-size:15px}
+.listen-stage{text-align:center;padding:20px 4px 16px}
+.shadow-stage{text-align:center;padding:22px 6px}
+.hidden-sentence{padding:18px;border:1px dashed var(--border-strong);border-radius:12px}
+.study-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.study-actions>:last-child{grid-column:1 / -1;justify-self:start}
+.example-actions{display:flex;gap:6px;flex-shrink:0}
+.examples-head{flex-wrap:wrap}
+.is-playing{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px;background:var(--accent-soft)}
+.next-card{display:block;width:100%;text-align:left;cursor:pointer}
+.next-card-body{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.next-card-body>span{display:grid;gap:2px}
+.next-card-body strong{font-size:18px}
+.review-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-color:var(--warn)}
+.scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scenario-patterns{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.scenario-patterns span{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:7px;padding:2px 7px}
+.bubble-jp{font-size:13px;color:var(--text-2);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border-strong)}
+.bubble-tools{display:flex;gap:6px;margin-top:6px}
+.bubble-tools button{font-size:12px;font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px 10px;min-height:30px;display:inline-flex;align-items:center;gap:4px}
+.bubble-tools button svg{width:12px;height:12px}
+.bubble.typing{display:flex;gap:5px;align-items:center;min-height:42px}
+.bubble.typing span{width:7px;height:7px;border-radius:50%;background:var(--text-3);animation:typing 1s infinite}
+.bubble.typing span:nth-child(2){animation-delay:.15s}.bubble.typing span:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,100%{opacity:.3}50%{opacity:1}}
+.chat-input-row{display:flex;gap:8px;align-items:center}
+.chat-input-row .input-field{flex:1;min-width:0}
+.chat-hint{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.chat-end{background:var(--success-soft);border-radius:14px;padding:14px;text-align:center}
+.chat-list-head{flex-wrap:wrap}
+.result-box,.example-row,.dialogue-line{scroll-margin-top:calc(var(--header-h) + 12px);scroll-margin-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 12px)}
+@media(max-width:600px){
+ .scenario-grid{grid-template-columns:1fr}
+ .prompt-jp{font-size:20px}
+ /* iOS Safari zooms into form controls under 16px */
+ .input-field,select.input-field{font-size:16px!important}
+ .train-controls>select,.focus-chip{flex-basis:100%}
+ .train-audio{margin-left:auto}
+}
+/* Dark mode: white text needs the deep accent, not the light one */
+[data-theme="dark"] .bubble.user{background:#5145db}
+@media(prefers-reduced-motion:reduce){.btn-recording,.icon-btn.recording,.mic-btn.recording,.bubble.typing span{animation:none}}
 </style>
 </head>
 <body>
@@ -1037,10 +1127,40 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         </select>
       </div>
 
+      <div class="grid-2 mt-12">
+        <div>
+          <label class="muted" for="setGoal">1日の目標</label>
+          <select id="setGoal" class="input-field mt-8">
+            <option value="5">5分</option>
+            <option value="10">10分</option>
+            <option value="15">15分</option>
+            <option value="20">20分</option>
+            <option value="30">30分</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted" for="setSession">1回の問題数</label>
+          <select id="setSession" class="input-field mt-8">
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="20">20問</option>
+          </select>
+        </div>
+      </div>
+
       <div class="mt-12">
-        <label class="muted">AI英会話 サーバープロキシURL（任意）</label>
+        <label class="muted" for="setTheme">画面の明るさ</label>
+        <select id="setTheme" class="input-field mt-8">
+          <option value="auto">端末の設定に合わせる</option>
+          <option value="light">ライト</option>
+          <option value="dark">ダーク</option>
+        </select>
+      </div>
+
+      <div class="mt-12">
+        <label class="muted" for="setProxyUrl">AI英会話 サーバープロキシURL（任意）</label>
         <input type="url" id="setProxyUrl" class="input-field mt-8" placeholder="https://your-worker.example.com/api/chat">
-        <div class="muted mt-8">※ セキュリティのためGemini APIキーはHTML/JSに埋め込みません。未設定でも全10場面のオフラインAI会話が動作します。</div>
+        <div class="muted mt-8">※ セキュリティのためAPIキーはHTML/JSに埋め込みません。未設定でも全10場面のオフライン会話（台本型）が動作します。</div>
       </div>
 
       <button class="btn btn-primary btn-block mt-16" id="saveSettingsBtn">設定を保存</button>
@@ -1077,7 +1197,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     "they're": "they are", "that's": "that is", "there's": "there is",
     "what's": "what is", "who's": "who is", "let's": "let us",
     "don't": "do not", "doesn't": "does not", "didn't": "did not",
-    "won't": "will not", "wouldn't": "would not", "can't": "cannot",
+    "won't": "will not", "wouldn't": "would not", "can't": "can not", "cannot": "can not", "shan't": "shall not",
     "couldn't": "could not", "shouldn't": "should not", "isn't": "is not",
     "aren't": "are not", "wasn't": "was not", "weren't": "were not",
     "haven't": "have not", "hasn't": "has not", "hadn't": "had not",
@@ -1095,16 +1215,68 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     "mobile": "phone", "laptop": "computer", "email": "mail", "draft": "file"
   };
 
+  // "'s" / "'d" depend on the next word: it's been → it has been, you'd better → you had better
+  const HAS_NEXT = new Set(["been", "got", "gotten", "had"]);
+  const HAD_NEXT = new Set(["better", "been", "had"]);
+  const S_CONTRACTIONS = new Set(["it's", "he's", "she's", "that's", "there's", "what's", "who's", "where's", "how's", "here's"]);
+  const NEGATIONS = new Set(["not", "never", "no", "nobody", "nothing", "none", "neither", "nor", "nowhere"]);
+
+  const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+  const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  const ORDINAL_SPECIAL = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
+
+  function numberToWords(n) {
+    if (n < 20) return ONES[n];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
+    if (n < 1000) return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + numberToWords(n % 100) : "");
+    if (n < 1000000) return numberToWords(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + numberToWords(n % 1000) : "");
+    return String(n);
+  }
+
+  function ordinalToWords(n) {
+    const words = numberToWords(n).split(" ");
+    const last = words.pop();
+    const ord = ORDINAL_SPECIAL[last] || (last.endsWith("y") ? last.slice(0, -1) + "ieth" : last + "th");
+    return words.concat(ord).join(" ");
+  }
+
+  // Speech recognition (esp. iOS) writes "6", "10 minutes", "6:30" where the model answer says "six", "ten minutes"
+  function spellNumbers(token) {
+    let m = token.match(/^(\d{1,6})$/);
+    if (m) return numberToWords(parseInt(m[1], 10));
+    m = token.match(/^(\d{1,6})(st|nd|rd|th)$/);
+    if (m) return ordinalToWords(parseInt(m[1], 10));
+    return token;
+  }
+
+  function expandWord(w, next) {
+    if (S_CONTRACTIONS.has(w)) return w.slice(0, -2) + (HAS_NEXT.has(next) ? " has" : " is");
+    if (/^(i|you|he|she|we|they|it|that|there|who)'d$/.test(w)) return w.slice(0, -2) + (HAD_NEXT.has(next) ? " had" : " would");
+    if (CONTRACTIONS[w]) return CONTRACTIONS[w];
+    if (/^[a-z]+'ll$/.test(w)) return w.slice(0, -3) + " will";
+    if (/^[a-z]+'re$/.test(w)) return w.slice(0, -3) + " are";
+    if (/^[a-z]+'ve$/.test(w)) return w.slice(0, -3) + " have";
+    if (/^[a-z]+n't$/.test(w)) return w.slice(0, -3) + " not";
+    return w;
+  }
+
   function normalizeText(str) {
     let s = (str || "")
       .toLowerCase()
-      .replace(/[’‘`]/g, "'")
+      .replace(/[’‘`´＇]/g, "'")
+      .replace(/(\d{1,2}):00\b/g, "$1")
+      .replace(/(\d{1,2}):(\d{2})\b/g, "$1 $2")
+      .replace(/\$(\d+)/g, "$1 dollars")
+      .replace(/(\d)\s*%/g, "$1 percent")
+      .replace(/&/g, " and ")
       .replace(/[—–-]/g, " ")
       .replace(/[^a-z0-9'\s]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     if (!s) return "";
-    const expanded = s.split(" ").map((w) => CONTRACTIONS[w] || w).join(" ");
+    const words = s.split(" ").map(spellNumbers).join(" ").split(" ");
+    const expanded = words.map((w, i) => expandWord(w, words[i + 1])).join(" ");
     return expanded.replace(/'/g, "").replace(/\s+/g, " ").trim();
   }
 
@@ -1127,6 +1299,9 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       this._speechToken = 0;
       this._activeUtterance = null;
       this._recognition = null;
+      this._listenToken = 0;
+      this._listenWatchdog = null;
+      this.maxListenMs = 12000;
       this._wakeLock = null;
       this._autoPlayStop = false;
 
@@ -1192,10 +1367,18 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       }
     }
 
-    stopListening() {
+    // graceful=true: stop and still deliver what was heard (onEnd). false: abort silently.
+    stopListening(graceful) {
+      const rec = this._recognition;
+      if (graceful && rec) {
+        try { rec.stop(); } catch (_) {}
+        return;
+      }
+      this._listenToken += 1;
       this.isListening = false;
-      if (this._recognition) {
-        try { this._recognition.onresult = null; this._recognition.onerror = null; this._recognition.onend = null; this._recognition.abort(); } catch (_) {}
+      if (this._listenWatchdog) { clearTimeout(this._listenWatchdog); this._listenWatchdog = null; }
+      if (rec) {
+        try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } catch (_) {}
         this._recognition = null;
       }
     }
@@ -1247,10 +1430,12 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
             utter.onend = () => finish(true);
             utter.onerror = () => finish(false);
 
-            // Safety watchdog in case iOS Safari drops onend
-            const maxMs = Math.max(4000, Math.min(25000, text.length * 140 / Math.max(0.5, rate)));
+            // Safety watchdog in case iOS Safari drops onend (generous so long Japanese prompts are not cut off)
+            const perChar = lang.startsWith("ja") ? 230 : 95;
+            const maxMs = Math.max(3500, Math.min(40000, 1800 + text.length * perChar / Math.max(0.5, rate)));
             setTimeout(() => finish(true), maxMs);
 
+            try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (_) {}
             window.speechSynthesis.speak(utter);
           } catch (_) {
             this.isSpeaking = false;
@@ -1282,22 +1467,43 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
 
       // Strict mutex: stop TTS first and wait 180ms for iOS audio session switch
       if (this.isSpeaking) this.stopSpeaking();
-      if (this.isListening) this.stopListening();
+      if (this.isListening || this._recognition) this.stopListening(false);
+
+      const token = ++this._listenToken;
+      this.isListening = true; // reserve now so the UI shows the recording state immediately
 
       setTimeout(() => {
+        if (token !== this._listenToken) return;
+        let rec = null;
+        let finalTranscript = "";
+        let lastHeard = "";
+        let errorCode = "";
+        let done = false;
+
+        // Exactly one terminal callback: onEnd(text) when anything was heard, otherwise onError(code)
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (this._listenWatchdog) { clearTimeout(this._listenWatchdog); this._listenWatchdog = null; }
+          if (token === this._listenToken) {
+            this.isListening = false;
+            this._recognition = null;
+          }
+          // iOS Safari sometimes ends without marking a result final: fall back to the last interim text
+          const text = (finalTranscript || lastHeard).trim();
+          if (text) { if (cb.onEnd) cb.onEnd(text); }
+          else if (cb.onError) cb.onError(errorCode || "no-speech");
+          else if (cb.onEnd) cb.onEnd("");
+        };
+
         try {
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          const rec = new SR();
+          rec = new SR();
           rec.lang = this.accent;
           rec.interimResults = true;
           rec.continuous = false;
-          rec.maxAlternatives = 3;
-
+          rec.maxAlternatives = 1;
           this._recognition = rec;
-          this.isListening = true;
-          if (cb.onStart) cb.onStart();
-
-          let finalTranscript = "";
 
           rec.onresult = (event) => {
             let interim = "";
@@ -1309,26 +1515,25 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
                 interim += res[0].transcript;
               }
             }
-            if (cb.onInterim) cb.onInterim((finalTranscript + " " + interim).trim());
+            lastHeard = (finalTranscript + " " + interim).trim();
+            if (cb.onInterim) cb.onInterim(lastHeard);
           };
-
           rec.onerror = (event) => {
-            this.isListening = false;
-            this._recognition = null;
-            if (cb.onError) cb.onError(event.error || "speech-error");
+            errorCode = (event && event.error) || "speech-error";
+            if (errorCode === "not-allowed" || errorCode === "service-not-allowed" || errorCode === "audio-capture") finish();
           };
-
-          rec.onend = () => {
-            this.isListening = false;
-            this._recognition = null;
-            if (cb.onEnd) cb.onEnd(finalTranscript.trim());
-          };
+          rec.onend = finish;
 
           rec.start();
+          if (cb.onStart) cb.onStart();
+          // Watchdog: some iOS versions never fire onend after silence
+          this._listenWatchdog = setTimeout(() => {
+            try { rec.stop(); } catch (_) {}
+            setTimeout(finish, 1500);
+          }, this.maxListenMs);
         } catch (err) {
-          this.isListening = false;
-          this._recognition = null;
-          if (cb.onError) cb.onError("start-failed");
+          errorCode = "start-failed";
+          finish();
         }
       }, 180);
 
@@ -1354,11 +1559,17 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       }
     }
 
-    // Flexible semantic + word-level comparison (supports contractions & natural alternatives)
-    evaluateAnswer(userInput, primaryEn, alts) {
+    // Flexible semantic + word-level comparison (supports contractions & natural alternatives).
+    // Strict where meaning flips: negation must match, and the model answer's fixed pattern part
+    // (the [[...]] segments of opts.tpl) must be present.
+    evaluateAnswer(userInput, primaryEn, alts, opts) {
+      const options = opts || {};
       const candidates = [primaryEn].concat(Array.isArray(alts) ? alts : []);
       const userTokens = tokenize(userInput);
       const userCanon = userTokens.map(canonicalToken);
+      const userNegated = userTokens.some((t) => NEGATIONS.has(t));
+      const fixedText = String(options.tpl || "").match(/\[\[(.*?)\]\]/g);
+      const fixedCanon = fixedText ? tokenize(fixedText.map((s) => s.slice(2, -2)).join(" ")).map(canonicalToken) : [];
 
       if (!userTokens.length) {
         return {
@@ -1366,12 +1577,13 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           score: 0,
           bestTarget: primaryEn,
           diff: primaryEn.split(" ").map((w) => ({ word: w, matched: false })),
-          missedWords: tokenize(primaryEn),
-          matchType: "empty"
+          missedWords: [], // nothing was said: don't count every word as "weak"
+          matchType: "empty",
+          issues: []
         };
       }
 
-      let best = null;
+      const results = [];
 
       for (let ci = 0; ci < candidates.length; ci++) {
         const target = candidates[ci];
@@ -1387,7 +1599,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
             bestTarget: target,
             diff: rawWords.map((w) => ({ word: w, matched: true })),
             missedWords: [],
-            matchType: ci === 0 ? "exact" : "alternative"
+            matchType: ci === 0 ? "exact" : "alternative",
+            issues: []
           };
         }
 
@@ -1396,10 +1609,15 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         const diff = [];
         const missedWords = [];
         let matchedCount = 0;
+        let tokenPos = 0;
 
         for (let i = 0; i < rawWords.length; i++) {
           const rw = rawWords[i];
-          const subTokens = tokenize(rw).map(canonicalToken);
+          // Take this word's tokens from the whole-sentence tokenization so context rules apply
+          // ("It's been" → it has been). Token counts never depend on context.
+          const tokenCount = tokenize(rw).length;
+          const subTokens = targetCanon.slice(tokenPos, tokenPos + tokenCount);
+          tokenPos += tokenCount;
           let ok = true;
           for (let j = 0; j < subTokens.length; j++) {
             const idx = pool.indexOf(subTokens[j]);
@@ -1422,20 +1640,42 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         const precision = userTokens.length ? Math.min(1, matchedCount / userTokens.length) : 0;
         const f1 = (recall + precision) > 0 ? (2 * recall * precision) / (recall + precision) : 0;
         const score = Math.round(f1 * 100);
+        const closeEnough = score >= 78 || (missedWords.length === 0 && recall >= 0.72);
 
-        if (!best || score > best.score) {
-          best = {
-            passed: score >= 78 || (missedWords.length === 0 && recall >= 0.72),
-            score,
-            bestTarget: target,
-            diff,
-            missedWords,
-            matchType: score >= 78 ? (ci === 0 ? "near" : "alternative") : "partial"
-          };
+        const issues = [];
+        const targetNegated = targetTokens.some((t) => NEGATIONS.has(t));
+        if (targetNegated !== userNegated) {
+          issues.push(targetNegated
+            ? "否定（not / never など）が抜けています。意味が逆になります。"
+            : "模範解答にない否定（not / never など）が入っています。意味が逆になります。");
         }
+        if (ci === 0 && fixedCanon.length) {
+          const bag = userCanon.slice();
+          const missingFixed = fixedCanon.filter((t) => {
+            const k = bag.indexOf(t);
+            if (k < 0) return true;
+            bag.splice(k, 1);
+            return false;
+          });
+          if (missingFixed.length) {
+            issues.push(`構文の固定部分「${fixedText.map((s) => s.slice(2, -2)).join(" … ")}」が使えていません。`);
+          }
+        }
+
+        results.push({
+          passed: closeEnough && !issues.length,
+          score,
+          bestTarget: target,
+          diff,
+          missedWords,
+          matchType: issues.length ? "issue" : closeEnough ? (ci === 0 ? "near" : "alternative") : "partial",
+          issues
+        });
       }
 
-      return best;
+      // A passing alternative wins; otherwise grade against the model answer itself
+      const passing = results.filter((r) => r.passed).sort((a, b) => b.score - a.score);
+      return passing[0] || results[0];
     }
   }
 
@@ -1463,12 +1703,13 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     return {
       version: 1,
       settings: {
-        theme: "light",
+        theme: "auto", // auto (follow the device) | light | dark
         accent: "en-US",
         rate: 1.0,
         instantLimit: 5,
         aiProxyUrl: "",
-        dailyGoal: 15
+        dailyGoal: 15,
+        sessionSize: 10
       },
       patterns: {}, // pid -> { level, attempts, correct, totalTimeMs, timedCount, seenIds[], passedIds[], unseenPassedIds[], intervalIdx, nextReviewAt, lastPracticedAt }
       weakWords: {}, // word -> missCount
@@ -1576,7 +1817,57 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     recordAttempt(opts) {
       // opts: { pid, exampleId, passed, timeMs, missedWords, mode }
       const ps = this.getPatternState(opts.pid);
-      const isUnseen = opts.exampleId && !ps.seenIds.includes(opts.exampleId);
+      // Remember the pre-attempt state so a misrecognised answer can be re-graded (reviseLastAttempt)
+      this._lastAttempt = { pid: opts.pid, before: JSON.parse(JSON.stringify(ps)), opts: Object.assign({}, opts), dayKey: todayKey() };
+      const out = this._applyAttempt(ps, opts);
+
+      if (Array.isArray(opts.missedWords)) {
+        opts.missedWords.forEach((w) => {
+          if (w && w.length > 1) {
+            this.state.weakWords[w] = (this.state.weakWords[w] || 0) + 1;
+          }
+        });
+      }
+
+      const d = this._ensureDay();
+      if (opts.mode === "instant") {
+        d.instantTotal += 1;
+        if (opts.passed) d.instantCorrect += 1;
+      }
+      d.xp += opts.passed ? 15 : 5;
+      this.addSpeechCount(1);
+      this.save();
+      return out;
+    }
+
+    // Flip the verdict of the most recent attempt (e.g. speech recognition misheard a correct answer)
+    reviseLastAttempt(passed) {
+      const last = this._lastAttempt;
+      if (!last || !!last.opts.passed === !!passed) return null;
+      const ps = JSON.parse(JSON.stringify(last.before));
+      this.state.patterns[last.pid] = ps;
+      const opts = Object.assign({}, last.opts, { passed: !!passed });
+      const out = this._applyAttempt(ps, opts);
+
+      if (passed && Array.isArray(last.opts.missedWords)) {
+        last.opts.missedWords.forEach((w) => {
+          if (w && w.length > 1 && this.state.weakWords[w]) {
+            this.state.weakWords[w] -= 1;
+            if (this.state.weakWords[w] <= 0) delete this.state.weakWords[w];
+          }
+        });
+      }
+      const d = this._ensureDay(last.dayKey);
+      const sign = passed ? 1 : -1;
+      if (last.opts.mode === "instant") d.instantCorrect = Math.max(0, (d.instantCorrect || 0) + sign);
+      d.xp = Math.max(0, (d.xp || 0) + sign * 10);
+      last.opts = opts;
+      this.save();
+      return out;
+    }
+
+    _applyAttempt(ps, opts) {
+      const isUnseen = !!opts.exampleId && !ps.seenIds.includes(opts.exampleId);
 
       ps.attempts += 1;
       if (opts.passed) ps.correct += 1;
@@ -1592,14 +1883,6 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         if (isUnseen && !ps.unseenPassedIds.includes(opts.exampleId)) {
           ps.unseenPassedIds.push(opts.exampleId);
         }
-      }
-
-      if (Array.isArray(opts.missedWords)) {
-        opts.missedWords.forEach((w) => {
-          if (w && w.length > 1) {
-            this.state.weakWords[w] = (this.state.weakWords[w] || 0) + 1;
-          }
-        });
       }
 
       // Compute mastery level (never promote to Lv.4/5 from memorizing a single sentence!)
@@ -1628,15 +1911,6 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       const multiplier = acc < 0.6 ? 0.5 : (ps.level >= 5 ? 1.2 : 1.0);
       ps.nextReviewAt = Date.now() + Math.round(days * multiplier * 86400000);
       ps.lastPracticedAt = Date.now();
-
-      const d = this._ensureDay();
-      if (opts.mode === "instant") {
-        d.instantTotal += 1;
-        if (opts.passed) d.instantCorrect += 1;
-      }
-      d.xp += opts.passed ? 15 : 5;
-      this.addSpeechCount(1);
-      this.save();
 
       return { isUnseen, level: ps.level, nextDays: Math.max(1, Math.round(days * multiplier)) };
     }
@@ -1820,8 +2094,9 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     }
 
     importJSON(raw) {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object" || !parsed.patterns) {
+      const parsed = JSON.parse(raw, (k, v) => (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v);
+      if (!parsed || typeof parsed !== "object" || !parsed.patterns || typeof parsed.patterns !== "object" ||
+          (parsed.daily && typeof parsed.daily !== "object")) {
         throw new Error("Invalid ENGLISH 80 backup file");
       }
       this.state = Object.assign(defaultState(), parsed, {
@@ -1847,18 +2122,25 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
 (function () {
   "use strict";
 
+  // Offline scenario scripts. Each AI line has a Japanese translation and a sample reply ("hint")
+  // that uses the scenario's target patterns, so learners who freeze can still keep the talk going.
+  // ack = short reaction placed before the next line ([English, Japanese]).
   const SCENARIOS = [
     {
       id: "travel",
       title: "海外旅行",
       role: "現地観光案内所のスタッフ",
       targetPids: ["P31", "P33", "P12", "P71"],
-      opening: "Welcome to the City Visitor Center! How can I help you plan your day?",
+      opening: {
+        en: "Welcome to the City Visitor Center! How can I help you plan your day?",
+        jp: "シティ観光案内所へようこそ！今日の計画づくりをお手伝いしますよ。",
+        hint: "I'd like to see the old town. Do you know a good walking route?"
+      },
       turns: [
-        "Great choice! Do you prefer walking around historic neighborhoods or visiting museums?",
-        "By train, it takes about twenty minutes from here. Would you like a map or local restaurant tips?",
-        "There's a wonderful local market near the harbor. Anything else I can help you with today?",
-        "Have an amazing trip! Feel free to stop by again if you need anything."
+        { ack: ["Sure!", "もちろんです！"], en: "Do you prefer walking around historic neighborhoods or visiting museums?", jp: "歴史ある街並みの散策と美術館めぐりなら、どちらがお好きですか？", hint: "It depends on the weather. How long does it take to get to the museum?" },
+        { ack: ["Let me see.", "そうですね。"], en: "By train, it takes about twenty minutes from here. Would you like a map or some local restaurant tips?", jp: "ここから電車で20分ほどです。地図と地元のレストラン情報、どちらがいいですか？", hint: "I'd like some restaurant tips. Do you know a good place for lunch?" },
+        { ack: ["Of course.", "もちろんです。"], en: "There's a wonderful local market near the harbor. Is there anything else I can help you with today?", jp: "港の近くにすてきな地元の市場がありますよ。ほかに何かお手伝いできることはありますか？", hint: "No, that's all. Thank you so much for your help!" },
+        { ack: ["My pleasure.", "どういたしまして。"], en: "Have an amazing trip! Feel free to stop by again if you need anything.", jp: "すてきな旅を！何かあれば、また気軽に寄ってくださいね。" }
       ]
     },
     {
@@ -1866,12 +2148,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "海外出張",
       role: "海外パートナー企業の担当者",
       targetPids: ["P01", "P16", "P55", "P77"],
-      opening: "Welcome to our London office! How was your flight from Tokyo?",
+      opening: {
+        en: "Welcome to our London office! How was your flight from Tokyo?",
+        jp: "ロンドンオフィスへようこそ！東京からのフライトはいかがでしたか？",
+        hint: "It was long, but I'm fine. I'm looking forward to working with you."
+      },
       turns: [
-        "Glad you made it safely. Have you had a chance to settle into your hotel yet?",
-        "We're scheduled to meet the product team at two. Would you like coffee or tea before we start?",
-        "Sounds good! Let's review the main goals for this week's visit. What's your top priority?",
-        "That's super clear. I'm really looking forward to working together over the next few days!"
+        { ack: ["Glad to hear that.", "それはよかったです。"], en: "Have you had a chance to settle into your hotel yet?", jp: "もうホテルで落ち着く時間はありましたか？", hint: "Not yet. I'm supposed to check in at six." },
+        { ack: ["No problem.", "問題ありませんよ。"], en: "We're scheduled to meet the product team at two. Would you like coffee or tea before we start?", jp: "2時に製品チームと打ち合わせの予定です。始める前にコーヒーか紅茶はいかがですか？", hint: "Coffee, please. As soon as the meeting ends, I'll send a report to Tokyo." },
+        { ack: ["Sounds good!", "いいですね！"], en: "Let's review the main goals for this week's visit. What's your top priority?", jp: "今週の訪問の主な目標を確認しましょう。最優先事項は何ですか？", hint: "The launch schedule. I'm supposed to finalize it by Friday." },
+        { ack: ["That's very clear.", "とてもよくわかりました。"], en: "I'm really looking forward to working together over the next few days!", jp: "これから数日間、一緒に仕事ができるのを本当に楽しみにしています！" }
       ]
     },
     {
@@ -1879,12 +2165,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "英語会議",
       role: "プロジェクトマネージャー",
       targetPids: ["P21", "P22", "P28", "P72"],
-      opening: "Thanks everyone for joining today's sync. Before we lock in next Friday's launch, what's your honest take on the schedule?",
+      opening: {
+        en: "Thanks for joining today's sync. Before we lock in next Friday's launch, what's your honest take on the schedule?",
+        jp: "今日の定例に参加してくれてありがとう。来週金曜のリリースを確定する前に、スケジュールについて率直な意見を聞かせてください。",
+        hint: "I don't think Friday is realistic. I think we need one more week."
+      },
       turns: [
-        "That's a fair point. What do you think is our biggest risk if we launch on Friday?",
-        "Good catch. How about we run a quick user test on Wednesday before deciding?",
-        "Agreed. Could you share a brief summary of your action items before we wrap up?",
-        "Awesome, thanks for the clear input. Let's reconnect tomorrow morning!"
+        { ack: ["That's a fair point.", "もっともな意見ですね。"], en: "What do you think is our biggest risk if we launch on Friday?", jp: "金曜にリリースした場合、一番のリスクは何だと思いますか？", hint: "I think testing is the biggest risk. What if we find a serious bug?" },
+        { ack: ["Good catch.", "いい指摘です。"], en: "How about we run a quick user test on Wednesday before deciding?", jp: "決める前に、水曜に簡単なユーザーテストをするのはどうでしょう？", hint: "I agree with you. That's a good idea." },
+        { ack: ["Great.", "よかった。"], en: "Could you share a brief summary of your action items before we wrap up?", jp: "終わる前に、あなたの担当タスクを簡単にまとめてもらえますか？", hint: "Sure. I'll prepare the test plan and share it by Tuesday." },
+        { ack: ["Perfect, thanks for the clear input.", "完璧です。わかりやすい意見をありがとう。"], en: "Let's reconnect tomorrow morning!", jp: "また明日の朝に話しましょう！" }
       ]
     },
     {
@@ -1892,12 +2182,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "ホテル",
       role: "ホテルのフロントスタッフ",
       targetPids: ["P12", "P32", "P39", "P43"],
-      opening: "Good evening and welcome to Harbor View Hotel. Are you checking in today?",
+      opening: {
+        en: "Good evening, and welcome to Harbor View Hotel. Are you checking in today?",
+        jp: "こんばんは、ハーバービューホテルへようこそ。本日チェックインですか？",
+        hint: "Yes, I'd like to check in. My name is Sato."
+      },
       turns: [
-        "I've found your reservation for three nights. Would you prefer a high-floor room or closer to the elevator?",
-        "Certainly! Breakfast is served from six-thirty to ten on the second floor. Do you have any questions about the facilities?",
-        "Here are your key cards for room 1204. Is there anything else I can arrange for your stay?",
-        "Enjoy your stay with us, and please call the front desk anytime you need assistance."
+        { ack: ["Thank you.", "ありがとうございます。"], en: "I've found your reservation for three nights. Would you prefer a room on a high floor, or one near the elevator?", jp: "3泊のご予約を確認しました。高層階のお部屋とエレベーター近くのお部屋、どちらがよろしいですか？", hint: "A high floor, please. I was wondering if I could have a quiet room." },
+        { ack: ["Certainly!", "かしこまりました！"], en: "Breakfast is served from six-thirty to ten on the second floor. Do you have any questions about the facilities?", jp: "朝食は2階で6時半から10時までです。施設について何かご質問はありますか？", hint: "Could you tell me where the gym is? Can I use it at night?" },
+        { ack: ["Sure, it's all in this guide.", "はい、すべてこちらのご案内に載っています。"], en: "Here are your key cards for room 1204. Is there anything else I can arrange for your stay?", jp: "こちらが1204号室のカードキーです。ご滞在中、ほかに手配できることはありますか？", hint: "I was wondering if I could get a late checkout on Friday." },
+        { ack: ["I'll make a note of that.", "承りました。"], en: "Enjoy your stay with us, and please call the front desk anytime you need help.", jp: "どうぞごゆっくりお過ごしください。何かあればいつでもフロントにお電話ください。" }
       ]
     },
     {
@@ -1905,12 +2199,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "レストラン",
       role: "レストランのサーバー",
       targetPids: ["P12", "P35", "P43", "P24"],
-      opening: "Good evening! Welcome to Bistro Olive. Do you have a reservation, or just a table for today?",
+      opening: {
+        en: "Good evening! Welcome to Bistro Olive. Do you have a reservation, or would you like a table for today?",
+        jp: "こんばんは！ビストロ・オリーブへようこそ。ご予約はありますか？それとも本日のお席をご用意しましょうか？",
+        hint: "I don't have a reservation. Can I get a table for two?"
+      },
       turns: [
-        "Right this way! Here are your menus. Can I start you off with something to drink?",
-        "Today's special is grilled sea bass with seasonal vegetables. Are you ready to order, or do you need a few more minutes?",
-        "Excellent choice! Any food allergies or preferences I should let the kitchen know about?",
-        "Got it, I'll put your order right in. Enjoy your evening!"
+        { ack: ["Of course!", "もちろんです！"], en: "Right this way. Here are your menus. Can I start you off with something to drink?", jp: "こちらへどうぞ。メニューです。まずお飲み物はいかがですか？", hint: "What kind of wine do you have? I feel like something light." },
+        { ack: ["Good choice.", "いいですね。"], en: "Today's special is grilled sea bass with seasonal vegetables. Are you ready to order, or do you need a few more minutes?", jp: "本日のおすすめは、季節の野菜を添えたスズキのグリルです。ご注文はお決まりですか？それとももう少しお時間が必要ですか？", hint: "I'd like to try the special, please." },
+        { ack: ["Excellent choice!", "すばらしいお選びです！"], en: "Do you have any food allergies or preferences I should let the kitchen know about?", jp: "キッチンに伝えておくべき食物アレルギーやご要望はありますか？", hint: "No allergies, but can I have the sauce on the side?" },
+        { ack: ["Got it.", "かしこまりました。"], en: "I'll put your order right in. Enjoy your evening!", jp: "すぐにご注文をお通しします。すてきな夜をお過ごしください！" }
       ]
     },
     {
@@ -1918,12 +2216,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "空港",
       role: "航空会社のチェックインスタッフ",
       targetPids: ["P12", "P32", "P41", "P51"],
-      opening: "Hello! Where are you flying to today? May I see your passport, please?",
+      opening: {
+        en: "Hello! Where are you flying to today? May I see your passport, please?",
+        jp: "こんにちは！本日はどちらまで行かれますか？パスポートを拝見できますか？",
+        hint: "I'm flying to Sydney. Here's my passport."
+      },
       turns: [
-        "Thank you. Are you checking any bags today, or just carry-on?",
-        "Would you prefer a window seat or an aisle seat for this flight?",
-        "Here is your boarding pass. Boarding starts at gate 14 at nine-thirty. Any questions?",
-        "You're all set! Have a pleasant flight."
+        { ack: ["Thank you.", "ありがとうございます。"], en: "Are you checking any bags today, or just a carry-on?", jp: "本日お預けになる荷物はありますか？それとも機内持ち込みだけですか？", hint: "I'd like to check this suitcase. Could you tell me the weight limit?" },
+        { ack: ["No problem.", "問題ありませんよ。"], en: "Would you prefer a window seat or an aisle seat for this flight?", jp: "この便では、窓側と通路側のどちらのお席がよろしいですか？", hint: "An aisle seat, please. I have to catch a connecting flight, so could you put me near the front?" },
+        { ack: ["Let me see what I can do.", "確認してみますね。"], en: "Here is your boarding pass. Boarding starts at gate 14 at nine-thirty. Any questions?", jp: "こちらが搭乗券です。9時半に14番ゲートで搭乗開始です。何かご質問はありますか？", hint: "Could you tell me where the security check is?" },
+        { ack: ["Of course.", "もちろんです。"], en: "It's just down this hall. You're all set! Have a pleasant flight.", jp: "この通路の先です。手続きは完了です！快適な空の旅を。" }
       ]
     },
     {
@@ -1931,12 +2233,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "自己紹介",
       role: "異業種交流会の参加者",
       targetPids: ["P01", "P02", "P03", "P64"],
-      opening: "Hi there! I don't think we've met yet—I'm Alex from the product team. What do you do?",
+      opening: {
+        en: "Hi there! I don't think we've met yet. I'm Alex from the product team. What do you do?",
+        jp: "こんにちは！はじめましてですよね。製品チームのアレックスです。お仕事は何をされているんですか？",
+        hint: "Nice to meet you. I'm Ken. I work as an engineer at a car company."
+      },
       turns: [
-        "Oh, that sounds really interesting! What kind of projects are you currently working on?",
-        "Nice! How long have you been in that role?",
-        "What do you usually like to do outside of work when you have free time?",
-        "It was great meeting you! Let's definitely stay in touch."
+        { ack: ["Oh, that sounds interesting!", "へえ、面白そうですね！"], en: "What kind of projects are you working on these days?", jp: "最近はどんなプロジェクトに取り組んでいるんですか？", hint: "I'm in charge of a new safety system." },
+        { ack: ["Nice!", "いいですね！"], en: "How long have you been in that role?", jp: "その役割はどのくらい担当しているんですか？", hint: "I've been in this role for three years." },
+        { ack: ["Wow.", "すごい。"], en: "What do you like to do outside of work when you have free time?", jp: "時間があるとき、仕事以外では何をするのが好きですか？", hint: "I'm a big fan of hiking. I'm in charge of planning our family trips, too." },
+        { ack: ["That sounds fun!", "楽しそうですね！"], en: "It was great meeting you. Let's definitely stay in touch!", jp: "お会いできてよかったです。ぜひこれからも連絡を取り合いましょう！" }
       ]
     },
     {
@@ -1944,12 +2250,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "雑談",
       role: "職場の同僚",
       targetPids: ["P06", "P13", "P40", "P79"],
-      opening: "Hey! Hard to believe it's already Friday. Got any fun plans for the weekend?",
+      opening: {
+        en: "Hey! Hard to believe it's already Friday. Got any fun plans for the weekend?",
+        jp: "やあ！もう金曜日なんて信じられないね。週末は何か楽しい予定ある？",
+        hint: "I'm going to see a movie with my family."
+      },
       turns: [
-        "That sounds awesome! Have you heard about that new coffee roastery near the station?",
-        "Speaking of food, do you prefer cooking at home or eating out on weekends?",
-        "I totally get that. By the way, how's your English practice going lately?",
-        "Keep it up! Have a super relaxing weekend and see you Monday."
+        { ack: ["That sounds awesome!", "いいね！"], en: "Have you heard about the new coffee shop near the station?", jp: "駅の近くにできた新しいコーヒー店のこと、聞いた？", hint: "No, I haven't. Speaking of new shops, have you heard about the bakery on Main Street?" },
+        { ack: ["Ha, I'll have to check it out.", "へえ、今度行ってみなきゃ。"], en: "Speaking of food, do you prefer cooking at home or eating out on weekends?", jp: "食べ物と言えば、週末は家で料理する派？それとも外食派？", hint: "I usually cook at home, but I'm going to eat out on Sunday." },
+        { ack: ["I totally get that.", "すごくわかる。"], en: "By the way, how's your English practice going lately?", jp: "ところで、最近英語の練習はどう？", hint: "It's going well. I usually practice for fifteen minutes every morning." },
+        { ack: ["Keep it up!", "その調子！"], en: "Have a relaxing weekend, and see you Monday.", jp: "ゆっくり休んでね。また月曜日に。" }
       ]
     },
     {
@@ -1957,12 +2267,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "トラブル対応",
       role: "カスタマーサポート担当",
       targetPids: ["P25", "P39", "P41", "P50"],
-      opening: "Hello, thank you for contacting support. I hear there was an issue with your order or reservation—could you tell me what happened?",
+      opening: {
+        en: "Hello, thank you for contacting support. I hear there was a problem with your order. Could you tell me what happened?",
+        jp: "お問い合わせありがとうございます。ご注文に問題があったと伺いました。何があったか教えていただけますか？",
+        hint: "My package arrived damaged, and I'm worried about the item inside."
+      },
       turns: [
-        "I'm really sorry for the inconvenience. Could you share when you need this resolved by?",
-        "Understood. We can either send an express replacement today or issue a full refund. Which would you prefer?",
-        "I've processed that for you right now and sent a confirmation email. Is there anything else I can assist with?",
-        "Thank you for your patience, and again, our sincere apologies for the trouble."
+        { ack: ["I'm really sorry for the inconvenience.", "ご不便をおかけして本当に申し訳ありません。"], en: "When do you need this resolved by?", jp: "いつまでに解決が必要ですか？", hint: "By Friday. I'd appreciate it if you could send a new one soon." },
+        { ack: ["Understood.", "承知しました。"], en: "We can either send an express replacement today or issue a full refund. Which would you prefer?", jp: "本日速達で交換品をお送りするか、全額返金のどちらかが可能です。どちらがよろしいですか？", hint: "Could you send a replacement? I was wondering if you could also cover the shipping." },
+        { ack: ["Certainly.", "かしこまりました。"], en: "I've processed that for you and sent a confirmation email. Is there anything else I can help you with?", jp: "手続きを完了し、確認メールをお送りしました。ほかに何かお手伝いできることはありますか？", hint: "No, that's all. Thank you for your quick help." },
+        { ack: ["You're very welcome.", "どういたしまして。"], en: "Thank you for your patience, and again, we're sorry for the trouble.", jp: "お待ちいただきありがとうございました。改めて、ご迷惑をおかけし申し訳ありませんでした。" }
       ]
     },
     {
@@ -1970,12 +2284,16 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       title: "技術的な説明",
       role: "海外エンジニア",
       targetPids: ["P73", "P57", "P60", "P74"],
-      opening: "Hey, thanks for hopping on. Could you walk me through why the page load time spiked after yesterday's release?",
+      opening: {
+        en: "Hey, thanks for hopping on. Could you walk me through why the page load time spiked after yesterday's release?",
+        jp: "参加してくれてありがとう。昨日のリリース後にページの読み込み時間が急に増えた理由を説明してもらえる？",
+        hint: "The reason why it's slow is the new images. They're too large."
+      },
       turns: [
-        "Interesting—so it's possible that the large image assets aren't cached properly. What's our short-term fix?",
-        "Makes sense. If we deploy that patch today, how long will it take to verify the improvement?",
-        "Got it. What should we change in our review process so this doesn't happen again?",
-        "Solid plan! Let's get that fix out and monitor the metrics together."
+        { ack: ["Interesting.", "なるほど。"], en: "So it's possible that the large image assets aren't cached properly. What's our short-term fix?", jp: "大きな画像がちゃんとキャッシュされていない可能性があるってことだね。短期的な対策は？", hint: "If we compress the images, I will deploy a patch today." },
+        { ack: ["Makes sense.", "筋が通ってるね。"], en: "If we deploy that patch today, how long will it take to verify the improvement?", jp: "今日そのパッチを出したら、改善を確認するのにどのくらいかかる？", hint: "It's possible that it will take two days. It's important to check the data carefully." },
+        { ack: ["Got it.", "了解。"], en: "What should we change in our review process so this doesn't happen again?", jp: "再発しないように、レビューの手順で何を変えるべきかな？", hint: "It's important to check image sizes before every release." },
+        { ack: ["Solid plan!", "いい計画だね！"], en: "Let's get that fix out and monitor the metrics together.", jp: "修正を出して、一緒に数値を見守ろう。" }
       ]
     }
   ];
@@ -2078,11 +2396,20 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     { re: /\bappreciate if\b/i, issue: "appreciate の後ろの it が抜けています", fix: "I'd appreciate it if you could ... と it を入れましょう" }
   ];
 
+  // iOS "smart punctuation" types ’ instead of ' — detectors below expect a plain apostrophe
+  function plainText(s) {
+    return String(s || "").replace(/[’‘`´＇]/g, "'").replace(/[“”]/g, '"');
+  }
+
   class AIChatEngine {
     getScenarios() { return SCENARIOS; }
 
     getScenario(id) {
       return SCENARIOS.find((s) => s.id === id) || SCENARIOS[0];
+    }
+
+    openingMessage(scenario) {
+      return { role: "ai", text: scenario.opening.en, jp: scenario.opening.jp, hint: scenario.opening.hint };
     }
 
     async reply(scenario, history, userText, proxyUrl) {
@@ -2096,7 +2423,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
               mode: "chat",
               scenario: scenario.title,
               role: scenario.role,
-              history: history.slice(-8),
+              history: history.slice(-8).map((m) => ({ role: m.role, text: m.text })),
               userMessage: userText
             })
           });
@@ -2109,24 +2436,27 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         }
       }
 
-      // Built-in offline stateful conversation engine
-      const userTurnCount = history.filter((m) => m.role === "user").length;
-      const lower = (userText || "").toLowerCase();
-      let prefix = "";
-      if (/\?$/.test(userText.trim()) || /^(do|could|would|can|how|what|where|when|is|are)\b/i.test(lower)) {
-        prefix = "Good question! ";
-      } else if (/(thank|thanks|appreciate)/i.test(lower)) {
-        prefix = "You're very welcome! ";
-      } else if (/(sorry|apologize|worried|delay|issue|problem)/i.test(lower)) {
-        prefix = "I completely understand. ";
+      // Built-in offline scenario engine: follows the script, reacting to thanks / apologies
+      const idx = history.filter((m) => m.role === "user").length - 1;
+      if (idx >= scenario.turns.length) {
+        return { text: "That's all for today. It was a pleasure talking with you!", jp: "今日はここまでにしましょう。お話しできて楽しかったです！", hint: "", ended: true, via: "local" };
       }
-
-      const idx = Math.min(Math.max(0, userTurnCount - 1), scenario.turns.length - 1);
-      return { text: prefix + scenario.turns[idx], via: "local" };
+      const turn = scenario.turns[Math.max(0, idx)];
+      const lower = plainText(userText).toLowerCase();
+      let ack = turn.ack || ["", ""];
+      if (/\b(thank|thanks|appreciate)\b/.test(lower)) ack = ["You're very welcome!", "どういたしまして！"];
+      else if (/\b(sorry|apologize)\b/.test(lower) && scenario.id !== "trouble") ack = ["No worries at all.", "まったく気にしないでください。"];
+      return {
+        text: (ack[0] ? ack[0] + " " : "") + turn.en,
+        jp: (ack[1] || "") + turn.jp,
+        hint: turn.hint || "",
+        ended: idx === scenario.turns.length - 1,
+        via: "local"
+      };
     }
 
     evaluateConversation(scenario, history, allPatterns) {
-      const userMsgs = history.filter((m) => m.role === "user").map((m) => m.text);
+      const userMsgs = history.filter((m) => m.role === "user").map((m) => plainText(m.text));
       const joined = userMsgs.join(" ");
 
       const usedPatterns = [];
@@ -2167,7 +2497,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         improvements.push("1ターンあたりしっかり英文を組み立てられています。次はこの速度を保ちながら、丁寧表現（I'd like to / I was wondering if）も織り交ぜてみましょう。");
       }
       if (!usedPatterns.length) {
-        improvements.push("今回おすすめしていた80構文がまだ使われていません。画面上部の「おすすめ構文ヒント」を1つ選んで会話に組み込んでみましょう。");
+        improvements.push("今回おすすめしていた80構文がまだ使われていません。「使ってみよう」の構文を1つ選んで、会話に組み込んでみましょう。困ったら各セリフの「返答例」も参考にどうぞ。");
       } else {
         improvements.push(`${usedPatterns.length}個の基本構文を実践会話の中で自然に使えました！`);
       }
@@ -2200,10 +2530,22 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   function activeStage() { return GROWTH_STAGES.find(g => stageProgress(g) < g.ids.length) || GROWTH_STAGES[3]; }
   function stagePool(filter, pid) {
     if (pid) return DATA.patterns.filter(p => p.id === pid);
+    if (filter === "due") return STORE.getDuePatterns(DATA.patterns);
     const stage = GROWTH_STAGES.find(g => g.id === filter);
     return stage ? GROWTH_ORDER.filter(p => stage.ids.includes(p.id)) : DATA.patterns.filter(p => filter === "all" || !filter || p.catId === filter);
   }
-  const TRAIN_SESSION_LIMIT = 10;
+  function sessionLimit() {
+    const n = Number(STORE.state.settings.sessionSize);
+    return [5, 10, 20].includes(n) ? n : 10;
+  }
+  // Options for every "出題範囲" select (training & walking)
+  function scopeOptions(selected) {
+    const due = STORE.getDuePatterns(DATA.patterns).length;
+    return `<option value="all" ${selected === "all" ? "selected" : ""}>全80構文（苦手・復習を優先）</option>
+      ${due || selected === "due" ? `<option value="due" ${selected === "due" ? "selected" : ""}>今日の復習（${due}構文）</option>` : ""}
+      <optgroup label="成長ステージ">${GROWTH_STAGES.map((g, i) => `<option value="${g.id}" ${selected === g.id ? "selected" : ""}>STAGE ${i + 1} · ${esc(g.name)}</option>`).join("")}</optgroup>
+      <optgroup label="テーマ別">${DATA.categories.map((c) => `<option value="${c.id}" ${selected === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</optgroup>`;
+  }
   function questionKey(ex) {
     return String(ex.en || "").trim().toLowerCase().replace(/\s+/g, " ");
   }
@@ -2217,12 +2559,14 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
   function pickTraining() {
     const rawPool = stagePool(state.trainCat, state.trainPid);
-    const pool = rawPool.length ? rawPool : DATA.patterns;
+    // A review session ends when nothing is due any more (never silently widens to all 80)
+    const pool = rawPool.length ? rawPool : (state.trainCat === "due" && !state.trainPid ? [] : DATA.patterns);
     const scope = [state.trainMode, state.trainCat, state.trainPid].join("|");
     let session = state.trainSession;
     if (!session || session.scope !== scope) {
       const total = new Set(pool.flatMap(p => p.examples.map(questionKey))).size;
-      session = state.trainSession = {scope, seen:new Set(), limit:Math.min(TRAIN_SESSION_LIMIT,total), finished:false};
+      const limit = state.trainCat === "due" && !state.trainPid ? Math.min(20, pool.length) : sessionLimit();
+      session = state.trainSession = {scope, seen:new Set(), limit:Math.min(limit,total), finished:false, correct:0, answered:0};
     }
     if (session.finished || session.seen.size >= session.limit) {
       session.finished = true;
@@ -2238,8 +2582,21 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     state.listenItem = null;
     state.shadowItem = null;
   }
-  function trainingComplete(count) {
-    return `<div class="card" style="text-align:center;padding:24px;"><span class="pill success">練習完了</span><h2 class="mt-12">${count}問の練習が終了しました！</h2><p class="muted">学習履歴は保存されています。次の練習は自分で開始できます。</p><div class="grid-2 mt-12"><button class="btn btn-secondary" data-action="back-home">ホームへ</button><button class="btn btn-primary" data-action="train-restart">もう一度練習</button></div></div>`;
+  function trainingComplete(count, extraHtml) {
+    const s = state.trainSession;
+    const scored = state.trainMode !== "drill" && s && s.answered;
+    const pct = scored ? Math.round(s.correct / s.answered * 100) : 0;
+    const title = state.trainCat === "due" && !state.trainPid && !count ? "今日の復習はすべて完了です！" : `${count}問の練習が終了しました！`;
+    return `<div class="card complete-card"><span class="pill success">練習完了</span><h2 class="mt-12">${title}</h2>
+      ${scored ? `<div class="complete-score"><strong>${s.correct}</strong><span> / ${s.answered}問 正解（${pct}%）</span></div>` : ""}
+      <p class="muted">学習履歴は保存されています。苦手な文は復習日に自動で出題されます。</p>${extraHtml || ""}
+      <div class="grid-2 mt-12"><button class="btn btn-secondary" data-action="back-home">ホームへ</button><button class="btn btn-primary" data-action="train-restart">もう一度練習</button></div></div>`;
+  }
+  function countAnswer(passed) {
+    const s = state.trainSession;
+    if (!s) return;
+    s.answered += 1;
+    if (passed) s.correct += 1;
   }
   const AUDIO = window.English80Audio;
   const STORE = window.English80Store;
@@ -2261,8 +2618,25 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
     gear: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     flame: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-3.5-1.5-4.5 2.5 1.5 4.5 4.5 4.5 8a9 9 0 1 1-18 0c0-4.5 3.5-8.5 9-12z"/></svg>',
-    back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>'
+    back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    cross: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
   };
+
+  const MIC_ERRORS = {
+    "not-allowed": "マイクの使用が許可されていません。設定アプリ → Safari → マイク で許可してください。",
+    "service-not-allowed": "この端末では音声認識が使えません。キーボード入力をご利用ください。",
+    "audio-capture": "マイクが見つかりません。接続を確認してください。",
+    "network": "音声認識にはネット接続が必要です。",
+    "no-speech": "音声が聞き取れませんでした。もう一度話してみてください。",
+    "start-failed": "音声認識を開始できませんでした。少し待ってからもう一度どうぞ。",
+    "unsupported": "このブラウザは音声認識に対応していません。キーボード入力をご利用ください。"
+  };
+  function micErrorText(code) {
+    return MIC_ERRORS[code] || "音声を認識できませんでした。キーボード入力もご利用いただけます。";
+  }
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -2304,15 +2678,21 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     trainPid: "",
     trainSession: null,
     // Drill
-    drillTab: "swap", // swap | subject | tense | negative | question
+    drillTab: "swap", // swap | apply (subject → tense → negative → question)
     drillIdx: 0,
     drillResult: null,
+    drillHideEn: false,
+    drillShowOnce: false,
     // Instant
-    instantLimit: STORE.state.settings.instantLimit || 5,
+    instantLimit: STORE.state.settings.instantLimit != null ? Number(STORE.state.settings.instantLimit) : 5,
     instantItem: null,
+    instantStarted: false,   // first question of a session waits for "スタート"
     instantStartMs: 0,
     instantTimerId: null,
     instantRemainMs: 0,
+    instantReactionMs: 0,    // time until the learner started answering (typing / mic / reveal)
+    instantRevealed: false,  // answer shown for self-grading
+    instantTimedOut: false,
     instantInput: "",
     instantResult: null,
     // Listening
@@ -2330,6 +2710,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     chatHistory: [],
     chatFeedback: null,
     chatSending: false,
+    chatEnded: false,
+    chatHintOpen: false,
     // Walking
     walkRunning: false,
     walkTimerId: null,
@@ -2359,13 +2741,26 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     el._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function effectiveTheme() {
+    const t = STORE.state.settings.theme;
+    if (t === "dark" || t === "light") return t;
+    return darkQuery && darkQuery.matches ? "dark" : "light";
+  }
+
   function applySettingsToEngine() {
     const s = STORE.state.settings;
-    document.documentElement.setAttribute("data-theme", s.theme === "dark" ? "dark" : "light");
+    const theme = effectiveTheme();
+    document.documentElement.setAttribute("data-theme", theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#1c2036" : "#ffffff");
     AUDIO.setAccent(s.accent || "en-US");
     AUDIO.setRate(s.rate || 1.0);
     const themeBtn = document.getElementById("themeToggleBtn");
-    if (themeBtn) themeBtn.innerHTML = s.theme === "dark" ? ICONS.sun : ICONS.moon;
+    if (themeBtn) {
+      themeBtn.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
+      themeBtn.setAttribute("aria-label", theme === "dark" ? "ライトモードにする" : "ダークモードにする");
+    }
     const streakEl = document.getElementById("headerStreak");
     if (streakEl) streakEl.innerHTML = `${ICONS.flame} ${STORE.getStreakDays()}日`;
   }
@@ -2376,6 +2771,10 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     if (state.instantTimerId) {
       clearInterval(state.instantTimerId);
       state.instantTimerId = null;
+    }
+    // An unanswered instant question goes back to its start gate (the countdown would be unfair otherwise)
+    if (state.instantItem && !state.instantResult && !state.instantRevealed && !state.instantReactionMs) {
+      state.instantStarted = false;
     }
     if (state.walkRunning) {
       stopWalkingMode();
@@ -2393,7 +2792,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     }
     updateBottomNav();
     render();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    // Plain form: older iOS Safari throws on unknown ScrollToOptions values such as behavior:"instant"
+    window.scrollTo(0, 0);
   }
 
   function updateBottomNav() {
@@ -2405,30 +2805,12 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
 
   // ==================== HOME & 80-PATTERN MAP ====================
-  function renderHome() {
-    const stats = STORE.getDashboardStats(DATA);
-    const dueList = STORE.getDuePatterns(DATA.patterns);
+  // The map list is rendered separately so typing in the search box never rebuilds the <input>
+  // (rebuilding it breaks Japanese IME composition on iPhone).
+  function renderHomeMapList(stats) {
     const q = state.homeSearch.trim().toLowerCase();
-    const localDay = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
-    const now = new Date();
-    const today = STORE.state.daily[localDay(now)] || {};
-    const goal = Math.max(1, Number(STORE.state.settings.dailyGoal) || 15);
-    const minutes = Math.floor((today.studySec || 0) / 60);
-    const goalPct = Math.min(100, Math.round((today.studySec || 0) / (goal * 60) * 100));
-    const mastered = stats.levels[4] + stats.levels[5];
-    const learned = 80 - stats.levels[1];
-    const currentStage = activeStage();
-    const currentPool = GROWTH_ORDER.filter(p => currentStage.ids.includes(p.id));
-    const nextPattern = currentPool.find(p => STORE.getPatternState(p.id).level === 1) || currentPool.find(p => STORE.getPatternState(p.id).level < 4) || dueList[0] || GROWTH_ORDER.find(p => STORE.getPatternState(p.id).level < 5) || GROWTH_ORDER[0];
-    const nextIsDue = dueList.some(p => p.id === nextPattern.id);
     const groups = state.homeGroup === "growth" ? GROWTH_STAGES : DATA.categories;
-    const week = Array.from({length:7}, (_,i) => {
-      const d = new Date(now); d.setDate(d.getDate() - 6 + i);
-      const rec = STORE.state.daily[localDay(d)] || {};
-      return {label:"日月火水木金土"[d.getDay()], day:d.getDate(), active:!!(rec.xp || rec.studySec || rec.speeches), today:i===6};
-    });
-
-    const catsHtml = groups
+    const html = groups
       .filter((c) => state.homeCatFilter === "all" || state.homeCatFilter === c.id)
       .map((c) => {
         const full = c.ids ? c.ids.map(id => DATA.patterns.find(p => p.id === id)) : DATA.patterns.filter(p => p.catId === c.id);
@@ -2442,7 +2824,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           const ps = STORE.getPatternState(p.id);
           const isDue = ps.nextReviewAt > 0 && ps.nextReviewAt <= Date.now();
           return `
-            <button class="map-tile lv-${ps.level}" data-open-pattern="${p.id}">
+            <button class="map-tile lv-${ps.level}" data-open-pattern="${p.id}" aria-label="${p.id} ${esc(p.pattern)} ${LEVEL_NAMES[ps.level]}${isDue ? " 復習時期" : ""}">
               <div class="tile-top">
                 <span>${p.id}</span>
                 <span class="mot-level">${isDue ? '<span class="due-dot" title="復習時期"></span> ' : ""}${ps.level === 5 ? "★ " : ""}Lv.${ps.level}</span>
@@ -2467,6 +2849,30 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           </div>
         `;
       }).join("");
+    return html || '<p class="muted mt-12">該当する構文が見つかりませんでした。</p>';
+  }
+
+  function renderHome() {
+    const stats = STORE.getDashboardStats(DATA);
+    const dueList = STORE.getDuePatterns(DATA.patterns);
+    const localDay = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+    const now = new Date();
+    const today = STORE.state.daily[localDay(now)] || {};
+    const goal = Math.max(1, Number(STORE.state.settings.dailyGoal) || 15);
+    const minutes = Math.floor((today.studySec || 0) / 60);
+    const goalPct = Math.min(100, Math.round((today.studySec || 0) / (goal * 60) * 100));
+    const mastered = stats.levels[4] + stats.levels[5];
+    const learned = 80 - stats.levels[1];
+    const currentStage = activeStage();
+    const currentPool = GROWTH_ORDER.filter(p => currentStage.ids.includes(p.id));
+    const nextPattern = currentPool.find(p => STORE.getPatternState(p.id).level === 1) || currentPool.find(p => STORE.getPatternState(p.id).level < 4) || dueList[0] || GROWTH_ORDER.find(p => STORE.getPatternState(p.id).level < 5) || GROWTH_ORDER[0];
+    const nextIsDue = dueList.some(p => p.id === nextPattern.id);
+    const groups = state.homeGroup === "growth" ? GROWTH_STAGES : DATA.categories;
+    const week = Array.from({length:7}, (_,i) => {
+      const d = new Date(now); d.setDate(d.getDate() - 6 + i);
+      const rec = STORE.state.daily[localDay(d)] || {};
+      return {label:"日月火水木金土"[d.getDay()], day:d.getDate(), active:!!(rec.xp || rec.studySec || rec.speeches), today:i===6};
+    });
 
     return `
       <div class="seg-bar" aria-label="学習モード"><span class="seg-btn active">オリジナル80</span><a class="seg-btn" href="./book.html" style="text-decoration:none">書籍学習モード →</a></div>
@@ -2483,6 +2889,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         </div>
         <div><div class="mot-ring" style="--pct:${stats.overallPct}" role="img" aria-label="総合習得率 ${stats.overallPct}%"><div class="mot-ring-inner"><strong>${stats.overallPct}%</strong><span>総合習得率</span></div></div><div class="mot-hero-footer">${learned} / 80 構文学習済み</div></div>
       </div>
+      ${dueList.length ? `<div class="card review-card mt-16">
+        <div><div class="mot-kicker">TODAY'S REVIEW</div><h2 class="mot-heading">今日の復習 <span class="pill warn">${dueList.length}構文</span></h2>
+        <div class="muted">忘れかけた頃に解き直すと、記憶に定着します。1構文1問ずつ出題します。</div></div>
+        <button class="btn btn-primary" data-action="start-due">${ICONS.train} 復習を始める</button>
+      </div>` : ""}
       <div class="mot-today">
         <div class="card">
           <div class="mot-kicker">DAILY MISSION</div><h2 class="mot-heading">今日の学習目標</h2>
@@ -2535,7 +2946,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           </select>
         </div>
 
-        ${catsHtml || '<p class="muted mt-12">該当する構文が見つかりませんでした。</p>'}
+        <div id="homeMapList">${renderHomeMapList(stats)}</div>
       </div>
     `;
   }
@@ -2557,11 +2968,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       : p.examples.filter((e) => e.scene === state.studyScene);
 
     return `
-      <div class="flex-between">
+      <div class="flex-between study-nav">
         <button class="btn btn-secondary btn-sm" data-action="back-home">${ICONS.back} 80構文マップ</button>
         <div class="flex-row">
-          <button class="btn btn-secondary btn-sm" data-open-pattern="${prevP.id}">← ${prevP.id}</button>
-          <button class="btn btn-secondary btn-sm" data-open-pattern="${nextP.id}">${nextP.id} →</button>
+          <button class="btn btn-secondary btn-sm" data-open-pattern="${prevP.id}" aria-label="前の構文 ${esc(prevP.pattern)}">${ICONS.back} 前へ</button>
+          <button class="btn btn-secondary btn-sm" data-open-pattern="${nextP.id}" aria-label="次の構文 ${esc(nextP.pattern)}">次へ ${ICONS.next}</button>
         </div>
       </div>
 
@@ -2591,10 +3002,12 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           <strong>日本人が間違えやすいポイント：</strong>${esc(p.pitfall)}
         </div>
 
-        <div class="grid-3 mt-16">
-          <button class="btn btn-success btn-sm" data-action="mark-understood" data-pid="${p.id}">理解した (Lv.2)</button>
-          <button class="btn btn-primary btn-sm" data-action="start-drill-for" data-pid="${p.id}">パターンドリル</button>
-          <button class="btn btn-secondary btn-sm" data-action="start-instant-for" data-pid="${p.id}">瞬間英作文</button>
+        <div class="study-actions mt-16">
+          <button class="btn btn-primary" data-action="start-drill-for" data-pid="${p.id}">${ICONS.repeat} パターンドリル</button>
+          <button class="btn btn-primary" data-action="start-instant-for" data-pid="${p.id}">${ICONS.train} 瞬間英作文</button>
+          ${ps.level >= 2
+            ? `<span class="pill success study-understood">${ICONS.check} 理解済み（${LEVEL_NAMES[ps.level]}）</span>`
+            : `<button class="btn btn-secondary" data-action="mark-understood" data-pid="${p.id}">${ICONS.check} 理解した（Lv.2へ）</button>`}
         </div>
       </div>
 
@@ -2604,22 +3017,22 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           <button class="btn btn-secondary btn-sm" data-action="play-dialogue" data-pid="${p.id}">${ICONS.play} 会話を再生</button>
         </div>
         ${p.dialogue.map((line, i) => `
-          <div class="dialogue-line">
+          <div class="dialogue-line" id="dlg-line-${i}">
             <div class="speaker-badge ${line.speaker === "B" ? "b" : ""}">${line.speaker}</div>
-            <div style="flex:1;">
+            <div style="flex:1;min-width:0;">
               <div style="font-weight:600;font-size:15.5px;">${esc(line.en)}</div>
               <div class="muted">${esc(line.jp)}</div>
             </div>
-            <button class="icon-btn" data-speak="${esc(line.en)}" title="再生">${ICONS.play}</button>
+            <button class="icon-btn" data-speak="${esc(line.en)}" aria-label="この文を再生">${ICONS.play}</button>
           </div>
         `).join("")}
       </div>
 
       <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">ネイティブ例文（全${p.examples.length}文）</h2>
+        <div class="section-head examples-head">
+          <h2 class="section-title">ネイティブ例文 <span class="muted">${filteredExs.length}文</span></h2>
           <div class="flex-row">
-            <select id="studySceneSelect" class="input-field" style="min-height:36px;padding:4px 10px;width:auto;font-size:13px;">
+            <select id="studySceneSelect" class="input-field" aria-label="シーンで絞り込み" style="min-height:36px;padding:4px 10px;width:auto;font-size:13px;">
               <option value="all">全シーン (${p.examples.length})</option>
               ${scenes.map((sc) => `<option value="${esc(sc)}" ${state.studyScene === sc ? "selected" : ""}>${esc(sc)}</option>`).join("")}
             </select>
@@ -2631,25 +3044,37 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
 
         ${filteredExs.map((ex, i) => `
           <div class="example-row" id="ex-row-${ex.id}">
-            <div style="flex:1;">
+            <div style="flex:1;min-width:0;">
               <span class="scene-tag">${esc(ex.scene)}</span>
               <div class="en-sentence">${renderColoredTemplate(ex.tpl)}</div>
               <div class="muted mt-8">${esc(ex.jp)}</div>
             </div>
-            <div class="flex-row">
-              <button class="icon-btn" data-speak="${esc(ex.en)}" title="読み上げ">${ICONS.play}</button>
-              <button class="icon-btn" data-speak-repeat="${esc(ex.en)}" title="2回リピート">${ICONS.repeat}</button>
+            <div class="example-actions">
+              <button class="icon-btn" data-speak="${esc(ex.en)}" aria-label="読み上げ">${ICONS.play}</button>
+              <button class="icon-btn" data-speak-repeat="${esc(ex.en)}" aria-label="2回リピート">${ICONS.repeat}</button>
             </div>
           </div>
         `).join("")}
       </div>
+
+      <button class="card next-card" data-open-pattern="${nextP.id}">
+        <span class="mot-kicker">NEXT PATTERN</span>
+        <span class="next-card-body"><span><strong>${esc(nextP.pattern)}</strong><span class="muted">${esc(nextP.meaning)}</span></span>${ICONS.next}</span>
+      </button>
     `;
   }
 
   // ==================== TRAIN HUB (MODES B, C, D, E) ====================
+  function currentAnswered() {
+    if (state.trainMode === "instant") return !!state.instantResult;
+    if (state.trainMode === "listening") return !!state.listenResult;
+    if (state.trainMode === "shadowing") return !!state.shadowResult;
+    return false;
+  }
+
   function renderTrain() {
     const modeTabs = [
-      ["drill", "パターンドリル"],
+      ["drill", "ドリル"],
       ["instant", "瞬間英作文"],
       ["listening", "リスニング"],
       ["shadowing", "シャドーイング"]
@@ -2661,250 +3086,398 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     else if (state.trainMode === "listening") body = renderListeningMode();
     else body = renderShadowingMode();
 
+    const session = state.trainSession;
+    const focusPattern = state.trainPid ? DATA.patterns.find((x) => x.id === state.trainPid) : null;
+    const showProgress = state.trainMode !== "drill" && session && !session.finished && session.limit;
+
     return `
-      <div class="seg-bar">
+      <div class="seg-bar train-tabs" role="tablist" aria-label="トレーニングの種類">
         ${modeTabs.map(([id, label]) => `
-          <button class="seg-btn ${state.trainMode === id ? "active" : ""}" data-train-mode="${id}">${label}</button>
+          <button class="seg-btn ${state.trainMode === id ? "active" : ""}" role="tab" aria-selected="${state.trainMode === id}" data-train-mode="${id}">${label}</button>
         `).join("")}
       </div>
 
-      <div class="flex-between" style="margin-bottom:12px;">
-        <select id="trainCatSelect" class="input-field" style="min-height:38px;padding:6px 10px;width:auto;font-size:13px;">
-          <option value="all">出題範囲：全80構文（AI最適化）</option>
-          <optgroup label="成長ステージ">${GROWTH_STAGES.map(g => `<option value="${g.id}" ${state.trainCat===g.id?"selected":""}>STAGE ${GROWTH_STAGES.indexOf(g)+1} · ${g.name}</option>`).join("")}</optgroup>
-          ${DATA.categories.map((c) => `<option value="${c.id}" ${state.trainCat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
-        </select>
-        <div class="flex-row">
-          <button class="btn btn-secondary btn-sm" data-action="toggle-accent">${STORE.state.settings.accent === "en-GB" ? "UK 英語" : "US 英語"}</button>
-          <select id="rateSelect" class="input-field" style="min-height:38px;padding:4px 8px;width:auto;font-size:13px;">
+      <div class="train-controls">
+        ${focusPattern
+          ? `<div class="focus-chip"><span class="pill accent">${focusPattern.id} · ${esc(focusPattern.pattern)} を特訓中</span><button class="btn btn-secondary btn-sm" data-action="clear-focus">範囲を戻す</button></div>`
+          : `<select id="trainCatSelect" class="input-field" aria-label="出題範囲">${scopeOptions(state.trainCat)}</select>`}
+        <div class="flex-row train-audio">
+          <button class="btn btn-secondary btn-sm" data-action="toggle-accent" aria-label="発音のアクセントを切り替え">${STORE.state.settings.accent === "en-GB" ? "UK 英語" : "US 英語"}</button>
+          <select id="rateSelect" class="input-field" aria-label="再生速度">
             ${[0.5, 0.75, 1.0, 1.25, 1.5].map((r) => `<option value="${r}" ${Number(STORE.state.settings.rate) === r ? "selected" : ""}>${r}x</option>`).join("")}
           </select>
         </div>
       </div>
 
-      ${state.trainMode !== "drill" && state.trainSession && !state.trainSession.finished ? `<div class="muted" style="margin-bottom:8px;">問題 ${state.trainSession.seen.size} / ${state.trainSession.limit}</div>` : ""}
+      ${showProgress ? `<div class="session-progress"><span>問題 ${session.seen.size} / ${session.limit}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(Math.max(0, session.seen.size - (currentAnswered() ? 0 : 1)) / session.limit * 100)}%"></div></div>${session.answered ? `<span class="muted">${session.correct}問正解</span>` : ""}</div>` : ""}
       ${body}
     `;
   }
 
   // ---- MODE B: PATTERN DRILL ----
-  function renderDrillMode() {
-    const drillPool = stagePool(state.trainCat);
-    const p = drillPool.find(x => x.id === (state.trainPid || state.studyPid)) || drillPool[0] || DATA.patterns[0];
-    const tabs = [
-      ["swap", "入れ替え"],
-      ["subject", "主語変化"],
-      ["tense", "時制変化"],
-      ["negative", "否定文"],
-      ["question", "疑問文"]
-    ];
+  // 入れ替え: the pattern's 20 example sentences. 応用: subject → tense → negative → question.
+  const APPLY_STEPS = [["subject", "主語を変える"], ["tense", "時制を変える"], ["negative", "否定文にする"], ["question", "疑問文にする"]];
 
-    const drillTotal = state.drillTab === "swap" ? p.examples.length : 1;
-    if (state.drillIdx >= drillTotal) return trainingComplete(drillTotal);
+  function drillPoolNow() {
+    const base = stagePool(state.trainCat);
+    return base.length ? base : DATA.patterns;
+  }
+
+  function currentDrillPattern() {
+    const pool = drillPoolNow();
+    return pool.find(x => x.id === (state.trainPid || state.studyPid)) || DATA.patterns.find(x => x.id === state.trainPid) || pool[0];
+  }
+
+  function renderDrillMode() {
+    const drillPool = drillPoolNow();
+    const p = currentDrillPattern();
+    const isSwap = state.drillTab !== "apply";
+    const total = isSwap ? p.examples.length : APPLY_STEPS.length;
+    const options = drillPool.some((x) => x.id === p.id) ? drillPool : [p].concat(drillPool);
+
+    const head = `
+      <div class="card drill-head">
+        <div class="drill-head-row">
+          <div style="min-width:0;">
+            <div class="drill-pattern">${esc(p.pattern)}</div>
+            <div class="muted">${esc(p.meaning)}</div>
+          </div>
+          <select id="drillPatternSelect" class="input-field" aria-label="ドリルする構文">
+            ${options.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${x.id} ${esc(x.pattern)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="seg-bar mt-12" role="tablist" aria-label="ドリルの種類">
+          <button class="seg-btn ${isSwap ? "active" : ""}" role="tab" aria-selected="${isSwap}" data-drill-tab="swap">入れ替え（${p.examples.length}文）</button>
+          <button class="seg-btn ${!isSwap ? "active" : ""}" role="tab" aria-selected="${!isSwap}" data-drill-tab="apply">応用（4種）</button>
+        </div>
+      </div>`;
+
+    if (state.drillIdx >= total) {
+      const extra = isSwap
+        ? `<button class="btn btn-secondary btn-block mt-12" data-drill-tab="apply">応用ドリル（主語・時制・否定・疑問）へ進む</button>`
+        : `<button class="btn btn-secondary btn-block mt-12" data-action="drill-next-pattern">次の構文のドリルへ ${ICONS.next}</button>`;
+      return head + trainingComplete(total, extra);
+    }
+
     let activeEn = "";
     let activeTpl = "";
     let activeJp = "";
     let activeExId = "";
-
-    if (state.drillTab === "swap") {
+    let stepLabel = "";
+    if (isSwap) {
       const ex = p.examples[state.drillIdx];
       activeEn = ex.en;
       activeTpl = ex.tpl;
       activeJp = ex.jp;
       activeExId = ex.id;
+      stepLabel = `入れ替え例文 ${state.drillIdx + 1} / ${total} · ${esc(ex.scene)}`;
     } else {
-      const d = p.drills[state.drillTab];
+      const [key, label] = APPLY_STEPS[state.drillIdx];
+      const d = p.drills[key];
       activeEn = d.en;
-      activeTpl = d.en;
       activeJp = d.jp;
+      stepLabel = `応用 ${state.drillIdx + 1} / ${total} · ${label}`;
     }
+    const hidden = state.drillHideEn && !state.drillShowOnce;
+    const listening = AUDIO.isListening;
 
-    return `
-      <div class="card">
+    return head + `
+      <div class="card drill-card">
         <div class="flex-between">
-          <div>
-            <span class="pill accent">${p.id} · ${esc(p.pattern)}</span>
-            <div class="muted mt-8">${esc(p.meaning)}</div>
-          </div>
-          <select id="drillPatternSelect" class="input-field" style="width:auto;max-width:210px;min-height:36px;padding:5px 8px;font-size:13px;">
-            ${drillPool.map((x) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${x.id} ${esc(x.pattern)}</option>`).join("")}
-          </select>
+          <span class="muted">${stepLabel}</span>
+          <button class="btn btn-secondary btn-sm" data-action="toggle-drill-hide" aria-pressed="${state.drillHideEn}">${ICONS.eye} ${state.drillHideEn ? "英文を隠す：ON" : "英文を隠す：OFF"}</button>
         </div>
 
-        <div class="seg-bar mt-12">
-          ${tabs.map(([id, lbl]) => `<button class="seg-btn ${state.drillTab === id ? "active" : ""}" data-drill-tab="${id}">${lbl}</button>`).join("")}
+        <div class="drill-stage">
+          ${hidden
+            ? `<button class="reveal-slot" data-action="drill-show-once">日本語から英語を言ってみよう<br><strong>タップで英文を表示</strong></button>`
+            : `<div class="en-sentence-lg">${isSwap ? renderColoredTemplate(activeTpl) : esc(activeEn)}</div>`}
+          <div class="drill-jp">${esc(activeJp)}</div>
         </div>
 
-        <div style="padding:18px 4px;text-align:center;">
-          ${state.drillTab === "swap" ? `<div class="muted" style="margin-bottom:8px;">入れ替え例文 ${state.drillIdx + 1} / ${p.examples.length}</div>` : `<div class="muted" style="margin-bottom:8px;">応用展開トレーニング</div>`}
-          <div class="en-sentence-lg">${state.drillTab === "swap" ? renderColoredTemplate(activeTpl) : esc(activeEn)}</div>
-          <div style="font-size:15px;color:var(--text-2);margin-top:10px;">${esc(activeJp)}</div>
-        </div>
-
-        <div class="grid-2 mt-12">
-          <button class="btn btn-secondary" data-speak="${esc(activeEn)}">${ICONS.play} お手本を聞く</button>
-          <button class="btn btn-primary" data-action="drill-speak-check" data-en="${esc(activeEn)}" data-pid="${p.id}" data-exid="${activeExId}">${ICONS.mic} 声に出してチェック</button>
+        <div class="grid-2">
+          <button class="btn btn-secondary" data-speak="${esc(activeEn)}">${ICONS.play} お手本</button>
+          <button class="btn ${listening ? "btn-recording" : "btn-primary"}" data-action="drill-speak-check" data-en="${esc(activeEn)}" data-pid="${p.id}" data-exid="${activeExId}">
+            ${ICONS.mic} ${listening ? "聞き取り中…（タップで終了）" : "話してチェック"}
+          </button>
         </div>
 
         ${state.drillResult ? `
-          <div class="card mt-12" style="background:var(--surface-2);">
+          <div class="result-box mt-12">
             <div class="flex-between">
               <strong>認識結果：${esc(state.drillResult.transcript || "（聞き取れませんでした）")}</strong>
               <span class="pill ${state.drillResult.eval.passed ? "success" : "warn"}">一致度 ${state.drillResult.eval.score}%</span>
             </div>
-            <div class="mt-8" style="font-size:16px;">${renderDiffHtml(state.drillResult.eval.diff)}</div>
+            <div class="mt-8 diff-line">${renderDiffHtml(state.drillResult.eval.diff)}</div>
             <div class="muted mt-8">※ 音声認識は単語の一致確認であり、正確な発音評価ではありません。</div>
           </div>
         ` : ""}
 
         <div class="grid-2 mt-12">
-          <button class="btn btn-secondary" data-action="drill-prev">前の例文</button>
-          <button class="btn btn-success" data-action="drill-next" data-pid="${p.id}" data-exid="${activeExId}">発話できた・次へ →</button>
+          <button class="btn btn-secondary" data-action="drill-prev" ${state.drillIdx === 0 ? "disabled" : ""}>${ICONS.back} 前へ</button>
+          <button class="btn btn-success" data-action="drill-next" data-pid="${p.id}" data-exid="${activeExId}">言えた・次へ ${ICONS.next}</button>
         </div>
       </div>
     `;
   }
 
   // ---- MODE C: INSTANT COMPOSITION ----
-  function loadNextInstant(autoStartTimer) {
-    if (state.instantTimerId) { clearInterval(state.instantTimerId); state.instantTimerId = null; }
+  // The countdown is a reaction window: it stops as soon as the learner starts answering (typing,
+  // mic, or "答えを見る"), so slow phone typing or a slow recogniser never causes a false "時間切れ".
+  // If time runs out untouched, the answer is revealed for honest self-grading (言えた / 言えなかった).
+  function loadNextInstant(autoStart) {
+    stopInstantTimer();
     state.instantItem = pickTraining();
     state.instantInput = "";
     state.instantResult = null;
+    state.instantRevealed = false;
+    state.instantTimedOut = false;
+    state.instantReactionMs = 0;
     state.instantStartMs = Date.now();
     state.instantRemainMs = state.instantLimit * 1000;
+    state.instantStarted = !!autoStart;
+    if (state.instantItem && autoStart) startInstantTimer();
+  }
 
-    if (state.instantItem && autoStartTimer && state.instantLimit > 0) {
-      startInstantTimer();
-    }
+  function stopInstantTimer() {
+    if (state.instantTimerId) { clearInterval(state.instantTimerId); state.instantTimerId = null; }
+  }
+
+  // Keep the question card (timer, prompt, answer buttons) in view on small screens
+  function scrollInstantCard() {
+    const el = document.querySelector(".instant-card");
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const headerH = ((document.querySelector(".app-header") || {}).offsetHeight || 56) + 8;
+    const visibleBottom = window.innerHeight - ((document.querySelector(".bottom-nav") || {}).offsetHeight || 64) - 8;
+    let delta = 0;
+    if (rect.top < headerH) delta = rect.top - headerH;                       // card top hidden → show it
+    else if (rect.bottom > visibleBottom) delta = Math.min(rect.bottom - visibleBottom, rect.top - headerH); // reveal the buttons, keep the top
+    if (delta) window.scrollTo(0, Math.max(0, window.pageYOffset + delta));
   }
 
   function startInstantTimer() {
-    if (state.instantTimerId) clearInterval(state.instantTimerId);
-    if (state.instantLimit <= 0) return;
+    stopInstantTimer();
+    state.instantStarted = true;
     state.instantStartMs = Date.now();
     state.instantRemainMs = state.instantLimit * 1000;
+    if (state.instantLimit <= 0) return;
     state.instantTimerId = setInterval(() => {
       const elapsed = Date.now() - state.instantStartMs;
       state.instantRemainMs = Math.max(0, state.instantLimit * 1000 - elapsed);
       const fill = document.getElementById("instantTimerFill");
       const label = document.getElementById("instantTimerLabel");
-      const pct = state.instantLimit ? (state.instantRemainMs / (state.instantLimit * 1000)) * 100 : 100;
+      const pct = (state.instantRemainMs / (state.instantLimit * 1000)) * 100;
       if (fill) {
         fill.style.width = `${pct}%`;
         fill.className = "timer-fill" + (pct < 25 ? " danger" : pct < 50 ? " warn" : "");
       }
       if (label) label.textContent = `${(state.instantRemainMs / 1000).toFixed(1)}秒`;
       if (state.instantRemainMs <= 0) {
-        clearInterval(state.instantTimerId);
-        state.instantTimerId = null;
-        submitInstantAnswer(true);
+        stopInstantTimer();
+        state.instantTimedOut = true;
+        revealInstant(true);
       }
     }, 100);
   }
 
-  function submitInstantAnswer(isTimeout) {
-    if (!state.instantItem || state.instantResult) return;
-    if (state.instantTimerId) { clearInterval(state.instantTimerId); state.instantTimerId = null; }
-    const inputEl = document.getElementById("instantInput");
-    const userText = inputEl ? inputEl.value.trim() : state.instantInput.trim();
-    const timeMs = Math.max(400, Date.now() - state.instantStartMs);
-    const { pattern, example } = state.instantItem;
+  // First sign of answering: freeze the countdown and keep the reaction time
+  function markInstantAction() {
+    if (!state.instantItem || state.instantReactionMs || state.instantResult || state.instantRevealed) return;
+    state.instantReactionMs = Math.max(300, Date.now() - state.instantStartMs);
+    stopInstantTimer();
+    const label = document.getElementById("instantTimerLabel");
+    if (label) label.textContent = `${(state.instantReactionMs / 1000).toFixed(1)}秒で回答開始`;
+    const fill = document.getElementById("instantTimerFill");
+    if (fill) fill.classList.add("paused");
+  }
 
-    const evalRes = AUDIO.evaluateAnswer(userText, example.en, example.alts);
-    const passed = !isTimeout && evalRes.passed;
+  function revealInstant(byTimeout) {
+    if (!state.instantItem || state.instantResult || state.instantRevealed) return;
+    if (!byTimeout) markInstantAction();
+    stopInstantTimer();
+    AUDIO.stopListening(false);
+    state.instantRevealed = true;
+    render();
+    scrollInstantCard();
+    AUDIO.speak(state.instantItem.example.en);
+  }
+
+  function gradeInstantSelf(passed) {
+    if (!state.instantItem || state.instantResult || !state.instantRevealed) return;
+    const { pattern, example } = state.instantItem;
+    const limitMs = state.instantLimit > 0 ? state.instantLimit * 1000 : 0;
+    const timeMs = state.instantTimedOut ? limitMs : state.instantReactionMs;
+    const srsOut = STORE.recordAttempt({ pid: pattern.id, exampleId: example.id, passed, timeMs, missedWords: [], mode: "instant" });
+    countAnswer(passed);
+    applySettingsToEngine();
+    showToast(`${passed ? "ナイス！" : "次は言えるように！"} ${LEVEL_NAMES[srsOut.level]} · 次回 ${srsOut.nextDays}日後`);
+    AUDIO.stopSpeaking();
+    loadNextInstant(state.instantLimit > 0);
+    render();
+    scrollInstantCard();
+  }
+
+  function submitInstantAnswer() {
+    if (!state.instantItem || state.instantResult || state.instantRevealed) return;
+    const inputEl = document.getElementById("instantInput");
+    const userText = (inputEl ? inputEl.value : state.instantInput).trim();
+    if (!userText) {
+      showToast("英語を入力するか、マイクで話してください。「答えを見る」で自己採点もできます。");
+      return;
+    }
+    markInstantAction();
+    AUDIO.stopListening(false);
+    const { pattern, example } = state.instantItem;
+    const evalRes = AUDIO.evaluateAnswer(userText, example.en, example.alts, { tpl: example.tpl });
+    const timeMs = state.instantReactionMs;
     const srsOut = STORE.recordAttempt({
       pid: pattern.id,
       exampleId: example.id,
-      passed,
+      passed: evalRes.passed,
       timeMs,
       missedWords: evalRes.missedWords,
       mode: "instant"
     });
-
+    countAnswer(evalRes.passed);
     state.instantInput = userText;
-    state.instantResult = { eval: evalRes, passed, isTimeout, timeSec: (timeMs / 1000).toFixed(1), srsOut };
+    state.instantResult = { eval: evalRes, passed: evalRes.passed, revised: false, timeSec: (timeMs / 1000).toFixed(1), srsOut };
     applySettingsToEngine();
     render();
+    scrollInstantCard();
     AUDIO.speak(example.en);
+  }
+
+  // Speech recognition misheard a correct answer → re-grade the same attempt as correct
+  function reviseInstant() {
+    const r = state.instantResult;
+    if (!r || r.passed) return;
+    const out = STORE.reviseLastAttempt(true);
+    if (!out) return;
+    if (state.trainSession) state.trainSession.correct += 1;
+    r.passed = true;
+    r.revised = true;
+    r.srsOut = out;
+    applySettingsToEngine();
+    render();
   }
 
   function renderInstantMode() {
     if (!state.instantItem && !state.trainSession?.finished) loadNextInstant(false);
     if (!state.instantItem) return trainingComplete(state.trainSession?.seen.size || 0);
     const { pattern, example, isUnseen } = state.instantItem;
-    const limits = [[3, "3秒"], [5, "5秒"], [10, "10秒"], [0, "無制限"]];
+    const limits = [[3, "3秒"], [5, "5秒"], [10, "10秒"], [0, "なし"]];
+    const r = state.instantResult;
+    const answering = !r && !state.instantRevealed;
+
+    const tags = `
+      <div class="flex-row">
+        <span class="pill accent">${pattern.id} · ${esc(example.scene)}</span>
+        ${isUnseen ? '<span class="pill success">初見（応用テスト）</span>' : '<span class="pill">復習</span>'}
+      </div>`;
+    const limitRow = `
+      <div class="limit-row">
+        <span class="muted">制限時間</span>
+        <div class="chip-group" role="group" aria-label="制限時間">
+          ${limits.map(([sec, lbl]) => `<button class="chip ${state.instantLimit === sec ? "active" : ""}" aria-pressed="${state.instantLimit === sec}" data-instant-limit="${sec}">${lbl}</button>`).join("")}
+        </div>
+      </div>`;
+
+    if (!state.instantStarted && answering) {
+      return `
+        <div class="card instant-card">
+          ${tags}
+          ${limitRow}
+          <div class="start-gate">
+            <div class="start-gate-title">日本語を見たら、すぐ英語で言ってみよう</div>
+            <div class="muted">ヒント構文：<strong>${esc(pattern.pattern)}</strong></div>
+            <button class="btn btn-primary btn-lg" data-action="instant-start">${ICONS.play} スタート${state.instantLimit ? `（${state.instantLimit}秒）` : ""}</button>
+            <ol class="start-steps">
+              <li>声に出して英語で言う</li>
+              <li>「答えを見る」で答え合わせ → 言えた／言えなかったを自己採点</li>
+              <li>入力やマイクで答えると自動で判定します</li>
+            </ol>
+          </div>
+        </div>`;
+    }
+
+    const timerHtml = state.instantLimit > 0 && answering ? `
+      <div class="flex-between mt-12">
+        <span class="muted">残り時間（答え始めたら止まります）</span>
+        <strong id="instantTimerLabel">${state.instantReactionMs ? (state.instantReactionMs / 1000).toFixed(1) + "秒で回答開始" : (state.instantRemainMs / 1000).toFixed(1) + "秒"}</strong>
+      </div>
+      <div class="timer-track"><div id="instantTimerFill" class="timer-fill ${state.instantReactionMs ? "paused" : ""}" style="width:${(state.instantRemainMs / (state.instantLimit * 1000)) * 100}%"></div></div>` : "";
+
+    let bottom = "";
+    if (answering) {
+      bottom = `
+        <input type="text" id="instantInput" class="input-field" placeholder="英語を入力（Enterで判定）" aria-label="英語の回答" value="${esc(state.instantInput)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        <div class="grid-2 mt-12">
+          <button class="mic-btn ${AUDIO.isListening ? "recording" : ""}" id="instantMicBtn" data-action="instant-mic">
+            ${ICONS.mic} ${AUDIO.isListening ? "聞き取り中…（タップで判定）" : (AUDIO.supportsSTT() ? "話して回答" : "音声入力は非対応")}
+          </button>
+          <button class="btn btn-primary" data-action="instant-submit">入力を判定</button>
+        </div>
+        <button class="btn btn-secondary btn-block mt-8" data-action="instant-reveal">${ICONS.eye} 答えを見る（自己採点）</button>`;
+    } else if (state.instantRevealed && !r) {
+      bottom = `
+        <div class="result-box reveal-box">
+          <strong class="${state.instantTimedOut ? "text-warn" : ""}">${state.instantTimedOut ? "時間切れ！ 答えを確認しましょう" : "答え"}</strong>
+          <div class="en-sentence mt-8">${renderColoredTemplate(example.tpl)}</div>
+          ${example.alts && example.alts.length ? `<div class="muted mt-8">別の言い方：${esc(example.alts.join(" / "))}</div>` : ""}
+          <button class="btn btn-secondary btn-sm mt-8" data-speak="${esc(example.en)}">${ICONS.play} もう一度聞く</button>
+          <div class="self-grade mt-12">
+            <div class="muted">時間内に、構文を使って言えましたか？</div>
+            <div class="grid-2 mt-8">
+              <button class="btn btn-ng" data-action="instant-self" data-pass="0">${ICONS.cross} 言えなかった</button>
+              <button class="btn btn-success" data-action="instant-self" data-pass="1">${ICONS.check} 言えた</button>
+            </div>
+          </div>
+        </div>`;
+    } else if (r) {
+      const ev = r.eval;
+      bottom = `
+        <div class="result-box">
+          <div class="flex-between">
+            <strong class="${r.passed ? "text-success" : "text-danger"}" style="font-size:16px;">
+              ${r.passed ? (r.revised ? "正解（判定を修正）" : ev.matchType === "alternative" ? "自然な別解で正解！" : "正解！") : "もう少し！"}
+            </strong>
+            <span class="pill">${r.timeSec}秒で回答開始${r.revised ? "" : ` · 一致度 ${ev.score}%`}</span>
+          </div>
+          <div class="muted mt-8">あなたの回答：${esc(state.instantInput)}</div>
+          ${!r.passed && ev.issues && ev.issues.length ? `<div class="issue-list mt-8">${ev.issues.map((t) => `<div>⚠️ ${esc(t)}</div>`).join("")}</div>` : ""}
+
+          ${r.passed ? `
+          <div class="mt-12">
+            <div class="muted">模範解答（青：構文の固定部分／緑：入れ替え部分）</div>
+            <div class="en-sentence mt-8 diff-line">${renderColoredTemplate(example.tpl)}</div>
+          </div>` : `
+          <div class="mt-12">
+            <div class="muted">模範解答（赤は抜けた・聞き取れなかった単語）</div>
+            <div class="en-sentence mt-8 diff-line">${renderDiffHtml(ev.diff)}</div>
+          </div>`}
+          ${example.alts && example.alts.length ? `<div class="muted mt-8">自然な別解例：${esc(example.alts.join(" / "))}</div>` : ""}
+          <div class="muted mt-8">${LEVEL_NAMES[r.srsOut.level]} · 次回の復習：${r.srsOut.nextDays}日後</div>
+          ${!r.passed ? `<button class="btn btn-ghost mt-8" data-action="instant-revise">正しく言えていた（音声の誤認識など）→ 正解にする</button>` : ""}
+
+          <div class="grid-2 mt-12">
+            <button class="btn btn-secondary" data-speak="${esc(example.en)}">${ICONS.play} お手本</button>
+            <button class="btn btn-primary" data-action="instant-next">次の問題へ ${ICONS.next}</button>
+          </div>
+        </div>`;
+    }
 
     return `
-      <div class="card">
-        <div class="flex-between">
-          <div class="flex-row">
-            <span class="pill accent">${pattern.id} · ${esc(example.scene)}</span>
-            ${isUnseen ? '<span class="pill success">初見例文（応用テスト）</span>' : '<span class="pill">復習例文</span>'}
-          </div>
-          <div class="flex-row">
-            ${limits.map(([sec, lbl]) => `
-              <button class="btn btn-sm ${state.instantLimit === sec ? "btn-primary" : "btn-secondary"}" data-instant-limit="${sec}">${lbl}</button>
-            `).join("")}
-          </div>
-        </div>
-
-        ${state.instantLimit > 0 && !state.instantResult ? `
-          <div class="flex-between mt-12">
-            <span class="muted">制限時間</span>
-            <strong id="instantTimerLabel">${(state.instantRemainMs / 1000).toFixed(1)}秒</strong>
-          </div>
-          <div class="timer-track"><div id="instantTimerFill" class="timer-fill" style="width:${(state.instantRemainMs / (state.instantLimit * 1000)) * 100}%"></div></div>
-        ` : ""}
-
-        <div style="padding:18px 4px;text-align:center;">
-          <div class="muted">この日本語を瞬時に英語で言ってみましょう</div>
-          <div style="font-size:22px;font-weight:800;margin-top:8px;line-height:1.45;">${esc(example.jp)}</div>
+      <div class="card instant-card">
+        <div class="flex-between">${tags}</div>
+        ${answering ? limitRow : ""}
+        ${timerHtml}
+        <div class="prompt-block">
+          <div class="muted">この日本語を英語で言ってみましょう</div>
+          <div class="prompt-jp">${esc(example.jp)}</div>
           <div class="muted mt-8">ヒント構文：<strong>${esc(pattern.pattern)}</strong></div>
         </div>
-
-        ${!state.instantResult ? `
-          <input type="text" id="instantInput" class="input-field" placeholder="英語を入力、またはマイクで回答..." value="${esc(state.instantInput)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-          <div class="grid-2 mt-12">
-            <button class="mic-btn ${AUDIO.isListening ? "recording" : ""}" id="instantMicBtn" data-action="instant-mic">
-              ${ICONS.mic} ${AUDIO.isListening ? "聞き取り中..." : (AUDIO.supportsSTT() ? "音声で回答" : "音声非対応(テキスト入力)")}
-            </button>
-            <button class="btn btn-primary" data-action="instant-submit">回答を判定する</button>
-          </div>
-          ${state.instantLimit > 0 && !state.instantTimerId ? `
-            <button class="btn btn-secondary btn-block mt-8" data-action="instant-start-timer">カウントダウンを開始する</button>
-          ` : ""}
-        ` : `
-          <div class="card mt-8" style="background:var(--surface-2);">
-            <div class="flex-between">
-              <strong style="color:${state.instantResult.passed ? "var(--success)" : "var(--danger)"};font-size:16px;">
-                ${state.instantResult.passed ? (state.instantResult.eval.matchType === "alternative" ? "自然な別解で正解！" : "正解！") : (state.instantResult.isTimeout ? "時間切れ" : "もう少し！")}
-              </strong>
-              <span class="pill">${state.instantResult.timeSec}秒 · 一致度 ${state.instantResult.eval.score}% · ${LEVEL_NAMES[state.instantResult.srsOut.level]}</span>
-            </div>
-
-            <div class="mt-12">
-              <div class="muted">模範解答（赤下線は未認識・不足単語）</div>
-              <div class="en-sentence mt-8">${renderDiffHtml(state.instantResult.eval.diff)}</div>
-            </div>
-
-            <div class="mt-8">
-              <div class="muted">構文カラー分解</div>
-              <div style="margin-top:4px;font-size:16px;">${renderColoredTemplate(example.tpl)}</div>
-            </div>
-
-            ${example.alts && example.alts.length ? `
-              <div class="muted mt-8">自然な別解例：${esc(example.alts.join(" / "))}</div>
-            ` : ""}
-
-            <div class="muted mt-8">次回SRS復習目安：${state.instantResult.srsOut.nextDays}日後 ※ 音声認識は正確な発音評価ではありません。</div>
-
-            <div class="grid-2 mt-12">
-              <button class="btn btn-secondary" data-speak="${esc(example.en)}">${ICONS.play} 模範音声を聞く</button>
-              <button class="btn btn-primary" data-action="instant-next">次の問題へ →</button>
-            </div>
-          </div>
-        `}
+        ${bottom}
       </div>
     `;
   }
@@ -2920,6 +3493,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     if (!state.listenItem && !state.trainSession?.finished) loadNextListening();
     if (!state.listenItem) return trainingComplete(state.trainSession?.seen.size || 0);
     const { pattern, example } = state.listenItem;
+    const res = state.listenResult;
 
     return `
       <div class="card">
@@ -2928,33 +3502,34 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           <span class="muted">再生速度：${STORE.state.settings.rate}x</span>
         </div>
 
-        <div style="text-align:center;padding:22px 6px;">
-          <div class="muted">音声を聞き取って、英文を入力または発話してください</div>
-          <div class="flex-row mt-16" style="justify-content:center;">
-            <button class="btn btn-primary" data-speak="${esc(example.en)}">${ICONS.play} 音声を再生</button>
-            <button class="btn btn-secondary" data-speak-slow="${esc(example.en)}">0.75x ゆっくり再生</button>
+        <div class="listen-stage">
+          <div class="muted">音声を聞いて、聞こえた英文を書き取りましょう（何回でも再生OK）</div>
+          <div class="grid-2 mt-16">
+            <button class="btn btn-primary" data-speak="${esc(example.en)}">${ICONS.play} 再生</button>
+            <button class="btn btn-secondary" data-speak-slow="${esc(example.en)}">${ICONS.play} ゆっくり</button>
           </div>
         </div>
 
-        ${!state.listenResult ? `
-          <input type="text" id="listenInput" class="input-field" placeholder="聞き取った英文を入力..." value="${esc(state.listenInput)}" autocomplete="off" autocorrect="off" spellcheck="false">
+        ${!res ? `
+          <input type="text" id="listenInput" class="input-field" placeholder="聞き取った英文を入力（Enterで答え合わせ）" aria-label="聞き取った英文" value="${esc(state.listenInput)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
           <div class="grid-2 mt-12">
-            <button class="btn btn-secondary" data-action="listen-mic">${ICONS.mic} 音声入力</button>
+            <button class="btn ${AUDIO.isListening ? "btn-recording" : "btn-secondary"}" data-action="listen-mic">${ICONS.mic} ${AUDIO.isListening ? "聞き取り中…" : "声で入力"}</button>
             <button class="btn btn-primary" data-action="listen-check">答え合わせ</button>
           </div>
         ` : `
-          <div class="card mt-8" style="background:var(--surface-2);">
+          <div class="result-box mt-8">
             <div class="flex-between">
-              <strong style="color:${state.listenResult.passed ? "var(--success)" : "var(--warn)"};">
-                ${state.listenResult.passed ? "クリア！しっかり聞き取れました" : "未認識の単語を確認しましょう"}
+              <strong class="${res.passed ? "text-success" : "text-warn"}">
+                ${res.passed ? "クリア！しっかり聞き取れました" : state.listenInput ? "赤い単語を聞き直してみましょう" : "答えを確認しましょう"}
               </strong>
-              <span class="pill">一致度 ${state.listenResult.score}%</span>
+              <span class="pill">一致度 ${res.score}%</span>
             </div>
-            <div class="en-sentence mt-12">${renderDiffHtml(state.listenResult.diff)}</div>
+            ${state.listenInput ? `<div class="muted mt-8">あなたの入力：${esc(state.listenInput)}</div>` : ""}
+            <div class="en-sentence mt-12 diff-line">${renderDiffHtml(res.diff)}</div>
             <div class="muted mt-8">${esc(example.jp)}</div>
             <div class="grid-2 mt-12">
               <button class="btn btn-secondary" data-speak="${esc(example.en)}">${ICONS.play} もう一度聞く</button>
-              <button class="btn btn-primary" data-action="listen-next">次のリスニング →</button>
+              <button class="btn btn-primary" data-action="listen-next">次へ ${ICONS.next}</button>
             </div>
           </div>
         `}
@@ -2977,40 +3552,36 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       <div class="card">
         <div class="flex-between">
           <span class="pill accent">${pattern.id} · ${esc(pattern.pattern)}</span>
-          <div class="flex-row">
-            <button class="btn btn-sm ${state.shadowShowEn ? "btn-primary" : "btn-secondary"}" data-action="toggle-shadow-en">
-              英文：${state.shadowShowEn ? "表示" : "非表示"}
-            </button>
-            <button class="btn btn-sm ${state.shadowShowJp ? "btn-primary" : "btn-secondary"}" data-action="toggle-shadow-jp">
-              日本語：${state.shadowShowJp ? "表示" : "非表示"}
-            </button>
+          <div class="chip-group" role="group" aria-label="表示切り替え">
+            <button class="chip ${state.shadowShowEn ? "active" : ""}" aria-pressed="${state.shadowShowEn}" data-action="toggle-shadow-en">英文</button>
+            <button class="chip ${state.shadowShowJp ? "active" : ""}" aria-pressed="${state.shadowShowJp}" data-action="toggle-shadow-jp">日本語</button>
           </div>
         </div>
 
-        <div style="text-align:center;padding:24px 8px;">
+        <div class="shadow-stage">
           ${state.shadowShowEn
             ? `<div class="en-sentence-lg">${renderColoredTemplate(example.tpl)}</div>`
-            : `<div class="muted" style="padding:18px;border:1px dashed var(--border-strong);border-radius:12px;">英文は非表示です（耳に集中して少し遅れて発話しましょう）</div>`}
+            : `<div class="muted hidden-sentence">英文は非表示です。耳だけを頼りに、少し遅れて追いかけて話しましょう。</div>`}
           ${state.shadowShowJp ? `<div class="muted mt-12" style="font-size:15px;">${esc(example.jp)}</div>` : ""}
         </div>
 
         <div class="grid-2">
-          <button class="btn btn-primary" data-action="shadow-play">${ICONS.play} 音声を再生</button>
-          <button class="btn btn-secondary" data-action="shadow-repeat3">${ICONS.repeat} 3回連続リピート</button>
+          <button class="btn btn-primary" data-action="shadow-play">${ICONS.play} 再生</button>
+          <button class="btn btn-secondary" data-action="shadow-repeat3">${ICONS.repeat} 3回リピート</button>
         </div>
 
         <div class="grid-2 mt-8">
-          <button class="btn btn-secondary" data-action="shadow-record">${ICONS.mic} 発話チェック</button>
-          <button class="btn btn-success" data-action="shadow-next">次の英文へ →</button>
+          <button class="btn ${AUDIO.isListening ? "btn-recording" : "btn-secondary"}" data-action="shadow-record">${ICONS.mic} ${AUDIO.isListening ? "聞き取り中…" : "発話チェック"}</button>
+          <button class="btn btn-success" data-action="shadow-next">次の英文へ ${ICONS.next}</button>
         </div>
 
         ${state.shadowResult ? `
-          <div class="card mt-12" style="background:var(--surface-2);">
+          <div class="result-box mt-12">
             <div class="flex-between">
               <strong>認識結果：${esc(state.shadowResult.transcript || "（聞き取れませんでした）")}</strong>
               <span class="pill ${state.shadowResult.eval.passed ? "success" : "warn"}">一致度 ${state.shadowResult.eval.score}%</span>
             </div>
-            <div class="mt-8" style="font-size:16px;">${renderDiffHtml(state.shadowResult.eval.diff)}</div>
+            <div class="mt-8 diff-line">${renderDiffHtml(state.shadowResult.eval.diff)}</div>
             <div class="muted mt-8">※ 音声認識は単語の一致確認であり、発音・抑揚の精密評価ではありません。</div>
           </div>
         ` : ""}
@@ -3021,24 +3592,25 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   // ==================== MODE F: AI CONVERSATION ====================
   function renderChat() {
     const scenarios = AICHAT.getScenarios();
+    const viaProxy = !!STORE.state.settings.aiProxyUrl;
     if (!state.chatScenarioId) {
       return `
         <div class="card">
-          <div class="section-head">
-            <h2 class="section-title">AI英会話シチュエーション（全10場面）</h2>
-            <span class="pill ${STORE.state.settings.aiProxyUrl ? "success" : ""}">
-              ${STORE.state.settings.aiProxyUrl ? "サーバープロキシ接続" : "オフライン自律AI動作"}
-            </span>
+          <div class="section-head chat-list-head">
+            <h2 class="section-title">英会話シチュエーション（全10場面）</h2>
+            <span class="pill ${viaProxy ? "success" : ""}">${viaProxy ? "AIサーバー接続" : "オフライン会話"}</span>
           </div>
-          <p class="muted" style="margin-top:0;">学んだ80構文を使って実践会話を行います。外部APIがなくても全10場面で会話とフィードバックが動作します。</p>
-          <div class="grid-2 mt-12">
-            ${scenarios.map((sc) => `
+          <p class="muted" style="margin-top:0;">学んだ構文を使って、場面ごとの会話を練習します。${viaProxy ? "" : "オフラインでは台本に沿って会話が進みます。相手のセリフには日本語訳と「返答例」付き。"}</p>
+          <div class="scenario-grid mt-12">
+            ${scenarios.map((sc) => {
+              const pats = sc.targetPids.map((pid) => DATA.patterns.find((x) => x.id === pid)).filter(Boolean);
+              return `
               <button class="mode-card" data-start-scenario="${sc.id}">
                 <div class="mode-name">${esc(sc.title)}</div>
                 <div class="mode-desc">相手：${esc(sc.role)}</div>
-                <div class="muted" style="font-size:11.5px;">推奨構文：${sc.targetPids.join(" / ")}</div>
-              </button>
-            `).join("")}
+                <div class="scenario-patterns">${pats.map((p) => `<span>${esc(p.pattern)}</span>`).join("")}</div>
+              </button>`;
+            }).join("")}
           </div>
         </div>
       `;
@@ -3046,87 +3618,111 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
 
     const sc = AICHAT.getScenario(state.chatScenarioId);
     const targetPats = sc.targetPids.map((pid) => DATA.patterns.find((x) => x.id === pid)).filter(Boolean);
+    const lastAi = [...state.chatHistory].reverse().find((m) => m.role === "ai");
+    const hint = !state.chatEnded && lastAi && lastAi.hint ? lastAi.hint : "";
 
     return `
       <div class="flex-between">
-        <button class="btn btn-secondary btn-sm" data-action="chat-exit">${ICONS.back} シチュエーション一覧</button>
-        <button class="btn btn-primary btn-sm" data-action="chat-finish">会話を終了してフィードバックを見る</button>
+        <button class="btn btn-secondary btn-sm" data-action="chat-exit">${ICONS.back} 場面一覧</button>
+        ${!state.chatFeedback ? `<button class="btn btn-primary btn-sm" data-action="chat-finish" ${state.chatHistory.some((m) => m.role === "user") ? "" : "disabled"}>終了してフィードバック</button>` : ""}
       </div>
 
       <div class="card mt-12">
-        <div class="flex-between">
-          <div>
-            <strong>${esc(sc.title)}</strong>
-            <span class="muted"> · 相手：${esc(sc.role)}</span>
-          </div>
+        <div>
+          <strong>${esc(sc.title)}</strong>
+          <span class="muted"> · 相手：${esc(sc.role)}</span>
         </div>
 
         <div class="flex-row mt-8">
           <span class="muted">使ってみよう：</span>
           ${targetPats.map((tp) => `
-            <button class="pill accent" data-insert-pattern="${esc(tp.pattern.replace("...", "").trim())}">${esc(tp.pattern)}</button>
+            <button class="pill accent" data-insert-pattern="${esc(tp.pattern.split("...")[0].trim())}" aria-label="${esc(tp.pattern)} を入力欄に入れる">${esc(tp.pattern)}</button>
           `).join("")}
         </div>
 
-        <div class="chat-box mt-12" id="chatBox">
-          ${state.chatHistory.map((m) => `
+        <div class="chat-box mt-12" id="chatBox" aria-live="polite">
+          ${state.chatHistory.map((m, i) => `
             <div class="bubble ${m.role}">
               <div>${esc(m.text)}</div>
-              ${m.role === "ai" ? `<button style="margin-top:4px;font-size:12px;color:var(--accent);font-weight:600;" data-speak="${esc(m.text)}">▶ 音声を聞く</button>` : ""}
+              ${m.role === "ai" ? `
+                ${m.showJp && m.jp ? `<div class="bubble-jp">${esc(m.jp)}</div>` : ""}
+                <div class="bubble-tools">
+                  <button data-speak="${esc(m.text)}">${ICONS.play} 音声</button>
+                  ${m.jp ? `<button data-action="chat-toggle-jp" data-idx="${i}" aria-pressed="${!!m.showJp}">訳</button>` : ""}
+                </div>` : ""}
             </div>
           `).join("")}
+          ${state.chatSending ? `<div class="bubble ai typing" aria-label="返信を作成中"><span></span><span></span><span></span></div>` : ""}
         </div>
 
-        ${!state.chatFeedback ? `
-          <div class="flex-row mt-12">
-            <input type="text" id="chatInput" class="input-field" style="flex:1;" placeholder="英語で返答を入力、またはマイクで話す..." autocomplete="off">
-            <button class="icon-btn" data-action="chat-mic" title="音声入力">${ICONS.mic}</button>
-            <button class="btn btn-primary" data-action="chat-send" ${state.chatSending ? "disabled" : ""}>送信</button>
+        ${state.chatFeedback ? renderChatFeedback(sc) : state.chatEnded ? `
+          <div class="chat-end mt-12">
+            <strong>会話はここまで！</strong>
+            <div class="muted">使えた構文や、次に使いたい表現をチェックしましょう。</div>
+            <button class="btn btn-primary btn-block mt-8" data-action="chat-finish">フィードバックを見る</button>
           </div>
         ` : `
-          <div class="card mt-12" style="background:var(--surface-2);">
-            <h3 style="margin:0 0 10px;font-size:16px;">会話フィードバックレポート</h3>
-            <div class="muted">発話ターン数：${state.chatFeedback.turns}回 · 平均語数：${state.chatFeedback.avgWords}語/回</div>
-
-            <div class="mt-12">
-              <strong>使用できた80構文（${state.chatFeedback.usedPatterns.length}個）</strong>
-              <div class="flex-row mt-8">
-                ${state.chatFeedback.usedPatterns.length
-                  ? state.chatFeedback.usedPatterns.map((p) => `<span class="pill success">${p.id} ${esc(p.pattern)}</span>`).join("")
-                  : '<span class="muted">今回は未検出（次回はヒント構文をタップして使ってみましょう）</span>'}
-              </div>
-            </div>
-
-            <div class="mt-12">
-              <strong>文法・表現チェック</strong>
-              ${state.chatFeedback.mistakes.length
-                ? state.chatFeedback.mistakes.map((m) => `<div class="notice-box mt-8"><div>${esc(m.issue)}</div><div style="color:var(--accent);font-weight:600;">→ ${esc(m.fix)}</div></div>`).join("")
-                : '<div class="muted mt-8">大きな日本人的ミスは検出されませんでした！</div>'}
-            </div>
-
-            ${state.chatFeedback.suggestions.length ? `
-              <div class="mt-12">
-                <strong>次回さらに自然になる表現</strong>
-                ${state.chatFeedback.suggestions.map((s) => `
-                  <div class="info-box mt-8">
-                    <div><strong>${esc(s.pattern)}</strong>（${esc(s.meaning)}）</div>
-                    <div class="muted">例：${esc(s.sample)}</div>
-                  </div>
-                `).join("")}
-              </div>
-            ` : ""}
-
-            <div class="mt-12">
-              <strong>改善アドバイス</strong>
-              ${state.chatFeedback.improvements.map((t) => `<div class="muted mt-8">• ${esc(t)}</div>`).join("")}
-            </div>
-
-            <div class="grid-2 mt-12">
-              <button class="btn btn-secondary" data-start-scenario="${sc.id}">もう一度挑戦</button>
-              <button class="btn btn-primary" data-action="chat-exit">他の場面を選ぶ</button>
-            </div>
+          ${hint ? `
+            <div class="chat-hint mt-12">
+              ${state.chatHintOpen
+                ? `<div><span class="muted">返答例：</span><strong>${esc(hint)}</strong></div>
+                   <div class="flex-row mt-8"><button class="btn btn-secondary btn-sm" data-speak="${esc(hint)}">${ICONS.play} 聞く</button><button class="btn btn-secondary btn-sm" data-action="chat-use-hint">入力欄に入れる</button></div>`
+                : `<button class="btn btn-ghost" data-action="chat-show-hint">💡 何と返せばいい？（返答例を見る）</button>`}
+            </div>` : ""}
+          <div class="chat-input-row mt-12">
+            <input type="text" id="chatInput" class="input-field" placeholder="英語で返答…" aria-label="英語で返答" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send">
+            <button class="icon-btn ${AUDIO.isListening ? "recording" : ""}" data-action="chat-mic" aria-label="${AUDIO.isListening ? "音声入力を終了" : "音声で入力"}">${ICONS.mic}</button>
+            <button class="btn btn-primary" data-action="chat-send" ${state.chatSending ? "disabled" : ""}>送信</button>
           </div>
         `}
+      </div>
+    `;
+  }
+
+  function renderChatFeedback(sc) {
+    const fb = state.chatFeedback;
+    return `
+      <div class="result-box mt-12">
+        <h3 style="margin:0 0 10px;font-size:16px;">会話フィードバック</h3>
+        <div class="muted">あなたの発言：${fb.turns}回 · 平均 ${fb.avgWords}語/回</div>
+
+        <div class="mt-12">
+          <strong>使えた80構文（${fb.usedPatterns.length}個）</strong>
+          <div class="flex-row mt-8">
+            ${fb.usedPatterns.length
+              ? fb.usedPatterns.map((p) => `<span class="pill success">${p.id} ${esc(p.pattern)}</span>`).join("")
+              : '<span class="muted">今回は見つかりませんでした（「使ってみよう」の構文をタップすると入力欄に入ります）</span>'}
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <strong>文法・表現チェック</strong>
+          ${fb.mistakes.length
+            ? fb.mistakes.map((m) => `<div class="notice-box mt-8"><div>${esc(m.issue)}</div><div style="color:var(--accent);font-weight:600;">→ ${esc(m.fix)}</div></div>`).join("")
+            : '<div class="muted mt-8">日本人によくあるミスは見つかりませんでした！</div>'}
+        </div>
+
+        ${fb.suggestions.length ? `
+          <div class="mt-12">
+            <strong>次回使ってみたい表現</strong>
+            ${fb.suggestions.map((s) => `
+              <div class="info-box mt-8">
+                <div><strong>${esc(s.pattern)}</strong>（${esc(s.meaning)}）</div>
+                <div class="muted">例：${esc(s.sample)}</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div class="mt-12">
+          <strong>アドバイス</strong>
+          ${fb.improvements.map((t) => `<div class="muted mt-8">• ${esc(t)}</div>`).join("")}
+        </div>
+
+        <div class="grid-2 mt-12">
+          <button class="btn btn-secondary" data-start-scenario="${sc.id}">もう一度</button>
+          <button class="btn btn-primary" data-action="chat-exit">ほかの場面へ</button>
+        </div>
       </div>
     `;
   }
@@ -3209,7 +3805,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         <div style="min-height:110px;display:flex;flex-direction:column;justify-content:center;margin:18px 0;">
           ${state.walkItem ? `
             <div style="font-size:19px;font-weight:700;">${esc(state.walkItem.example.jp)}</div>
-            <div class="en-sentence mt-12" style="opacity:${state.walkPhase === "en" || state.walkPhase === "repeat" ? 1 : 0.15};transition:opacity 0.25s;">
+            <div class="en-sentence mt-12" aria-hidden="${state.walkPhase === "en" || state.walkPhase === "repeat" ? "false" : "true"}" style="opacity:${state.walkPhase === "en" || state.walkPhase === "repeat" ? 1 : 0};transition:opacity 0.25s;">
               ${esc(state.walkItem.example.en)}
             </div>
           ` : `<div class="muted">下の再生ボタンを押すと「日本語出題 → 回答時間 → 英語解答 → リピート」を自動で繰り返します。</div>`}
@@ -3222,7 +3818,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           ${state.walkRunning ? `<button class="btn btn-secondary" data-action="walk-skip">次の問題へ →</button>` : ""}
         </div>
 
-        <div class="grid-3 mt-16" style="text-align:left;">
+        <div class="mt-16" style="text-align:left;">
+          <label class="muted" for="walkCatSelect">出題範囲</label>
+          <select id="walkCatSelect" class="input-field mt-8" ${state.walkRunning ? "disabled" : ""}>${scopeOptions(state.walkCat)}</select>
+        </div>
+        <div class="grid-3 mt-12" style="text-align:left;">
           <div>
             <label class="muted">回答時間</label>
             <select id="walkThinkSelect" class="input-field mt-8" style="min-height:38px;padding:6px;">
@@ -3296,13 +3896,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       </div>
 
       <div class="card mt-12">
-        <div class="section-head">
-          <h2 class="section-title">成長グラフ（学習XP）</h2>
-          <div class="flex-row">
-            ${[["daily", "日別"], ["weekly", "週別"], ["monthly", "月別"]].map(([r, lbl]) => `
-              <button class="btn btn-sm ${state.dashRange === r ? "btn-primary" : "btn-secondary"}" data-dash-range="${r}">${lbl}</button>
-            `).join("")}
-          </div>
+        <h2 class="section-title">成長グラフ（学習XP）</h2>
+        <div class="seg-bar mt-12" role="tablist" aria-label="集計期間">
+          ${[["daily", "7日間"], ["weekly", "6週間"], ["monthly", "6か月"]].map(([r, lbl]) => `
+            <button class="seg-btn ${state.dashRange === r ? "active" : ""}" role="tab" aria-selected="${state.dashRange === r}" data-dash-range="${r}">${lbl}</button>
+          `).join("")}
         </div>
         ${renderGrowthChart(series)}
       </div>
@@ -3349,7 +3947,10 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         </div>
 
         <div class="card" style="margin:0;">
-          <h2 class="section-title">今日の復習問題（${duePatterns.length}構文）</h2>
+          <div class="section-head" style="margin-bottom:0;">
+            <h2 class="section-title">今日の復習（${duePatterns.length}構文）</h2>
+            ${duePatterns.length ? `<button class="btn btn-primary btn-sm" data-action="start-due">まとめて復習</button>` : ""}
+          </div>
           ${duePatterns.length ? duePatterns.slice(0, 6).map((p) => `
             <div class="flex-between mt-8" style="padding:8px 0;border-bottom:1px solid var(--border);">
               <div>
@@ -3380,8 +3981,13 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     if (!modal) return;
     document.getElementById("setAccent").value = s.accent || "en-US";
     document.getElementById("setRate").value = String(s.rate || 1.0);
+    document.getElementById("setGoal").value = String([5, 10, 15, 20, 30].includes(Number(s.dailyGoal)) ? Number(s.dailyGoal) : 15);
+    document.getElementById("setSession").value = String(sessionLimit());
+    document.getElementById("setTheme").value = s.theme === "dark" || s.theme === "light" ? s.theme : "auto";
     document.getElementById("setProxyUrl").value = s.aiProxyUrl || "";
     modal.classList.add("open");
+    const closeBtn = document.getElementById("settingsCloseBtn");
+    if (closeBtn) closeBtn.focus();
   }
 
   function closeSettingsModal() {
@@ -3419,22 +4025,47 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     // Header actions
     document.getElementById("brandHomeBtn").addEventListener("click", () => navigate("home"));
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      STORE.state.settings.theme = STORE.state.settings.theme === "dark" ? "light" : "dark";
+      STORE.state.settings.theme = effectiveTheme() === "dark" ? "light" : "dark";
       STORE.save();
       applySettingsToEngine();
     });
+    if (darkQuery) {
+      const onSchemeChange = () => { if (STORE.state.settings.theme !== "light" && STORE.state.settings.theme !== "dark") applySettingsToEngine(); };
+      if (darkQuery.addEventListener) darkQuery.addEventListener("change", onSchemeChange);
+      else if (darkQuery.addListener) darkQuery.addListener(onSchemeChange);
+    }
     document.getElementById("settingsOpenBtn").addEventListener("click", openSettingsModal);
     document.getElementById("settingsCloseBtn").addEventListener("click", closeSettingsModal);
     document.getElementById("settingsModal").addEventListener("click", (e) => {
       if (e.target.id === "settingsModal") closeSettingsModal();
     });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("settingsModal").classList.contains("open")) closeSettingsModal();
+    });
+    // Stop speech when the app goes to the background (iOS otherwise resumes it at odd moments)
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !state.walkRunning) {
+        AUDIO.stopListening(false);
+        if (state.instantTimerId && !state.instantReactionMs) {
+          stopInstantTimer();
+          state.instantStarted = false;
+          if (state.view === "train") render();
+        }
+      }
+    });
 
     // Settings controls
     document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const prevSession = sessionLimit();
       STORE.state.settings.accent = document.getElementById("setAccent").value;
       STORE.state.settings.rate = parseFloat(document.getElementById("setRate").value) || 1.0;
+      STORE.state.settings.dailyGoal = parseInt(document.getElementById("setGoal").value, 10) || 15;
+      STORE.state.settings.sessionSize = parseInt(document.getElementById("setSession").value, 10) || 10;
+      STORE.state.settings.theme = document.getElementById("setTheme").value;
       STORE.state.settings.aiProxyUrl = document.getElementById("setProxyUrl").value.trim();
       STORE.save();
+      // A new session length applies from the next session; don't cut the current one short
+      if (prevSession !== sessionLimit() && state.trainSession && !state.trainSession.answered) resetTrainingSession();
       applySettingsToEngine();
       closeSettingsModal();
       showToast("設定を保存しました");
@@ -3493,9 +4124,28 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
 
     // Main content delegated click events
     const main = document.getElementById("appMain");
+
+    // Highlight the line being read aloud during sequential playback
+    const highlightPlaying = (ids) => (i) => {
+      document.querySelectorAll(".is-playing").forEach((el) => el.classList.remove("is-playing"));
+      if (i < 0 || !ids[i]) return;
+      const el = document.getElementById(ids[i]);
+      if (!el) return;
+      el.classList.add("is-playing");
+      try { el.scrollIntoView({ block: "nearest" }); } catch (_) {}
+    };
+
+    const startTraining = (opts) => {
+      cleanupActiveTasks();
+      Object.assign(state, { trainPid: "", trainCat: "all", drillIdx: 0, drillResult: null, drillShowOnce: false }, opts);
+      resetTrainingSession();
+      if (state.trainMode === "instant") loadNextInstant(false);
+      navigate("train");
+    };
+
     main.addEventListener("click", async (e) => {
       const target = e.target.closest("button");
-      if (!target) return;
+      if (!target || target.disabled) return;
 
       const speakText = target.getAttribute("data-speak");
       if (speakText) {
@@ -3528,18 +4178,20 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         cleanupActiveTasks();
         state.trainMode = trainMode;
         resetTrainingSession();
-        state.drillIdx = 0; state.drillResult = null;
-        if (trainMode === "instant" && !state.instantItem) loadNextInstant(false);
-        if (trainMode === "listening" && !state.listenItem) loadNextListening();
-        if (trainMode === "shadowing" && !state.shadowItem) loadNextShadowing();
+        state.drillIdx = 0; state.drillResult = null; state.drillShowOnce = false;
+        if (trainMode === "instant") loadNextInstant(false);
+        if (trainMode === "listening") loadNextListening();
+        if (trainMode === "shadowing") loadNextShadowing();
         render();
         return;
       }
       const drillTab = target.getAttribute("data-drill-tab");
       if (drillTab) {
-        if (state.drillTab !== drillTab) state.drillIdx = 0;
+        AUDIO.stopListening(false);
+        if (state.drillTab !== drillTab || state.drillIdx > 0) state.drillIdx = 0;
         state.drillTab = drillTab;
         state.drillResult = null;
+        state.drillShowOnce = false;
         render();
         return;
       }
@@ -3549,27 +4201,32 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.instantLimit = sec;
         STORE.state.settings.instantLimit = sec;
         STORE.save();
-        if (state.instantTimerId) { clearInterval(state.instantTimerId); state.instantTimerId = null; }
-        state.instantRemainMs = sec * 1000;
-        state.instantStartMs = Date.now();
+        // Restart a running (untouched) countdown with the new length
+        if (state.instantStarted && !state.instantReactionMs && !state.instantResult && !state.instantRevealed) startInstantTimer();
+        else { stopInstantTimer(); state.instantRemainMs = sec * 1000; }
         render();
         return;
       }
       const startSc = target.getAttribute("data-start-scenario");
       if (startSc) {
         const sc = AICHAT.getScenario(startSc);
+        const opening = AICHAT.openingMessage(sc);
         state.chatScenarioId = sc.id;
-        state.chatHistory = [{ role: "ai", text: sc.opening }];
+        state.chatHistory = [opening];
         state.chatFeedback = null;
+        state.chatSending = false;
+        state.chatEnded = false;
+        state.chatHintOpen = false;
         render();
-        AUDIO.speak(sc.opening);
+        window.scrollTo(0, 0);
+        AUDIO.speak(opening.text);
         return;
       }
       const insertPat = target.getAttribute("data-insert-pattern");
       if (insertPat) {
         const inp = document.getElementById("chatInput");
         if (inp) {
-          inp.value = (inp.value ? inp.value + " " : "") + insertPat + " ";
+          inp.value = (inp.value ? inp.value.replace(/\s*$/, " ") : "") + insertPat + " ";
           inp.focus();
         }
         return;
@@ -3591,42 +4248,33 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.homeCatFilter = action === "show-stage" ? target.getAttribute("data-stage") : "all";
         if (action === "show-stage") state.homeSearch = "";
         render();
-        if (action === "show-stage") document.querySelector(".mot-map")?.scrollIntoView({behavior:"auto",block:"start"});
+        if (action === "show-stage") document.querySelector(".mot-map")?.scrollIntoView({block:"start"});
       } else if (action === "practice-stage" || action === "quick-review") {
-        state.trainMode = "instant";
-        state.trainCat = action === "practice-stage" ? target.getAttribute("data-stage") : activeStage().id;
-        state.trainPid = "";
-        resetTrainingSession();
-        loadNextInstant(false);
-        navigate("train");
+        startTraining({ trainMode: "instant", trainCat: action === "practice-stage" ? target.getAttribute("data-stage") : activeStage().id });
+      } else if (action === "start-due") {
+        startTraining({ trainMode: "instant", trainCat: "due" });
       } else if (action === "go-walk") {
         navigate("walk");
       } else if (action === "mark-understood") {
         const pid = target.getAttribute("data-pid");
         STORE.markUnderstood(pid);
         applySettingsToEngine();
-        showToast(`${pid} を Lv.2（理解できる）に更新しました`);
+        showToast(`${pid} を Lv.2（理解できる）にしました`);
         render();
       } else if (action === "start-drill-for") {
-        state.trainMode = "drill";
-        state.trainPid = target.getAttribute("data-pid");
-        state.trainCat = "all";
-        resetTrainingSession();
-        state.drillIdx = 0;
-        state.drillTab = "swap";
-        state.drillResult = null;
-        navigate("train");
+        startTraining({ trainMode: "drill", trainPid: target.getAttribute("data-pid"), drillTab: "swap" });
       } else if (action === "start-instant-for") {
-        state.trainMode = "instant";
-        state.trainPid = target.getAttribute("data-pid");
-        state.trainCat = "all";
+        startTraining({ trainMode: "instant", trainPid: target.getAttribute("data-pid") });
+      } else if (action === "clear-focus") {
+        cleanupActiveTasks();
+        state.trainPid = "";
         resetTrainingSession();
-        loadNextInstant(false);
-        navigate("train");
+        state.drillIdx = 0; state.drillResult = null;
+        render();
       } else if (action === "play-dialogue") {
         const p = DATA.patterns.find((x) => x.id === target.getAttribute("data-pid"));
         if (p) {
-          AUDIO.playSequence(p.dialogue.map((d) => ({ text: d.en, pauseMs: 550 })));
+          AUDIO.playSequence(p.dialogue.map((d) => ({ text: d.en, pauseMs: 550 })), highlightPlaying(p.dialogue.map((_, i) => `dlg-line-${i}`)));
         }
       } else if (action === "toggle-study-autoplay") {
         if (state.studyAutoPlaying) {
@@ -3639,9 +4287,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           const list = state.studyScene === "all" ? p.examples : p.examples.filter((x) => x.scene === state.studyScene);
           state.studyAutoPlaying = true;
           render();
-          await AUDIO.playSequence(list.map((ex) => ({ text: ex.en, pauseMs: 850 })));
-          state.studyAutoPlaying = false;
-          render();
+          await AUDIO.playSequence(list.map((ex) => ({ text: ex.en, pauseMs: 850 })), highlightPlaying(list.map((ex) => `ex-row-${ex.id}`)));
+          if (state.studyAutoPlaying) {
+            state.studyAutoPlaying = false;
+            if (state.view === "study") render();
+          }
         }
       } else if (action === "toggle-accent") {
         STORE.state.settings.accent = STORE.state.settings.accent === "en-GB" ? "en-US" : "en-GB";
@@ -3652,104 +4302,144 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       } else if (action === "train-restart") {
         cleanupActiveTasks();
         resetTrainingSession();
-        state.drillIdx = 0; state.drillResult = null;
+        state.drillIdx = 0; state.drillResult = null; state.drillShowOnce = false;
         render();
       } else if (action === "drill-prev") {
+        AUDIO.stopListening(false);
         state.drillIdx = Math.max(0, state.drillIdx - 1);
         state.drillResult = null;
+        state.drillShowOnce = false;
         render();
       } else if (action === "drill-next") {
+        AUDIO.stopListening(false);
         const pid = target.getAttribute("data-pid");
         const exid = target.getAttribute("data-exid");
-        STORE.markDrillCompleted(pid, exid);
+        // A checked sentence was already counted when the mic result came in
+        if (!state.drillResult) STORE.markDrillCompleted(pid, exid);
         applySettingsToEngine();
         state.drillIdx += 1;
         state.drillResult = null;
+        state.drillShowOnce = false;
+        render();
+      } else if (action === "drill-next-pattern") {
+        const pool = drillPoolNow();
+        const cur = currentDrillPattern();
+        const idx = pool.findIndex((x) => x.id === cur.id);
+        const next = pool[(idx + 1) % pool.length] || DATA.patterns[0];
+        state.trainPid = next.id;
+        state.drillTab = "swap";
+        state.drillIdx = 0;
+        state.drillResult = null;
+        state.drillShowOnce = false;
+        render();
+        window.scrollTo(0, 0);
+      } else if (action === "toggle-drill-hide") {
+        state.drillHideEn = !state.drillHideEn;
+        state.drillShowOnce = false;
+        render();
+      } else if (action === "drill-show-once") {
+        state.drillShowOnce = true;
         render();
       } else if (action === "drill-speak-check") {
+        if (AUDIO.isListening) { AUDIO.stopListening(true); return; }
         const expected = target.getAttribute("data-en");
         const pid = target.getAttribute("data-pid");
         const exid = target.getAttribute("data-exid");
         if (!AUDIO.supportsSTT()) {
-          showToast("お使いのブラウザは音声認識非対応です。声に出して「次へ」を押してください。");
+          showToast("このブラウザは音声認識に対応していません。声に出して「言えた・次へ」を押してください。");
           return;
         }
         AUDIO.startListening({
-          onStart: () => showToast("マイク起動中：英語で話してください"),
           onEnd: (transcript) => {
             const evalRes = AUDIO.evaluateAnswer(transcript, expected, []);
             state.drillResult = { transcript, eval: evalRes };
+            state.drillShowOnce = true;
             STORE.markDrillCompleted(pid, exid);
             applySettingsToEngine();
             render();
           },
-          onError: () => showToast("音声認識を開始できませんでした。マイク権限をご確認ください。")
+          onError: (code) => { showToast(micErrorText(code)); render(); }
         });
-      } else if (action === "instant-start-timer") {
+        render();
+      } else if (action === "instant-start") {
         startInstantTimer();
         render();
+        scrollInstantCard();
       } else if (action === "instant-submit") {
-        submitInstantAnswer(false);
+        submitInstantAnswer();
+      } else if (action === "instant-reveal") {
+        revealInstant(false);
+      } else if (action === "instant-self") {
+        gradeInstantSelf(target.getAttribute("data-pass") === "1");
+      } else if (action === "instant-revise") {
+        reviseInstant();
       } else if (action === "instant-next") {
+        AUDIO.stopSpeaking();
         loadNextInstant(state.instantLimit > 0);
         render();
+        scrollInstantCard();
       } else if (action === "instant-mic") {
         if (!AUDIO.supportsSTT()) {
-          showToast("このブラウザは音声認識非対応です。キーボードから入力してください。");
+          showToast(micErrorText("unsupported"));
           return;
         }
         if (AUDIO.isListening) {
-          AUDIO.stopListening();
-          render();
+          AUDIO.stopListening(true); // finish now and judge what was heard
           return;
         }
+        markInstantAction();
         AUDIO.startListening({
-          onStart: () => render(),
           onInterim: (txt) => {
             const inp = document.getElementById("instantInput");
             if (inp) inp.value = txt;
             state.instantInput = txt;
           },
           onEnd: (finalTxt) => {
-            if (finalTxt) {
-              state.instantInput = finalTxt;
-              const inp = document.getElementById("instantInput");
-              if (inp) inp.value = finalTxt;
-              submitInstantAnswer(false);
-            } else {
-              render();
-            }
+            state.instantInput = finalTxt;
+            const inp = document.getElementById("instantInput");
+            if (inp) inp.value = finalTxt;
+            submitInstantAnswer();
           },
-          onError: () => {
-            showToast("音声を認識できませんでした。テキスト入力も利用できます。");
+          onError: (code) => {
+            showToast(micErrorText(code));
             render();
           }
         });
+        render();
       } else if (action === "listen-mic") {
         if (!AUDIO.supportsSTT()) {
-          showToast("音声認識非対応のためテキスト入力をご利用ください");
+          showToast(micErrorText("unsupported"));
           return;
         }
+        if (AUDIO.isListening) { AUDIO.stopListening(true); return; }
         AUDIO.startListening({
-          onStart: () => showToast("聞き取った英語を話してください"),
-          onEnd: (txt) => {
-            state.listenInput = txt;
+          onInterim: (txt) => {
             const inp = document.getElementById("listenInput");
             if (inp) inp.value = txt;
           },
-          onError: () => showToast("音声認識エラー：テキスト入力をご利用ください")
+          onEnd: (txt) => {
+            state.listenInput = txt;
+            render();
+          },
+          onError: (code) => { showToast(micErrorText(code)); render(); }
         });
+        render();
       } else if (action === "listen-check") {
+        if (!state.listenItem || state.listenResult) return;
+        AUDIO.stopListening(false);
         const inp = document.getElementById("listenInput");
         const val = inp ? inp.value.trim() : state.listenInput;
         const { pattern, example } = state.listenItem;
         const ev = AUDIO.evaluateAnswer(val, example.en, example.alts);
         STORE.recordAttempt({ pid: pattern.id, exampleId: example.id, passed: ev.passed, timeMs: 0, missedWords: ev.missedWords, mode: "listening" });
+        countAnswer(ev.passed);
         state.listenInput = val;
         state.listenResult = ev;
         applySettingsToEngine();
         render();
+        if (!ev.passed) AUDIO.speak(example.en, { rate: Math.min(1, Number(STORE.state.settings.rate) || 1) });
       } else if (action === "listen-next") {
+        AUDIO.stopSpeaking();
         loadNextListening();
         render();
       } else if (action === "toggle-shadow-en") {
@@ -3769,64 +4459,95 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         }
       } else if (action === "shadow-record") {
         if (!AUDIO.supportsSTT()) {
-          showToast("このブラウザは音声認識非対応です。声に出してシャドーイングを続けましょう！");
+          showToast("このブラウザは音声認識に対応していません。声に出してシャドーイングを続けましょう！");
           STORE.addSpeechCount(1);
           return;
         }
-        const expected = state.shadowItem.example.en;
+        if (AUDIO.isListening) { AUDIO.stopListening(true); return; }
+        const item = state.shadowItem;
+        if (!item) return;
         AUDIO.startListening({
-          onStart: () => showToast("発話チェック中：英文を話してください"),
           onEnd: (txt) => {
-            const ev = AUDIO.evaluateAnswer(txt, expected, state.shadowItem.example.alts);
+            if (state.shadowItem !== item) return;
+            const ev = AUDIO.evaluateAnswer(txt, item.example.en, item.example.alts);
             state.shadowResult = { transcript: txt, eval: ev };
             STORE.addSpeechCount(1);
             applySettingsToEngine();
             render();
           },
-          onError: () => showToast("音声認識を開始できませんでした")
+          onError: (code) => { showToast(micErrorText(code)); render(); }
         });
+        render();
       } else if (action === "shadow-next") {
-        STORE.addSpeechCount(1);
+        AUDIO.stopAll();
+        if (!state.shadowResult) STORE.addSpeechCount(1);
         loadNextShadowing();
         applySettingsToEngine();
         render();
       } else if (action === "chat-exit") {
+        AUDIO.stopAll();
         state.chatScenarioId = null;
         state.chatHistory = [];
         state.chatFeedback = null;
+        state.chatSending = false;
+        state.chatEnded = false;
+        state.chatHintOpen = false;
         render();
       } else if (action === "chat-mic") {
         if (!AUDIO.supportsSTT()) {
-          showToast("音声認識非対応のためテキスト入力をご利用ください");
+          showToast(micErrorText("unsupported"));
           return;
         }
+        if (AUDIO.isListening) { AUDIO.stopListening(true); return; }
         AUDIO.startListening({
-          onStart: () => showToast("英語で話しかけてください"),
+          onInterim: (txt) => {
+            const inp = document.getElementById("chatInput");
+            if (inp) inp.value = txt;
+          },
           onEnd: (txt) => {
+            render();
             const inp = document.getElementById("chatInput");
             if (inp && txt) inp.value = txt;
           },
-          onError: () => showToast("音声を認識できませんでした")
+          onError: (code) => { showToast(micErrorText(code)); render(); }
         });
+        render();
       } else if (action === "chat-send") {
         const inp = document.getElementById("chatInput");
         const text = inp ? inp.value.trim() : "";
-        if (!text || state.chatSending) return;
+        if (!text || state.chatSending || state.chatEnded) return;
+        AUDIO.stopListening(false);
         const sc = AICHAT.getScenario(state.chatScenarioId);
         state.chatHistory.push({ role: "user", text });
         state.chatSending = true;
+        state.chatHintOpen = false;
         STORE.addSpeechCount(1);
         render();
-        const res = await AICHAT.reply(sc, state.chatHistory, text, STORE.state.settings.aiProxyUrl);
-        state.chatHistory.push({ role: "ai", text: res.text });
+        const history = state.chatHistory;
+        const res = await AICHAT.reply(sc, history, text, STORE.state.settings.aiProxyUrl);
         state.chatSending = false;
+        if (state.chatHistory !== history) return; // left or restarted the scenario while waiting
+        state.chatHistory.push({ role: "ai", text: res.text, jp: res.jp || "", hint: res.hint || "" });
+        if (res.ended) state.chatEnded = true;
         applySettingsToEngine();
         render();
         AUDIO.speak(res.text);
       } else if (action === "chat-finish") {
         const sc = AICHAT.getScenario(state.chatScenarioId);
+        AUDIO.stopListening(false);
         state.chatFeedback = AICHAT.evaluateConversation(sc, state.chatHistory, DATA.patterns);
         render();
+        document.querySelector(".chat-box")?.nextElementSibling?.scrollIntoView({ block: "start" });
+      } else if (action === "chat-toggle-jp") {
+        const m = state.chatHistory[parseInt(target.getAttribute("data-idx"), 10)];
+        if (m) { m.showJp = !m.showJp; render(); }
+      } else if (action === "chat-show-hint") {
+        state.chatHintOpen = true;
+        render();
+      } else if (action === "chat-use-hint") {
+        const lastAi = [...state.chatHistory].reverse().find((m) => m.role === "ai");
+        const inp = document.getElementById("chatInput");
+        if (inp && lastAi && lastAi.hint) { inp.value = lastAi.hint; inp.focus(); }
       } else if (action === "walk-toggle") {
         if (state.walkRunning) {
           stopWalkingMode();
@@ -3834,6 +4555,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         } else {
           state.walkSeen = new Set();
           state.walkCount = 0;
+          state.walkItem = null;
           state.walkRunning = true;
           state.walkSessionEndAt = Date.now() + state.walkDurationMin * 60000;
           state.walkWakeLocked = await AUDIO.requestWakeLock();
@@ -3850,13 +4572,13 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     // Delegated input & change events
     main.addEventListener("input", (e) => {
       if (e.target.id === "homeSearchInput") {
+        // Update only the list: re-rendering the input would break Japanese IME composition
         state.homeSearch = e.target.value;
-        const pos = e.target.selectionStart;
-        render();
-        const nextInp = document.getElementById("homeSearchInput");
-        if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+        const list = document.getElementById("homeMapList");
+        if (list) list.innerHTML = renderHomeMapList(STORE.getDashboardStats(DATA));
       } else if (e.target.id === "instantInput") {
         state.instantInput = e.target.value;
+        if (e.target.value.trim()) markInstantAction();
       } else if (e.target.id === "listenInput") {
         state.listenInput = e.target.value;
       }
@@ -3867,6 +4589,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.homeCatFilter = e.target.value;
         render();
       } else if (e.target.id === "studySceneSelect") {
+        AUDIO.stopAll();
+        state.studyAutoPlaying = false;
         state.studyScene = e.target.value;
         render();
       } else if (e.target.id === "trainCatSelect") {
@@ -3876,9 +4600,6 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         resetTrainingSession();
         state.drillIdx = 0;
         state.drillResult = null;
-        state.instantItem = null;
-        state.listenItem = null;
-        state.shadowItem = null;
         if (state.trainMode === "instant") loadNextInstant(false);
         if (state.trainMode === "listening") loadNextListening();
         if (state.trainMode === "shadowing") loadNextShadowing();
@@ -3887,12 +4608,15 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         STORE.state.settings.rate = parseFloat(e.target.value) || 1.0;
         STORE.save();
         AUDIO.setRate(STORE.state.settings.rate);
-        showToast(`再生速度を ${STORE.state.settings.rate}x に設定しました`);
+        showToast(`再生速度を ${STORE.state.settings.rate}x にしました`);
+        if (state.trainMode === "listening") render();
       } else if (e.target.id === "drillPatternSelect") {
+        AUDIO.stopListening(false);
         state.trainPid = e.target.value;
         resetTrainingSession();
         state.drillIdx = 0;
         state.drillResult = null;
+        state.drillShowOnce = false;
         render();
       } else if (e.target.id === "walkThinkSelect") {
         state.walkThinkSec = parseInt(e.target.value, 10) || 5;
@@ -3900,15 +4624,17 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.walkRepeatSec = parseInt(e.target.value, 10) || 4;
       } else if (e.target.id === "walkDurSelect") {
         state.walkDurationMin = parseInt(e.target.value, 10) || 30;
+      } else if (e.target.id === "walkCatSelect") {
+        state.walkCat = e.target.value;
       }
     });
 
-    // Enter key submit support
+    // Enter key submit support (ignored while an IME is composing)
     main.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
+      if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
       if (e.target.id === "instantInput") {
         e.preventDefault();
-        submitInstantAnswer(false);
+        submitInstantAnswer();
       } else if (e.target.id === "listenInput") {
         e.preventDefault();
         const btn = main.querySelector('[data-action="listen-check"]');
