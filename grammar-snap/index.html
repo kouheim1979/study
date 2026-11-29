@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAMMAR SNAP — お試し英語構文</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Hiragino Sans", sans-serif; background: linear-gradient(135deg, #1e3c72, #2a5298); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.app { background: #fff; border-radius: 20px; padding: 28px; width: 100%; max-width: 460px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+h1 { font-size: 20px; text-align: center; color: #1e3c72; margin-bottom: 4px; }
+.sub { text-align: center; color: #888; font-size: 13px; margin-bottom: 18px; }
+.progress { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-bottom: 6px; }
+.bar { height: 6px; background: #eee; border-radius: 3px; margin-bottom: 22px; overflow: hidden; }
+.bar > div { height: 100%; background: linear-gradient(90deg, #2a5298, #6dd5ed); width: 0; transition: width .3s; }
+.tag { display: inline-block; background: #eef3ff; color: #2a5298; font-size: 12px; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+.pattern { font-size: 15px; color: #2a5298; font-weight: bold; background: #f5f8ff; padding: 12px; border-radius: 10px; margin-bottom: 14px; line-height: 1.5; }
+.sentence { font-size: 17px; color: #333; line-height: 1.9; margin-bottom: 6px; }
+.blank { color: #2a5298; font-weight: bold; border-bottom: 2px solid #6dd5ed; padding: 0 4px; }
+.hint { font-size: 13px; color: #999; margin-bottom: 18px; }
+.choices { display: grid; gap: 10px; }
+button { padding: 13px; font-size: 15px; border: 2px solid #ddd; border-radius: 12px; background: #fff; cursor: pointer; transition: all .15s; color: #333; text-align: left; }
+button:hover:not(:disabled) { border-color: #2a5298; background: #f5f8ff; }
+button.correct { background: #4caf50; color: #fff; border-color: #4caf50; }
+button.wrong { background: #f44336; color: #fff; border-color: #f44336; }
+button:disabled { cursor: default; }
+.feedback { margin-top: 16px; padding: 14px; border-radius: 12px; font-size: 14px; line-height: 1.6; display: none; }
+.feedback.show { display: block; }
+.feedback.ok { background: #e8f5e9; color: #2e7d32; }
+.feedback.ng { background: #ffebee; color: #c62828; }
+.feedback .ans { font-weight: bold; }
+.next { margin-top: 16px; width: 100%; padding: 15px; background: #2a5298; color: #fff; border: none; font-weight: bold; border-radius: 12px; display: none; font-size: 15px; }
+.next:hover:not(:disabled), .btn2:hover:not(:disabled) { background: #1e3c72; }
+.result { text-align: center; }
+.result h2 { font-size: 26px; color: #1e3c72; margin: 18px 0; }
+.result p { color: #666; margin-bottom: 20px; }
+.review { text-align: left; background: #f5f8ff; border-radius: 12px; padding: 14px; margin-bottom: 18px; font-size: 13px; color: #444; max-height: 180px; overflow-y: auto; }
+.review div { padding: 5px 0; border-bottom: 1px solid #e3e9f7; }
+.review div:last-child { border: none; }
+.btn2 { width: 100%; padding: 15px; background: #2a5298; color: #fff; border: none; font-weight: bold; border-radius: 12px; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+<h1>GRAMMAR SNAP</h1>
+<div class="sub">お試し英語構文 — 穴埋めトレーニング（全10問）</div>
+<div class="progress"><span id="progress"></span><span id="scoreLabel">正解 0</span></div>
+<div class="bar"><div id="barFill"></div></div>
+<div id="quiz">
+<span class="tag" id="tag"></span>
+<div class="pattern" id="pattern"></div>
+<div class="sentence" id="sentence"></div>
+<div class="hint" id="hint"></div>
+<div class="choices" id="choices"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="next" id="nextBtn">次へ →</button>
+</div>
+<div id="result" class="result" style="display:none;"></div>
+</div>
+<script>
+const patterns = [
+  { tag: "It構文", pattern: "It is ... for A to do", sentence: "It is important for us ___ English every day.", hint: "「私たちが毎日英語を勉強することは大切だ」", answer: "to study", wrong: ["studying", "study", "studied"], note: "It ... for A to do で「Aが〜することは…だ」。for の後は目的格。" },
+  { tag: "仮定法", pattern: "If S had done, S would have done", sentence: "If I ___ harder, I would have passed the exam.", hint: "「もっと勉強していたら、試験に受かっていただろう」", answer: "had studied", wrong: ["studying", "have studied", "study"], note: "過去の事実に反する仮定は had + 過去分詞。帰結節は would have + 過去分詞。" },
+  { tag: "使役", pattern: "have O do / get O to do", sentence: "I had the mechanic ___ my car.", hint: "「私は整備士に車を修理してもらった」", answer: "repair", wrong: ["to repair", "repaired", "repairs"], note: "have O do（原形）で「Oに〜してもらう」。get O to do は to が必要なので注意。" },
+  { tag: "知覚", pattern: "see O doing / see O do", sentence: "I saw him ___ the street.", hint: "「彼が通りを渡っているのを見た（途中）」", answer: "crossing", wrong: ["to cross", "crosses", "crossed"], note: "see O doing は動作の途中、see O do は動作の全体。「渡っている最中」なら doing。" },
+  { tag: "比較", pattern: "The + 比較級 ..., the + 比較級 ...", sentence: "The more you practice, the ___ you become.", hint: "「練習すればするほど、上手くなる」", answer: "better", wrong: ["good", "best", "well"], note: "「the + 比較級, the + 比較級」で「〜すればするほど…」。good の比較級は better。" },
+  { tag: "関係詞", pattern: "what S V", sentence: "___ matters is your attitude, not your talent.", hint: "「大切なのは才能ではなく態度だ」", answer: "What", wrong: ["That", "Which", "It"], note: "what は「〜すること／もの」で先行詞を含む。文頭で主語になる。" },
+  { tag: "倒置", pattern: "Never have I ...", sentence: "Never ___ such a beautiful sunset.", hint: "「こんなに美しい夕日を見たことがない」", answer: "have I seen", wrong: ["I have seen", "I saw", "did I saw"], note: "否定語が文頭に出ると倒置。現在完了の倒置は have + S + 過去分詞。" },
+  { tag: "分詞構文", pattern: "Having done, S V", sentence: "___ finished my homework, I went out to play.", hint: "「宿題を終えてから、遊びに出かけた」", answer: "Having", wrong: ["Have", "Being", "Done"], note: "完了の分詞構文 Having + 過去分詞で「〜してしまってから」。" },
+  { tag: "不定詞", pattern: "too ... to do", sentence: "He was too tired ___ any further.", hint: "「彼は疲れすぎてそれ以上進めなかった」", answer: "to walk", wrong: ["walking", "walk", "walked"], note: "too + 形容詞 + to do で「〜するには…すぎる」。結果の否定を含む。" },
+  { tag: "句動詞", pattern: "look forward to doing", sentence: "I'm looking forward to ___ you again.", hint: "「またお会いできるのを楽しみにしています」", answer: "seeing", wrong: ["see", "saw", "seen"], note: "look forward to の to は前置詞なので後は動名詞。" }
+];
+let queue = [], current = null, score = 0, index = 0, missed = [], answered = false;
+const TOTAL = patterns.length;
+function shuffle(a) {
+  const b = a.slice();
+  for (let i=b.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; }
+  return b;
+}
+function start() {
+  queue=shuffle(patterns); index=0; score=0; missed=[];
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  nextQuestion();
+}
+function nextQuestion() {
+  if (index>=TOTAL) return finish();
+  current=queue[index]; answered=false;
+  document.getElementById("tag").textContent=current.tag;
+  document.getElementById("pattern").textContent=current.pattern;
+  document.getElementById("sentence").innerHTML=current.sentence.replace("___", '<span class="blank">___</span>');
+  document.getElementById("hint").textContent=current.hint;
+  document.getElementById("progress").textContent="問題 "+(index+1)+" / "+TOTAL;
+  document.getElementById("scoreLabel").textContent="正解 "+score;
+  document.getElementById("barFill").style.width=(index/TOTAL*100)+"%";
+  const fb=document.getElementById("feedback");
+  fb.className="feedback"; fb.textContent="";
+  const next=document.getElementById("nextBtn");
+  next.style.display="none"; next.disabled=true;
+  next.textContent=index===TOTAL-1?"結果を見る →":"次へ →";
+  const box=document.getElementById("choices");
+  box.innerHTML="";
+  shuffle([current.answer,...current.wrong]).forEach(c=>{
+    const btn=document.createElement("button");
+    btn.textContent=c; btn.onclick=()=>answer(btn,c===current.answer); box.appendChild(btn);
+  });
+}
+function answer(btn,isCorrect) {
+  if(answered) return;
+  answered=true;
+  document.querySelectorAll("#choices button").forEach(b=>{
+    b.disabled=true; if(b.textContent===current.answer) b.classList.add("correct");
+  });
+  if(isCorrect) { score++; btn.classList.add("correct"); }
+  else { btn.classList.add("wrong"); missed.push(current); }
+  document.getElementById("scoreLabel").textContent="正解 "+score;
+  document.getElementById("barFill").style.width=((index+1)/TOTAL*100)+"%";
+  const fb=document.getElementById("feedback");
+  fb.className="feedback show "+(isCorrect?"ok":"ng");
+  fb.innerHTML=(isCorrect?"⭕ 正解！<br>":'❌ 不正解… 正解は <span class="ans">'+current.answer+'</span><br>')+current.note;
+  const next=document.getElementById("nextBtn"); next.disabled=false; next.style.display="block";
+}
+document.getElementById("nextBtn").onclick=()=>{ if(!answered || index>=TOTAL) return; answered=false; index++; nextQuestion(); };
+function finish() {
+  document.getElementById("barFill").style.width="100%";
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("progress").textContent="全 "+TOTAL+" 問終了";
+  const res=document.getElementById("result"); res.style.display="block";
+  const rate=Math.round(score/TOTAL*100);
+  const msg=rate===100?"完璧！応用力もバッチリ 🏆":rate>=70?"よくできました！🎉":"もう一度挑戦して定着させましょう💪";
+  let reviewHtml="";
+  if(missed.length) reviewHtml='<div class="review"><b>復習リスト</b>'+missed.map(m=>'<div>'+m.tag+': <span class="ans">'+m.answer+'</span> — '+m.pattern+'</div>').join("")+'</div>';
+  res.innerHTML='<h2>'+score+' / '+TOTAL+' 正解</h2><p>'+msg+'</p>'+reviewHtml+'<button class="btn2" onclick="start()">もう一度プレイ</button>';
+}
+start();
+</script>
+</body>
+</html>
