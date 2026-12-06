@@ -37,7 +37,6 @@ function originText() {
   $('clearOrigin').hidden = !origin;
   $('radius').disabled = !origin;
   $('radiusHint').hidden = !!origin;
-  const opt = $('sortSel').querySelector('option[value="km:1"]'); if (opt) opt.disabled = !origin;
 }
 function setOrigin(o) {
   origin = o; pickMode = false;
@@ -48,7 +47,7 @@ function setOrigin(o) {
 function clearOrigin() {
   origin = null; try { localStorage.removeItem('k27-origin-3'); } catch {}
   $('radius').value = ''; $('originMsg').textContent = '起点を消しました。';
-  if (sortKey === 'km') { sortKey = 'dev'; sortDir = -1; }
+  if (sortKey === 'km') { sortKey = 'dev'; sortDir = -1; store('k27-sort-v1', {key: sortKey, dir: sortDir}); }
   originText(); drawOrigin(); render();
 }
 function drawOrigin() {

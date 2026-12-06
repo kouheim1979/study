@@ -102,20 +102,6 @@
   <div class="toolbar">
     <label class="sr" for="q">学校名で探す</label>
     <input id="q" type="search" placeholder="学校名で探す（例：岸根）">
-    <label class="sr" for="sortSel">並び順</label>
-    <select id="sortSel">
-      <option value="dev:-1">偏差値が高い順</option>
-      <option value="dev:1">偏差値が低い順</option>
-      <option value="p1:1">第1次の当日点が低い順</option>
-      <option value="p1:-1">第1次の当日点が高い順</option>
-      <option value="p2:1">第2次の当日点が低い順</option>
-      <option value="ratio:-1">希望倍率が高い順</option>
-      <option value="ratio:1">希望倍率が低い順</option>
-      <option value="hope:-1">希望者が多い順</option>
-      <option value="km:1">起点から近い順</option>
-      <option value="order:1">県の資料の順</option>
-      <option value="custom" disabled>表の見出しで並べ替え中</option>
-    </select>
     <button type="button" class="btn" id="mode" aria-pressed="false">★ 候補だけ</button>
     <div class="views" role="group" aria-label="表示">
       <button type="button" class="btn" data-view="list">一覧</button><button type="button" class="btn" data-view="map">地図</button><button type="button" class="btn" data-view="both">両方</button>
@@ -152,21 +138,22 @@
   <div class="chips" id="chips"></div>
   <p class="originline" id="originLine" hidden></p>
 
+  <p class="sort-hint">見出しを押すと並べ替え（もう一度押すと逆順）</p>
   <div class="list-body" id="listBody">
     <div id="listWrap" class="scroll">
       <table class="hy">
         <caption class="sr">学校別の当日点の目安、偏差値、希望倍率</caption>
         <thead><tr>
           <th data-key="name" scope="col"><button type="button">学校</button></th>
-          <th data-key="p1" scope="col"><button type="button">第1次の当日点</button></th>
-          <th data-key="p2" scope="col"><button type="button">第2次の当日点</button></th>
+          <th data-key="p1" scope="col"><button type="button">第1次<br>当日点</button></th>
+          <th data-key="p2" scope="col"><button type="button">第2次<br>当日点</button></th>
           <th data-key="dev" scope="col"><button type="button">偏差値</button></th>
-          <th data-key="ratio" scope="col"><button type="button">希望倍率</button></th>
+          <th data-key="ratio" scope="col"><button type="button">希望<br>倍率</button></th>
           <th data-key="hope" class="c-hope" scope="col"><button type="button">希望者</button></th>
           <th data-key="cap" class="c-cap" scope="col"><button type="button">定員</button></th>
           <th data-key="area" data-ext="area" scope="col"><button type="button">地域</button></th>
           <th data-key="station" data-ext="station" scope="col"><button type="button">利用駅</button></th>
-          <th data-key="km" data-ext="km" scope="col"><button type="button">起点から</button></th>
+          <th data-key="km" data-ext="km" scope="col"><button type="button">起点<br>から</button></th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>

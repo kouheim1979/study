@@ -24,6 +24,9 @@ const COLS = [
   {key: 'km', v: r => km(campuses[r[0]]), dir: 1},
   {key: 'order', v: r => ORDER.get(rid(r)), dir: 1},
 ];
+/* 並べ替え：見出しを押す（同じ見出しなら逆順）。最後の並べ方はこの端末に覚えておく */
+const SORT = 'k27-sort-v1';
+{ const v = load(SORT, null); if (v && COLS.some(c => c.key === v.key) && (v.dir === 1 || v.dir === -1)) { sortKey = v.key; sortDir = v.dir; } }
 function cmp(a, b) {
   const c = COLS.find(x => x.key === sortKey), x = c.v(a), y = c.v(b), o = ORDER.get(rid(a)) - ORDER.get(rid(b));
   if (x == null || y == null) return x == null && y == null ? o : x == null ? 1 : -1;
@@ -100,10 +103,8 @@ function render() {
   for (const th of document.querySelectorAll('.hy th[data-key]')) {
     const k = th.dataset.key, onKey = k === sortKey;
     th.setAttribute('aria-sort', onKey ? (sortDir === 1 ? 'ascending' : 'descending') : 'none');
-    th.querySelector('button').dataset.mark = onKey ? (sortDir === 1 ? '▲' : '▼') : '';
+    th.querySelector('button').dataset.mark = onKey ? (sortDir === 1 ? '▲' : '▼') : '↕';
   }
-  $('sortSel').value = sortKey + ':' + sortDir;
-  if ($('sortSel').value !== sortKey + ':' + sortDir) $('sortSel').value = 'custom';
   const tb = $('rows');
   tb.replaceChildren();
   for (const r of shown) {
@@ -117,9 +118,7 @@ function render() {
     const nm = add(nc, 'button', r[0], 'sname'); nm.type = 'button';
     nm.onclick = () => { selectCampus(r[0]); details(r); };
     if (r[1] !== '－') add(nc, 'span', r[1], 'course');
-    add(nc, 'span', s.area, 'aream');
-    const dv = deviation(r), dvTxt = (dv.value ?? '対象外') + (dv.label.includes('別基準') ? '※' : '');
-    add(nc, 'span', '偏差値 ' + dvTxt, 'dvm num');
+    const dv = deviation(r);
     for (const i of [1, 2]) { const td = tr.insertCell(); td.className = 'c-p' + i; td.dataset.l = '第' + i + '次'; cellPt(td, r, i); }
     const d = tr.insertCell(); d.className = 'c-dev dv'; d.dataset.l = '偏差値'; d.textContent = dv.value ?? '対象外'; if (dv.label.includes('別基準')) add(d, 'sup', '※');
     const ra = tr.insertCell(); ra.className = 'c-ratio'; ra.dataset.l = '希望倍率'; add(ra, 'b', ratio(r).toFixed(2));
@@ -226,9 +225,9 @@ function setupList() {
   for (const th of document.querySelectorAll('.hy th[data-key]')) th.querySelector('button').onclick = () => {
     const k = th.dataset.key;
     if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = COLS.find(c => c.key === k).dir; }
+    store(SORT, {key: sortKey, dir: sortDir});
     render();
   };
-  $('sortSel').onchange = () => { const [k, d] = $('sortSel').value.split(':'); sortKey = k; sortDir = Number(d); render(); };
   $('q').addEventListener('input', render);
   $('mode').onclick = () => { compare = !compare; $('mode').setAttribute('aria-pressed', compare); render(); };
   for (const b of document.querySelectorAll('.seg button')) b.onclick = () => {

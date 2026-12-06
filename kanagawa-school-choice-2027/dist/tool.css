@@ -120,13 +120,12 @@
 .hy th:first-child{text-align:left}
 .hy th button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;white-space:nowrap}
 .hy th button::after{content:attr(data-mark);color:var(--print-ink);margin-left:3px;font-size:11px}
+.hy th[aria-sort=none] button::after{color:var(--ink-3)}
+.hy th button{text-align:right;line-height:1.3}
 .hy th[aria-sort=ascending],.hy th[aria-sort=descending]{color:var(--ink)}
 .hy td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:middle;white-space:nowrap}
 .hy tbody tr:nth-child(5n) td{border-bottom-color:var(--ink-3)}
 .hy td.c-name{text-align:left;white-space:normal;min-width:10.5em}
-@media (min-width:720px) and (max-width:1499px){.list-body.both .c-hope,.list-body.both .c-cap,.list-body.both [data-ext=area],.list-body.both [data-k=area]{display:none}}
-.aream{font-size:12.5px;color:var(--ink-2);margin-left:6px}
-@media (min-width:720px){.aream{display:none}}
 .hy tr.chosen td{background:var(--print-tint)}
 .star{font-size:19px;line-height:1;width:34px;height:40px;border:0;background:none;color:var(--print);cursor:pointer;vertical-align:middle;padding:0}
 .sname{white-space:nowrap;font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:none;border:0;padding:6px 2px;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--print-line);text-underline-offset:4px}
@@ -142,22 +141,24 @@
 .dv sup{color:var(--ink-2);font-size:10px}
 .c-ratio b{font-family:var(--num);font-weight:400}
 .empty{padding:28px 6px;color:var(--ink-2)}
+#listWrap .hy{width:max-content;min-width:100%}
+.hy th:first-child,.hy td:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:inset -1px 0 var(--rule)}
+.hy tr.chosen td:first-child{background:var(--print-tint)}
+.course{display:block;margin:0 0 2px 34px;font-size:12px}
+.sort-hint{font-size:13.5px;color:var(--ink-2);margin:0 0 6px}
+.hy td.c-ext:not(.num),.hy th[data-key=area],.hy th[data-key=station]{text-align:left}
 @media (max-width:719px){
-  .hy thead{display:none}
-  .hy,.hy tbody{display:block}
-  .hy tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;padding:8px 0 10px;border-bottom:1px solid var(--rule)}
-  .hy tbody tr:nth-child(5n){border-bottom-color:var(--ink-3)}
-  .hy td{border:0;padding:2px 0;text-align:left;white-space:normal}
-  .hy td.c-name{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap}
-  .hy td.c-name .dvm{margin-left:auto;font-size:13px;color:var(--ink-2)}
-  .hy td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--ink-3);line-height:1.4}
-  .hy td.c-dev,.hy td.c-hope,.hy td.c-cap{display:none}
-  .hy td.c-ext{grid-column:span 1}
-  .hy td[data-k=area]{display:none}
+  .hy{font-size:14px}
+  .hy th,.hy td{padding:8px 6px}
+  .hy th{font-size:12.5px}
+  .hy td.c-name{min-width:7.6em;padding-left:0}
+  .star{width:28px;height:32px}
+  .sname{padding:4px 2px}
+  .sname{font-size:15px}
+  .course{margin-left:28px}
+  .pt{font-size:15.5px}
   .views{width:100%;margin-left:0}.views .btn{flex:1}
-  .msg,.ask{text-align:left}
 }
-@media (min-width:720px){.dvm{display:none}}
 .legend-note{font-size:13.5px;color:var(--ink-2);margin:12px 0 0}
 .tools-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px}
 .tools-row details{font-size:14px}
