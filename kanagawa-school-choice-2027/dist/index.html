@@ -1,22 +1,254 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>神奈川高校入試 2027｜進路希望データ</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#172944;font:16px/1.65 system-ui,sans-serif}header{background:#123052;color:white;padding:32px 20px}main,.wrap{max-width:880px;margin:auto}main{padding:20px}h1{font-size:clamp(25px,5vw,40px);margin:4px 0}p{margin:8px 0}header a{color:#b9e9ff}.note{background:#fff4ce;border-left:4px solid #bf8300;padding:12px 16px;margin-bottom:16px}.panel{background:white;border:1px solid #cdd8e5;border-radius:12px;overflow:hidden}.controls{padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}button,input,select{font:inherit;border:1px solid #879ab2;border-radius:6px;background:white;color:inherit;padding:8px}input{flex:1;min-width:135px}button{cursor:pointer}button[aria-pressed=true]{background:#17456f;color:white}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px 7px;border-bottom:1px solid #e0e7ef}th:first-child,td:first-child{text-align:left;padding-left:14px}th{background:#e1ebf5}small{display:block}tr:nth-child(even){background:#f7f9fc}.star{padding:0 4px;border:0;background:none;color:#9a5700}.sub{font-size:.875rem;color:#405878}.num{font-variant-numeric:tabular-nums}footer{padding:16px 0}
-.order{border:0;background:transparent;padding:3px;color:inherit;font-weight:bold;font-size:inherit}.order:after{content:attr(data-mark);font-size:.65em}.panel{overflow-x:auto}@media(max-width:550px){main{padding:8px}th,td{padding:7px 3px}th{font-size:.83rem}th:first-child,td:first-child{padding-left:4px}} .inputs,dialog{background:white;padding:16px;border-radius:12px;margin-bottom:16px}.inputs div{display:flex;flex-wrap:wrap;gap:12px}.inputs input{display:block;width:7em}.inputs small{margin-top:10px;color:#465870}.name{color:#174d81;text-decoration:underline;border:0;padding:4px;background:none}.bar{display:block;height:8px;background:#33848a;margin-bottom:8px;border-radius:4px}dialog{margin:auto;border:0;width:min(540px,94vw);max-height:86vh;overflow:auto}dialog::backdrop{background:#14294199}.panel table{min-width:640px}.panel .controls{position:sticky;left:0}th:first-child,td:first-child{position:sticky;left:0;background:#f6f9fc}th:first-child{background:#e1ebf5}.inputs h2{font-size:1.14rem;margin:0 0 8px}#save{background:#164b71;color:white;font-weight:bold}#saved{font-size:.90rem}#detail input{display:block;width:9em;margin:3px 0 10px}#detail a{overflow-wrap:anywhere}#detail h3{margin-bottom:4px}dialog .bar{min-width:1px}</style>
-<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="atlas.css"><header><div class="wrap"><div>神奈川県公立高校 · 2027年度</div><h1>神奈川の高校を比較</h1><p>全日制普通科｜特別募集等を除く</p><a href="https://www.pref.kanagawa.jp/documents/138347/jr_high_course_hope_r08.pdf#page=25">神奈川県の公式PDF（付表）</a></div></header>
-<main><div class="note"><b>2026年10月20日時点の進路希望調査</b><br>希望倍率＝希望者数 ÷ 募集定員。実際の出願倍率ではありません。</div>
-<p class="sub">見出しをタップして並べ替え。偏差値は民間資料の参考値です。※は市進とは異なる基準です。学校名から各項目の出典を確認できます。</p><section class="inputs"><h2>当日点を試算する</h2><form id="profile"><div><label>内申点（135点満点）<input id="grade" type="number" min="0" max="135" step="1" inputmode="numeric"></label><label>態度点（27点満点）<input id="att" type="number" min="0" max="27" step="1" inputmode="numeric"></label></div><p><button id="save" type="submit">入力した点数を保存</button> <span id="saved" role="status"></span></p></form><small>保存先はこのブラウザです。空欄で保存するとその点数を消去します。試算は入力中にも更新されます。</small><small>表の当日点は、過去の民間調査の参考S値に届くための目安です。</small></section><dialog><button onclick="this.parentNode.close()">閉じる</button><div id="detail"></div></dialog><p class="note"><strong>「追加条件を入力」と表示されたら、青い学校名をタップしてください。</strong><br>学校の詳細に、特色検査の予想得点率などの入力欄があります。表の「追加条件を入力」をタップすると、その欄へ直接移動します。</p><section class="atlas"><div class="kicker">SCHOOL ATLAS　／　学校と通学</div><h2>地図から比較する</h2><p class="tagline">学校名・地域・距離で絞ると、一覧と地図が一緒に変わります。「一覧の表示列」で通学時間や定期代を追加できます。</p><div class="tabs" id="views"><button data-view="list">一覧</button><button data-view="map">マップ</button><button data-view="both">一覧＋マップ</button></div><details id="settings"><summary>通学起点・表示条件を変更</summary><div id="filters"></div><div class="origin"><label>起点の駅名・住所 <input id="originName" value="北山田駅（横浜市）"></label><button id="geoSearch">候補を検索</button><div id="geoResults"></div><small>駅名・住所から候補を選ぶか、地図をタップして指定します。住所検索では入力内容を国土地理院に送信します。起点の保存先はこのブラウザです。</small><button id="pick">地図で起点を指定</button><button id="defaultOrigin">北山田駅に戻す</button><output id="originMsg"></output></div></details><div class="tagline" id="originLine"></div></section><section class="panel"><div class="controls"><input id="q" aria-label="学校名を検索" placeholder="学校名を検索（例：岸根）"><select hidden id="sort" aria-label="並べ替え"><option value="0">公式資料の順</option><option value="1">倍率が高い順</option><option value="2">倍率が低い順</option><option value="3">希望者が多い順</option></select><button id="mode" aria-pressed="false">★ 比較校のみ</button><button id="csv">CSV保存</button></div>
-<div class="atlas-bar"><button id="mycsv">My Maps用CSV</button><details><summary>一覧の表示列</summary><div id="columnOpts"></div></details></div><div id="mapsection"><div class="maptools"><label>ピンの表示 <select id="pinType"></select></label><button id="fitMap">全対象を表示</button><button id="enlarge">全画面</button></div><div id="map"></div><div class="mapfoot"><div id="legend"></div><small id="mapstatus"></small></div></div><div class="controls sub" id="status" aria-live="polite"></div><div id="listWrap"><table><thead><tr><th><button class="order" data-col="0">学校</button></th><th><button class="order" data-col="1">希望倍率</button></th><th><button class="order" data-col="2">希望者数</button></th><th><button class="order" data-col="3">定員</button></th><th><button class="order" data-col="4">偏差値</button></th><th><button class="order">第1次<br>当日点</button></th><th><button class="order">第2次<br>当日点</button></th></tr></thead><tbody id="rows"></tbody></table></div></section><details class="atlas audit"><summary>データ確認状況・未確認の学校一覧</summary><div id="audit"></div></details><footer class="sub">出典：神奈川県「令和8年度 公立中学校等卒業予定者の進路希望の状況」付表（冊子23〜25ページ）。★で比較校を選べます。CSVは表示中の行を出力します。</footer></main>
-<script src="vendor/leaflet.js"></script><script src="rail.js"></script><script src="campus.js"></script><script src="atlas.js"></script><script src="extra.js"></script><script src="verified.js"></script><script src="detail.js"></script><script src="data.js"></script><script>
-const el=x=>document.getElementById(x), key='k2027-favs';
-let selected;try{selected=new Set(JSON.parse(localStorage.getItem(key))??['岸根','鶴見','港北','城郷','住吉','荏田','川和','横浜平沼','横浜翠嵐'])}catch{selected=new Set(['岸根'])}let compare=false,shown=[];
-const ratio=r=>r[2]/r[3], norm=s=>s.normalize('NFKC').replace(/[ケヶが]/g,'ケ').replace(/高校|高等学校|\s/g,'');
-const scores={"鶴見|－": 54, "港北|－": 57, "岸根|－": 52, "横浜翠嵐|－": 72, "城郷|－": 49, "神奈川総合|個性化コース": 66, "神奈川総合|国際文化コース": 64, "新羽|－": 43, "東|－": 59, "川和|－": 67, "市ケ尾|－": 61, "霧が丘|－": 48, "白山|－": 41, "荏田|－": 50, "新栄|－": 44, "元石川|－": 55, "希望ケ丘|－": 65, "二俣川|－": 45, "横浜緑園|－": 43, "松陽|－": 57, "横浜瀬谷|－": 52, "横浜平沼|－": 63, "光陵|－": 64, "保土ケ谷|－": 42, "上矢部|－": 43, "舞岡|－": 47, "桜丘|－": 61, "戸塚|一般コース": 58, "横浜清陵|－": 51, "横浜栄|－": 56, "柏陽|－": 69, "金井|－": 50, "横浜南陵|－": 46, "横浜緑ケ丘|－": 68, "横浜立野|－": 48, "横浜氷取沢|－": 51, "金沢|－": 62, "川崎|－": 47, "新城|－": 63, "住吉|－": 53, "大師|－": 38, "幸|－": 46, "橘|－": 57, "多摩|－": 67, "生田東|－": 43, "生田|－": 57, "川崎北|－": 45, "百合丘|－": 46, "菅|－": 39, "麻生|－": 47, "高津|－": 51, "上溝|－": 50, "相模原|－": 65, "上鶴間|－": 42, "麻溝台|－": 56, "相模原城山|－": 42, "上溝南|－": 52, "橋本|－": 50, "相模田名|－": 43, "相模原弥栄|－": 59, "津久井|－": 37, "横須賀|－": 64, "横須賀大津|－": 54, "追浜|－": 59, "津久井浜|－": 47, "逗子葉山|－": 45, "三浦初声|－": 41, "鎌倉|－": 64, "七里ガ浜|－": 58, "大船|－": 56, "湘南|－": 71, "藤沢西|－": 55, "湘南台|－": 54, "鶴嶺|－": 52, "茅ケ崎|－": 50, "茅ケ崎北陵|－": 61, "茅ケ崎西浜|－": 43, "寒川|－": 37, "平塚江南|－": 62, "高浜|－": 43, "平塚湘風|－": 39, "大磯|－": 52, "二宮|－": 40, "秦野|－": 55, "秦野曽屋|－": 44, "伊志田|－": 52, "伊勢原|－": 47, "小田原|－": 64, "西湘|－": 52, "厚木|－": 67, "厚木王子|－": 52, "厚木清南|－": 40, "厚木北|－": 43, "厚木西|－": 47, "海老名|－": 61, "有馬|－": 48, "愛川|－": 37, "大和|－": 65, "大和南|－": 42, "大和西|－": 52, "座間|－": 58, "綾瀬|－": 44, "綾瀬西|－": 39};const score=r=>deviation(r).value;let col=1,dir=-1;function render(){
- const q=norm(el('q').value);shown=data.filter(r=>norm(r[0]).includes(q)&&(!compare||selected.has(r[0]))&&matchAtlas(r));
- const value=r=>[r[0],ratio(r),r[2],r[3],score(r),points(r,1),points(r,2),...extValues(r)][col];shown.sort((a,b)=>{let x=value(a),y=value(b);return x==null?+(y!=null):y==null?-1:dir*(typeof x==='string'?x.localeCompare(y,'ja'):x-y)});document.querySelectorAll('.order').forEach((b,i)=>{b.parentNode.setAttribute('aria-sort',i===col?(dir===1?'ascending':'descending'):'none');b.dataset.mark=i===col?(dir===1?'▲':'▼'):'↕';b.onclick=()=>{dir=i===col?-dir:(i===0||i>4?1:-1);col=i;render()}});
- el('status').textContent=shown.length+'件 / 全'+data.length+'件（学校・コース別）';
- el('rows').replaceChildren();
- for(const r of shown){const tr=el('rows').insertRow(), cell=tr.insertCell(), b=document.createElement('button');b.className='star';b.textContent=selected.has(r[0])?'★':'☆';b.setAttribute('aria-label',r[0]+'を比較対象に切り替える');b.onclick=()=>{selected.has(r[0])?selected.delete(r[0]):selected.add(r[0]);try{localStorage.setItem(key,JSON.stringify([...selected]))}catch{}render()};const name=document.createElement("button");name.className="name";name.textContent=r[0];name.onclick=()=>{selectCampus(r[0]);details(r)};cell.append(b,name);if(r[1]!=='－'){const t=document.createElement('small');t.textContent=r[1];cell.append(t)}for(const v of [ratio(r).toFixed(2)+'倍',r[2],r[3],(score(r)===null?'対象外':score(r)+(deviation(r).label.includes('別基準')?'※':'')),label(r,1),label(r,2)]){const c=tr.insertCell();c.className='num';if(v==='追加条件を入力'){const stage=c.cellIndex-4,btn=document.createElement('button');btn.className='name';btn.textContent=v;btn.setAttribute('aria-label',r[0]+' 第'+stage+'次の追加条件を入力');btn.onclick=()=>details(r,stage);c.append(btn)}else c.textContent=v}extendRow(tr,r)}refreshAtlas(shown);
-}
-el('q').oninput=el('sort').onchange=render;el('mode').onclick=()=>{compare=!compare;el('mode').setAttribute('aria-pressed',compare);render()};
-el('csv').onclick=()=>{const csv=[['学校','コース','希望者数','募集定員','希望倍率','偏差値（参考）','偏差値の出典','第1次試算','第2次試算'],...shown.map(r=>[...r,ratio(r).toFixed(2),score(r)??'対象外',deviation(r).source,label(r,1),label(r,2)])].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='kanagawa-2027.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};let previous={};try{const v=localStorage.getItem('k27-profile-v1');previous=v?JSON.parse(v):Object.fromEntries(['grade','att'].map(k=>[k,localStorage.getItem('k27-'+k)||'']))}catch{}for(const k of ['grade','att']){el(k).value=previous?.[k]??'';el(k).oninput=()=>{el('saved').textContent='変更はまだ保存されていません';render()}}el('saved').textContent=el('grade').value||el('att').value?'保存した点数を読み込みました':'';el('profile').onsubmit=e=>{e.preventDefault();if(!e.target.reportValidity())return;try{localStorage.setItem('k27-profile-v1',JSON.stringify({grade:el('grade').value,att:el('att').value}));el('saved').textContent='このブラウザに保存しました'}catch{el('saved').textContent='保存できませんでした。ブラウザの保存設定をご確認ください。'}};setupAtlas();render();
-</script></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神奈川県公立高校 当日点の目安・希望倍率 早見表｜2027年春入試</title>
+<meta name="description" content="内申点を記入すると、神奈川県公立高校（全日制普通科112校）の学力検査の当日点の目安が一覧になります。2026年10月20日現在の希望倍率、偏差値の目安、学校の地図もまとめて比べられます。2027年春（令和9年度）入試対応。">
+<link rel="canonical" href="https://kouheim1979.github.io/study/kanagawa-school-choice-2027/dist/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="神奈川 公立高校 早見表 2027｜内申点から当日点の目安">
+<meta property="og:description" content="内申点を記入すると、112校の当日点の目安・希望倍率・偏差値が一覧に。2027年春入試対応。">
+<meta property="og:url" content="https://kouheim1979.github.io/study/kanagawa-school-choice-2027/dist/">
+<meta property="og:image" content="https://kouheim1979.github.io/study/kanagawa-school-choice-2027/dist/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- AdSense の審査用メタタグはここに貼る：<meta name="google-adsense-account" content="ca-pub-…"> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+<!-- part:header -->
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="神奈川 公立高校 早見表 トップ">
+      <svg viewBox="0 0 22 28" aria-hidden="true"><ellipse cx="11" cy="14" rx="9.6" ry="12.6" style="fill:none;stroke:var(--print);stroke-width:1.6"/><ellipse cx="11" cy="14" rx="6.3" ry="9.1" style="fill:var(--graphite)"/></svg>
+      <b>神奈川 公立高校 早見表</b><span>2027年春入試</span>
+    </a>
+    <nav aria-label="サイト内">
+      <a href="./" aria-current="page">早見表</a>
+      <a href="guide.html">計算のしくみ</a>
+      <a href="ratio.html">倍率の読み方</a>
+      <a href="about.html">サイトについて</a>
+    </nav>
+  </div>
+</header>
+<!-- /part -->
+
+<main>
+<section class="hero wrap" aria-labelledby="top-title">
+  <h1 id="top-title">内申点を入れると、<wbr>各校の<wbr>当日点の目安が<wbr>並びます。</h1>
+  <p class="lede">神奈川県公立高校の全日制普通科<b>112校（114コース）</b>が対象です。過去の入試の参考S値から逆算して、学力検査で何点あれば届くかを出します。県の進路希望調査（2026年10月20日現在）の希望倍率と、偏差値の目安、学校の場所もいっしょに比べられます。</p>
+
+  <div class="hero-grid">
+    <form class="sheet" id="profile" autocomplete="off" novalidate>
+      <div class="sheet-top">
+        <h2 class="sheet-title">記入欄</h2>
+        <span class="stamp" id="stamp" hidden>記入例</span>
+      </div>
+      <div class="marks">
+        <div class="mark" data-key="grade">
+          <label class="mark-label" for="grade">内申点<small>135点満点</small></label>
+          <div class="write"><span></span><span></span><span></span><input id="grade" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-describedby="grade-help grade-err"></div>
+          <div class="bubbles" aria-hidden="true"></div>
+          <p class="mark-help" id="grade-help">中2の9教科の合計＋中3の9教科の合計×2</p>
+          <p class="mark-help pen" id="grade-err" hidden>135点までの数字にしてください</p>
+        </div>
+        <div class="mark" data-key="att">
+          <label class="mark-label" for="att">態度点<small>27点満点</small></label>
+          <div class="write"><span></span><span></span><input id="att" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-describedby="att-help att-err"></div>
+          <div class="bubbles" aria-hidden="true"></div>
+          <p class="mark-help" id="att-help">中3の9教科の「主体的に学習に取り組む態度」A＝3・B＝2・C＝1</p>
+          <p class="mark-help pen" id="att-err" hidden>27点までの数字にしてください</p>
+        </div>
+      </div>
+      <div class="sheet-opts">
+        <label class="opt" for="special"><span>特色検査の見込み<small class="mark-help" style="display:block">特色検査がある学校だけに使います</small></span><span><input id="special" type="text" inputmode="decimal" maxlength="5" aria-describedby="special-err"> ％</span></label>
+        <p class="mark-help pen" id="special-err" hidden>0〜100の数字にしてください</p>
+        <label class="opt check"><input type="checkbox" id="equal" checked> 重点化される教科も、ほかの教科と同じ得点率とみなして計算する</label>
+      </div>
+      <div class="sheet-foot">
+        <p id="saved" role="status"></p>
+        <button type="button" class="btn primary" id="mine" hidden>自分の点数を記入する</button>
+        <button type="button" class="btn quiet" id="clear" hidden>点数を消す</button>
+      </div>
+    </form>
+
+    <section class="dist" aria-labelledby="dist-title">
+      <div class="dist-head">
+        <h2 id="dist-title">当日点の目安の分布</h2>
+        <div class="seg" role="group" aria-label="選考の段階">
+          <button type="button" data-stage="1" aria-pressed="true">第1次選考</button><button type="button" data-stage="2" aria-pressed="false">第2次選考</button>
+        </div>
+      </div>
+      <p class="dist-sub">学力検査500点満点で数えています。行を押すと、下の早見表がその範囲の学校に絞られます。</p>
+      <div class="bars" id="bars"></div>
+      <p class="dist-rest" id="distRest"></p>
+      <p class="dist-rest"><span class="pen">あくまで目安。合格の保証ではありません。</span></p>
+      <div class="cands" id="cands" aria-live="polite"></div>
+    </section>
+  </div>
+</section>
+
+<section class="list wrap" id="hayami" aria-labelledby="hayami-title">
+  <div class="list-head">
+    <h2 id="hayami-title">早見表</h2>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <div class="toolbar">
+    <label class="sr" for="q">学校名で探す</label>
+    <input id="q" type="search" placeholder="学校名で探す（例：岸根）">
+    <button type="button" class="btn" id="mode" aria-pressed="false">★ 候補だけ</button>
+    <div class="views" role="group" aria-label="表示">
+      <button type="button" class="btn" data-view="list">一覧</button><button type="button" class="btn" data-view="map">地図</button><button type="button" class="btn" data-view="both">両方</button>
+    </div>
+  </div>
+
+  <details class="filters">
+    <summary>絞り込みと通学の起点</summary>
+    <div class="origin">
+      <h3>通学の起点</h3>
+      <div class="orow">
+        <label class="sr" for="originName">最寄り駅または住所</label>
+        <input id="originName" type="text" placeholder="最寄り駅（例：新横浜）か住所">
+        <button type="button" class="btn" id="geoSearch">探す</button>
+        <button type="button" class="btn" id="pick" aria-pressed="false">地図で指定</button>
+        <button type="button" class="btn quiet" id="clearOrigin" hidden>起点を消す</button>
+      </div>
+      <div id="geoResults"></div>
+      <small>駅名はこのページの中で探します。住所で探すときだけ、入力した文字を国土地理院の検索に送ります。起点はこの端末にだけ保存します。</small>
+      <output id="originMsg" class="small"></output>
+    </div>
+    <div class="fgrid">
+      <label>地域<select id="area"><option value="">すべての地域</option></select></label>
+      <label>偏差値（下限）<input id="devMin" type="text" inputmode="numeric" placeholder="例：50"></label>
+      <label>偏差値（上限）<input id="devMax" type="text" inputmode="numeric" placeholder="例：60"></label>
+      <label>募集定員（下限）<input id="capMin" type="text" inputmode="numeric" placeholder="例：300"></label>
+      <label>第1次の当日点（上限）<input id="score1" type="text" inputmode="numeric" placeholder="例：350"></label>
+      <label>第2次の当日点（上限）<input id="score2" type="text" inputmode="numeric" placeholder="例：350"></label>
+      <label>起点からの直線距離<select id="radius"><option value="">指定しない</option><option value="3">3km以内</option><option value="5">5km以内</option><option value="10">10km以内</option><option value="15">15km以内</option><option value="20">20km以内</option><option value="30">30km以内</option></select><small id="radiusHint">起点を決めると使えます</small></label>
+    </div>
+    <div style="padding:0 14px 14px"><button type="button" class="btn" id="resetFilters">条件をすべて外す</button></div>
+  </details>
+
+  <div class="chips" id="chips"></div>
+  <p class="originline" id="originLine" hidden></p>
+
+  <p class="sort-hint">見出しを押すと並べ替え（もう一度押すと逆順）</p>
+  <div class="list-body" id="listBody">
+    <div id="listWrap" class="scroll">
+      <table class="hy">
+        <caption class="sr">学校別の当日点の目安、偏差値、希望倍率</caption>
+        <thead><tr>
+          <th data-key="name" scope="col"><button type="button">学校</button></th>
+          <th data-key="p1" scope="col"><button type="button">第1次<br>当日点</button></th>
+          <th data-key="p2" scope="col"><button type="button">第2次<br>当日点</button></th>
+          <th data-key="dev" scope="col"><button type="button">偏差値</button></th>
+          <th data-key="ratio" scope="col"><button type="button">希望<br>倍率</button></th>
+          <th data-key="hope" class="c-hope" scope="col"><button type="button">希望者</button></th>
+          <th data-key="cap" class="c-cap" scope="col"><button type="button">定員</button></th>
+          <th data-key="area" data-ext="area" scope="col"><button type="button">地域</button></th>
+          <th data-key="station" data-ext="station" scope="col"><button type="button">利用駅</button></th>
+          <th data-key="km" data-ext="km" scope="col"><button type="button">起点<br>から</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="mapbox" id="mapsection" hidden>
+      <div class="map-tools">
+        <label>ピンに出す数字<select id="pinType"></select></label>
+        <button type="button" class="btn" id="fitMap">全体を表示</button>
+        <button type="button" class="btn" id="enlarge">全画面</button>
+      </div>
+      <div id="map" role="region" aria-label="学校の地図"></div>
+      <div class="map-foot"><div id="legend"></div><small id="mapstatus"></small></div>
+    </div>
+  </div>
+
+  <p class="legend-note">≈ の付いた数字は、記入欄の「特色検査の見込み」や「重点化を同じ得点率とみなす」を使って計算しています。偏差値は民間の資料による目安で、※は市進とは別の資料の値です。学校名を押すと、配点、倍率の推移、所在地と出典を確認できます。</p>
+  <div class="tools-row">
+    <button type="button" class="btn" id="csv">表をCSVで保存</button>
+    <button type="button" class="btn" id="mycsv">Googleマイマップ用のCSV</button>
+    <details><summary>表に出す列を選ぶ</summary><div class="colopts" id="colOpts"></div></details>
+  </div>
+</section>
+
+<div class="ad wrap" data-ad="after-list" hidden></div>
+
+<section class="band wrap" id="yomikata" aria-labelledby="yomikata-title">
+  <h2 id="yomikata-title">数字の見方</h2>
+  <dl class="defs">
+    <div>
+      <dt>当日点の目安</dt>
+      <dd>過去の入試で合格者が届いていたS値（民間の追跡調査による参考値）に、記入した内申点・態度点で届くには、学力検査で何点必要かを逆算した数字です。県が公表する合格最低点ではありません。<a href="guide.html">計算のしくみを読む</a></dd>
+    </div>
+    <div>
+      <dt>希望倍率</dt>
+      <dd>2026年10月20日現在の県の進路希望調査で、その学校への進学を希望した中学3年生の数を、募集定員で割ったものです。実際に出願する人数とは違います。<a href="ratio.html">倍率の読み方を読む</a></dd>
+    </div>
+    <div>
+      <dt>偏差値</dt>
+      <dd>民間の資料による合格の目安です（主に市進の2027年春入試向けの値、※は別の資料）。資料ごとに数字が違うので、学校どうしを比べる物差しとして使ってください。</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="band wrap" id="nittei" aria-labelledby="nittei-title">
+  <h2 id="nittei-title">2027年春の入試日程</h2>
+  <ol class="sched">
+    <li><time datetime="2027-01-25">1月25日（月）〜29日（金）</time><div><b>出願（志願情報の申請）</b><p>インターネットで出願します。中学校長の承認は2月1日（月）までです。</p></div></li>
+    <li><time datetime="2027-02-04">2月4日（木）〜8日（月）</time><div><b>志願変更</b><p>期間中に1回だけ、志願先を変えられます。</p></div></li>
+    <li><time datetime="2027-02-16">2月16日（火）</time><div><b>学力検査（共通検査）</b></div></li>
+    <li><time datetime="2027-02-16">2月16日（火）〜18日（木）</time><div><b>特色検査・面接</b><p>実施する学校だけ。日にちは学校ごとに決まります。</p></div></li>
+    <li><time datetime="2027-02-22">2月22日（月）</time><div><b>追検査</b></div></li>
+    <li><time datetime="2027-02-26">2月26日（金）</time><div><b>合格発表</b></div></li>
+  </ol>
+  <p class="src">出典：神奈川県教育委員会「<a href="https://www.pref.kanagawa.jp/docs/dc4/nyusen/nyusen/r9/r9nyusen-nittei.html" target="_blank" rel="noopener noreferrer">令和9年度神奈川県公立高等学校の入学者の募集及び選抜の主な日程等について</a>」。令和9年度の共通選抜（全日制）の日程です。</p>
+</section>
+
+<div class="ad wrap" data-ad="mid" hidden></div>
+
+<section class="band wrap faq" id="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">よくある質問</h2>
+  <details><summary>当日点の目安を超えれば合格できますか？</summary><p>保証はできません。目安は過去の参考値から逆算したもので、その年の倍率や問題の難しさで変わります。志望校を比べる物差しとして使い、最後は学校や塾の先生と相談して決めてください。</p></details>
+  <details><summary>内申点はどう数えますか？</summary><p>中2の9教科の評定の合計と、中3の9教科の評定の合計を2倍したものを足します（135点満点）。通知表の5段階の数字をそのまま足してください。</p></details>
+  <details><summary>態度点とは何ですか？</summary><p>中3の各教科の「主体的に学習に取り組む態度」の評価を、A＝3点、B＝2点、C＝1点として9教科分を足したものです（27点満点）。第2次選考で、学力検査といっしょに使われます。</p></details>
+  <details><summary>特色検査がある学校は、どう計算していますか？</summary><p>特色検査の得点は事前には分からないので、記入欄の「特色検査の見込み」に入れた得点率で計算し、数字に ≈ を付けています。学校ごとに見込みを変えたいときは、学校名を押して詳細の欄に入れてください。</p></details>
+  <details><summary>「新校・実績なし」「学力検査なし」の学校は？</summary><p>2027年度に開校する新しい学校（横浜旭・戸塚南・藤沢東）は、その学校としての過去の合格データがないため、目安を出していません。クリエイティブスクール（釜利谷・横須賀南・小田原北・大和東）は学力検査を行わないため対象外です。</p></details>
+  <details><summary>記入した点数はどこかに送られますか？</summary><p>送られません。点数や候補の学校、通学の起点は、このブラウザの中にだけ保存します。住所で起点を探すときだけ、入力した文字を国土地理院の検索サービスに送ります。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p></details>
+  <details><summary>データはいつのものですか？</summary><p>希望倍率は2026年10月20日現在の県の調査（2026年11月公表）、選考の配点は2027年度入試の県の選考基準、学校の所在地や駅などは2026年12月6日に確認したものです。学校ごとの確認状況は<a href="verification.html">データの確認状況</a>にまとめています。</p></details>
+</section>
+</main>
+
+<!-- part:footer -->
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="フッター">
+      <a href="./">早見表</a><a href="guide.html">計算のしくみ</a><a href="ratio.html">倍率の読み方</a><a href="verification.html">データの確認状況</a><a href="about.html">このサイトについて</a><a href="privacy.html">プライバシーポリシー</a>
+    </nav>
+    <p>このサイトは個人が運営する非公式の早見表です。神奈川県・各高校・学習塾とは関係ありません。数字は目安で、合格を保証するものではありません。出願の前に、県と各高校が公表する資料で確認してください。</p>
+    <p>出典：神奈川県「令和8年度 公立中学校等卒業予定者の進路希望の状況」（2026年10月20日現在）、令和9年度入学者選抜の選考基準 ほか。データ確認日：2026年12月6日。</p>
+  </div>
+</footer>
+<!-- /part -->
+
+<dialog class="sheet-dlg" id="school" aria-labelledby="dlgTitle">
+  <div class="dlg-bar"><button type="button" class="btn" id="favBtn">☆ 候補に追加</button><button type="button" class="btn" id="dlgClose">閉じる</button></div>
+  <div id="detail"></div>
+</dialog>
+
+<script src="vendor/leaflet.js"></script>
+<script src="rail.js"></script>
+<script src="campus.js"></script>
+<script src="verified.js"></script>
+<script src="data.js"></script>
+<script src="detail.js"></script>
+<script src="atlas.js"></script>
+<script src="app.js"></script>
+<script src="ads.js"></script>
+</body>
+</html>

@@ -1,52 +1,229 @@
 'use strict';
-const U='未確認',DEFAULT={name:'北山田駅（横浜市）',lat:35.561077,lon:139.592258,id:'kitayamata'}, dateChecked='2026-12-06';
-const cols=['所在地域','最寄り駅（地図上）','直線距離','通学時間','乗換回数','通学定期1か月','年間通学費','3年間の通学費'];
-let atlasView='both',origin={...DEFAULT},activeCampus='',map,layer,startMark,ring,pickMode=false,pendingFocus=false,prevSig='',showCols=[0,2],layoutSeq=0,atlasSources={},tilesError=false;
-const get=id=>document.getElementById(id),make=(tag,txt)=>Object.assign(document.createElement(tag),{textContent:txt??''}),app=(p,t,s)=>p.appendChild(make(t,s)),val=(x,unit='')=>x==null||x===''?U:x+unit,tag=(t,fn)=>{const b=make('button',t);b.type='button';b.onclick=fn;return b},linkTo=(p,t,url)=>{if(!url||!/^https?:\/\//i.test(url))return;let a=app(p,'a',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append('　')},stored=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-function coord(s){return Number.isFinite(s?.lat)&&Number.isFinite(s?.lon)&&Math.abs(s.lat)<=85&&Math.abs(s.lon)<=180}
-function km(s){if(!coord(s)||!coord(origin))return null;const rad=Math.PI/180,phi=(s.lat-origin.lat)*rad,lam=(s.lon-origin.lon)*rad;return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin(phi/2)**2+Math.cos(origin.lat*rad)*Math.cos(s.lat*rad)*Math.sin(lam/2)**2)))}
-function trip(s){if(origin.id!==DEFAULT.id)return {};return s.trips?.[get('priority')?.value||'fast']||{}}
-function extValues(r){let s=campuses[r[0]],z=trip(s);return [s.area||null,s.nearest||s.station||null,km(s),z.minutes??null,z.transfers??null,z.month??null,z.six?2*z.six:null,z.six?6*z.six:null]}
-function valueText(v,j){if(v==null)return U;if(j===2)return v.toFixed(1)+' km';if(j===3)return v+'分';if(j===4)return v+'回';if(j>=5)return v.toLocaleString('ja-JP')+'円';return v}
-function extendRow(tr,r){tr.dataset.school=r[0];tr.classList.toggle('chosen',activeCampus===r[0]);extValues(r).forEach((v,j)=>{let c=tr.insertCell();c.dataset.ac=j;c.hidden=!showCols.includes(j);c.textContent=valueText(v,j)})}
-function matchAtlas(r){let s=campuses[r[0]],a=get('area')?.value,rad=+get('radius')?.value;if(a&&s.area!==a)return false;if(rad&&(km(s)==null||km(s)>rad))return false;return [['devMin',score(r),1],['devMax',score(r),-1],['capMin',r[3],1],['score1',points(r,1),-1],['score2',points(r,2),-1]].every(([id,v,d])=>{let t=get(id)?.value;return t==null||t===''||(v!=null&&(v-Number(t))*d>=0)})}
-function setView(v){atlasView=v;get('mapsection').hidden=v==='list';get('listWrap').hidden=v==='map';document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));if(v!=='list')requestAnimationFrame(()=>{map.invalidateSize();paint(true)})}
-function selectCampus(n){activeCampus=n;pendingFocus=true;document.querySelectorAll('#rows tr').forEach(tr=>tr.classList.toggle('chosen',tr.dataset.school===n));if(atlasView!=='list'&&coord(campuses[n])){map.setView([campuses[n].lat,campuses[n].lon],Math.max(map.getZoom(),15));paint(false)}}
-const colors=['#7342a8','#b23543','#ad541b','#237553','#276aa4','#596773'],bounds=[65,60,55,50,45,-Infinity];
-function color(r){let v=score(r);return v==null?'#36454f':colors[bounds.findIndex(n=>v>=n)]}
-function schoolGroups(){let grp=new Map();for(const r of shown){if(!grp.has(r[0]))grp.set(r[0],[]);grp.get(r[0]).push(r)}return grp}
-function destination(s){return s.formal+' 神奈川県'+s.address}
-function gURL(action,s,mode){let u=new URL('https://www.google.com/maps/'+action+'/');u.searchParams.set('api','1');if(action==='search')u.searchParams.set('query',destination(s));else{u.searchParams.set('origin',origin.id===DEFAULT.id?origin.name:origin.lat+','+origin.lon);u.searchParams.set('destination',destination(s));u.searchParams.set('travelmode',mode)}return u.href}
-function routeLinks(p,s){let div=app(p,'div','');div.className='routeLinks';linkTo(div,'Googleマップで所在地',s.googleSource||gURL('search',s));for(const [m,t] of [['transit','公共交通'],['walking','徒歩'],['bicycling','自転車']])linkTo(div,t+'経路',gURL('dir',s,m))}
-function toggleFav(n){selected.has(n)?selected.delete(n):selected.add(n);stored(key,[...selected]);render()}
-function infoBox(n){let s=campuses[n],rr=data.filter(r=>r[0]===n),d=make('div','');app(d,'strong',s.formal);app(d,'div',s.address);app(d,'div','地図上の最寄り：'+s.nearest);app(d,'div','利用駅：'+val(s.station)+' ／ 駅から徒歩：'+val(s.stationWalk));app(d,'div','直線 '+valueText(km(s),2)+' ／ 通学 '+valueText(trip(s).minutes,3)+' ／ 定期1か月 '+valueText(trip(s).month,5));
-for(let r of rr){let row=app(d,'div',(r[1]==='－'?'普通科':r[1])+' ｜ 偏差値 '+(score(r)??'対象外')+'・定員 '+r[3]+'人 ｜ 第1次 '+label(r,1)+'・第2次 '+label(r,2)+' ');row.append(tag('学校詳細',()=>details(r)))}d.append(tag(selected.has(n)?'★ 候補から外す':'☆ 候補に追加',()=>{toggleFav(n);if(schoolGroups().has(n))popup(n);else map.closePopup()}),tag('一覧で見る',()=>{setView('both');let tr=[...document.querySelectorAll('#rows tr')].find(t=>t.dataset.school===n);tr?.scrollIntoView({block:'center'})}));linkTo(d,'公式サイト',s.url);routeLinks(d,s);return d}
-let openName='';
-function popup(n){const s=campuses[n];openName=n;L.popup({maxWidth:325}).setLatLng([s.lat,s.lon]).setContent(infoBox(n)).openOn(map);openName=n}
-function paint(fit=false){if(!map||atlasView==='list')return;let groups=schoolGroups(),names=[...groups.keys()].filter(n=>coord(campuses[n])),dataBounds=names.map(n=>[campuses[n].lat,campuses[n].lon]);if(fit&&dataBounds.length){map.fitBounds(L.latLngBounds(dataBounds),{padding:[32,34],maxZoom:15,animate:false})}
-layer.clearLayers();let piles=new Map(),z=map.getZoom(),pin=get('pinType').value;
-for(let n of names){let s=campuses[n],p=map.project([s.lat,s.lon],z),key=z>=16||activeCampus===n?'s'+n:Math.floor(p.x/54)+'_'+Math.floor(p.y/46);if(!piles.has(key))piles.set(key,[]);piles.get(key).push(n)}
-for(const ns of piles.values()){let n=ns[0],s=campuses[n],r=groups.get(n)[0],many=ns.length>1,lat=ns.reduce((a,k)=>a+campuses[k].lat,0)/ns.length,lon=ns.reduce((a,k)=>a+campuses[k].lon,0)/ns.length,sp=make('span',many?String(ns.length):({name:n,dev:groups.get(n).map(x=>score(x)??'対象外').join('/'),one:groups.get(n).map(x=>label(x,1)).join('/'),two:groups.get(n).map(x=>label(x,2)).join('/'),distance:valueText(km(s),2),time:valueText(trip(s).minutes,3)})[pin]);if(!many)sp.style.backgroundColor=color(r);L.marker([lat,lon],{title:many?ns.join('・'):n,icon:L.divIcon({className:'pin '+(many?'group ':'')+(n===activeCampus?'on':''),html:sp,iconSize:null,iconAnchor:[10,10]})}).addTo(layer).on('click',()=>{if(pickMode){if(!many)pickAt(lat,lon);return}if(many){map.fitBounds(ns.map(k=>[campuses[k].lat,campuses[k].lon]),{padding:[32,32],maxZoom:17});return}selectCampus(n);popup(n)})}
-get('mapstatus').textContent='表示対象 '+groups.size+'校 ／ 座標あり '+names.length+'校。数字だけの丸は学校のまとまりです。'+(tilesError?' 背景地図を読み込めません。所在地は学校詳細のGoogleマップでも確認できます。':'');}
-function refreshAtlas(){let sig=[...schoolGroups().keys()].sort().join('|');if(atlasView!=='list'){paint(sig!==prevSig);if(openName&&map._popup&&schoolGroups().has(openName))map._popup.setContent(infoBox(openName));else if(openName&&!schoolGroups().has(openName))map.closePopup()}prevSig=sig}
-function originSet(o){origin=o;let saved=stored('k27-origin-2',o);get('originName').value=o.name;get('originLine').textContent='通学起点：'+o.name+' ｜ 距離は直線。登校時間の比較基準：平日8:20学校着。';get('originMsg').textContent=saved?'このブラウザに起点を保存しました。':'起点を変更しました（保存できませんでした）。';if(startMark)startMark.remove();startMark=L.circleMarker([o.lat,o.lon],{radius:7,color:'#111',fillColor:'#ffe45b',fillOpacity:1}).addTo(map).bindTooltip(make('span','起点：'+o.name));drawRing();render()}
-function drawRing(){if(ring)ring.remove();let radius=Number(get('radius').value);if(radius)ring=L.circle([origin.lat,origin.lon],{radius:radius*1000,weight:1,color:'#00716c',fillOpacity:.04,interactive:false}).addTo(map)}
-function pickAt(lat,lon){let n=get('originName').value.trim();if(!n||n===origin.name)n='地図で指定した地点';pickMode=false;originSet({lat,lon,name:n,id:'custom'})}
-function control(id,title,opts){let l=app(get('filters'),'label',title),e=app(l,opts?'select':'input','');e.id=id;if(opts)opts.forEach(([v,t])=>e.add(new Option(t,v)));else{e.type='number';e.min=0;e.inputMode='numeric'}e.oninput=()=>{drawRing();render()};return e}
-async function searchOrigin(){let q=get('originName').value.trim(),p=get('geoResults');p.replaceChildren();if(!q)return;const local=stationsGeo.filter(x=>x[0].includes(q.replace(/駅$/,''))).sort((a,b)=>Number(b[0]===q)-Number(a[0]===q));if(local.length){for(const [name,line,lat,lon] of local.slice(0,20))p.append(tag(name+'（'+line+'）',()=>{if(name==='北山田駅'&&Math.abs(lat-DEFAULT.lat)<.02)originSet({...DEFAULT});else originSet({name:name+'（'+line+'）',lat,lon,id:'custom'});p.replaceChildren()}));return}app(p,'small','住所を地理院地図で検索中…');try{const res=await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q),{signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error();let arr=await res.json();p.replaceChildren();for(let e of arr.slice(0,10)){let [lon,lat]=e.geometry.coordinates,n=e.properties.title;if(!coord({lat,lon}))continue;p.append(tag(n,()=>{originSet({name:n,lat,lon,id:'custom'});p.replaceChildren()}))}if(!p.childElementCount)throw Error()}catch{p.replaceChildren();app(p,'small','候補を取得できませんでした。「地図で起点を指定」を使えます。')}}
-function downloadCSV(name,rows){const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-function csvMap(){downloadCSV('kanagawa-schools-mymaps.csv',[['学校名','住所','Latitude','Longitude','アクセス駅','学科・コース','地図出典'],...[...schoolGroups()].map(([n,rs])=>{let s=campuses[n];return [s.formal,s.address,s.lat,s.lon,s.station,rs.map(r=>r[1]==='－'?'普通科':r[1]).join('／'),s.coordSource]})])}
-const pairs=[['nearest','地図上の最寄り駅（駅区間までの直線距離）'],['zip','郵便番号'],['address','住所'],['area','市区町村'],['lat','緯度'],['lon','経度'],['nearestLine','最寄り駅の路線（国土数値情報上の名称）'],['station','公式案内の利用駅'],['lines','鉄道路線'],['stationWalk','駅から徒歩'],['others','その他の駅'],['busStop','バス停'],['busLine','バス路線'],['busOperator','バス運行会社'],['busWalk','バス停から徒歩'],['bike','自転車通学可否']];
-const tPairs=[['path','通学経路'],['farePath','定期券の経路'],['fareQuality','運賃の確認範囲'],['lines','利用路線'],['changes','乗換駅'],['transfers','乗換回数'],['railMinutes','鉄道乗車（分）'],['busMinutes','バス乗車（分）'],['walkMinutes','徒歩（分）'],['waitMinutes','待ち・乗換（分）'],['minutes','合計（分）'],['month','高校通学定期1か月（円）'],['three','3か月（円）'],['six','6か月（円）'],['date','想定登校日（平日）'],['departure','北山田出発'],['arrival','学校到着'],['source','経路出典'],['fareSource','運賃出典'],['notes','経路・運賃の条件']];
-function csvFull(){downloadCSV('kanagawa-2027.csv',[['学校','コース','希望者数','募集定員','希望倍率','偏差値（参考）','偏差値の出典','第1次試算','第2次試算','正式名',...pairs.map(x=>x[1]),'通学起点','直線距離km','経路優先',...tPairs.map(x=>x[1]),'年間費用参考','3年間費用参考','学校公式','Googleマップ','住所出典','座標出典','交通出典','地点照合','最寄駅出典','バス時刻の出典','通学定期の追加出典','情報確認日'],...shown.map(r=>{let s=campuses[r[0]],z=trip(s);return [...r,ratio(r).toFixed(2),score(r)??'対象外',deviation(r).source,label(r,1),label(r,2),s.formal,...pairs.map(([k])=>s[k]??U),origin.name,km(s)?.toFixed(3)??U,get('priority').selectedOptions[0].text,...tPairs.map(([k])=>z[k]??U),z.six?2*z.six:U,z.six?6*z.six:U,s.url,s.googleSource||gURL('search',s),s.addrSource,s.coordSource,s.accessSource,s.googleVerified?'確認済み':U,s.nearestSource,s.busTimeSource??s.busSource??U,z.fareSource2??U,dateChecked]})])}
-function campusDetail(box,r){let n=r[0],s=campuses[n],z=trip(s);app(box,'h3','所在地と通学');app(box,'p','時刻は通常平日の公表ダイヤと学校の徒歩案内を組み合わせた登校例です。8:20までに着く便を掲載し、運休や当日の変更は反映しません。');app(box,'p',s.formal+'　〒'+s.zip+' '+s.address);let dl=app(box,'dl','');function part(t,v){app(dl,'dt',t);app(dl,'dd',val(v))}for(let [k,t] of pairs.filter(([k])=>!['zip','address','area','lat','lon'].includes(k)))part(t,s[k]);part('Googleマップ上の校名（再編校は現校地名）',s.googlePlaceName);part('最寄り駅の判定方法',s.nearestNote);part('起点からの直線距離（通学経路の長さとは異なります）',valueText(km(s),2));part('通学起点／経路の比較条件',origin.name+' ／ '+get('priority').selectedOptions[0].text+' ／ 平日8:20学校着');for(let [k,t] of tPairs.filter(x=>!['source','fareSource'].includes(x[0])))part(t,z[k]);if(z.six)part('年間／3年間の参考額',valueText(2*z.six,6)+' ／ '+valueText(6*z.six,7));routeLinks(box,s);for(const [u,t] of [[s.addrSource,'公式住所'],[s.coordSource,'座標の出典'],[s.checkSource,'位置照合資料'],[s.googleSource,'Google地点の照合資料'],[s.accessSource,'公式アクセス'],[s.railSource,'鉄道路線'],[s.bikeSource,'自転車通学'],[z.source,'通学経路の根拠'],[z.fareSource,'通学定期の根拠']])linkTo(box,t,u);for(const [j,u] of (z.sources||[]).entries())linkTo(box,'時刻・徒歩の根拠 '+(j+1),u);if(origin.id===DEFAULT.id&&s.fareRail?.method==='区間別合算'){linkTo(box,'区間運賃の出典1',s.fareRail.source);linkTo(box,'区間運賃の出典2',s.fareRail.source2)}linkTo(box,'定期の追加出典',z.fareSource2);if(s.fareRail?.source3&&origin.id===DEFAULT.id)linkTo(box,'鉄道区間の追加出典',s.fareRail.source3);linkTo(box,'徒歩の追加出典',s.walkSource);linkTo(box,'バスの出典',s.busSource);linkTo(box,'バス系統の時刻表',s.busTimeSource);linkTo(box,'最寄り駅・鉄道地理データ',s.nearestSource);if(origin.id===DEFAULT.id&&s.fareRail&&(s.fareRail.bus==='別途'||s.fareRail.method==='区間別合算')){let f=s.fareRail;app(box,'p','鉄道部分の参考額（'+f.method+'）：'+f.path+' ／ 1・3・6か月 '+[f.month,f.three,f.six].join('・')+'円。全区間を確認できた場合のみ、一覧に学校までの金額を表示します。');linkTo(box,'鉄道区間の出典',f.source)}if(origin.id===DEFAULT.id&&s.fareRail?.method==='区間別合算'&&s.busFare?.totalMonth){app(box,'p','鉄道とバスをすべて区間別に購入する参考合計（1・3・6か月）：'+[s.busFare.totalMonth,s.busFare.totalThree,s.busFare.totalSix].map(x=>valueText(x,5)).join(' ／ ')+'。全区間の発売条件は未確認です。')}if(origin.id===DEFAULT.id&&s.busFare){app(box,'p','バス区間：'+s.busFare.sector+' ／ 高校通学定期（月額）：'+valueText(s.busFare.month,5));linkTo(box,'バス定期運賃の出典',s.busFare.source)}if(origin.id===DEFAULT.id&&s.fareOptions?.length){app(box,'h4','確認できた定期の経路別比較');for(const f of s.fareOptions){app(box,'p',f.path+' ／ 月額 '+valueText(f.month,5)+' ／ '+f.method);linkTo(box,'運賃の出典',f.source)}}let b=tag(selected.has(n)?'★ 候補から外す':'☆ 候補に追加',()=>{toggleFav(n);b.textContent=selected.has(n)?'★ 候補から外す':'☆ 候補に追加'});box.append(b);app(box,'p','情報確認日：'+dateChecked+' ｜ Google地点照合：'+(s.googleVerified?'確認済み':U));}
-function drawAudit(){let a=get('audit');a.replaceChildren();app(a,'p','学校単位の集計（コースは重複除外）。利用駅は公式案内の代表駅で、必ずしも地理的に最も近い駅ではありません。確認日の基準：'+dateChecked+'。項目を開くと未確認校を表示します。');let qa=app(a,'a','全112校の確認状況をCSVで開く');qa.href='verification.csv';qa.download='verification.csv';a.append(' ／ ');let allQa=app(a,'a','未確認項目・学校名の一覧ページ');allQa.href='verification.html';let ss=Object.values(campuses);let tests=[['公式所在地',s=>s.addrSource&&s.address],['学校位置の座標',coord],['独立した地図資料との照合',s=>s.checkSource],['Googleマップの地点との照合',s=>s.googleVerified],['公式案内の利用駅',s=>s.station],['地図上の最寄り駅（国交省の駅区間まで）',s=>s.nearestVerified],['徒歩時間（駅またはバス停から）',s=>s.stationWalk||s.busWalk],['バス停・系統・下車後徒歩',s=>s.busStop&&s.busLine&&s.busWalk],['駅からの徒歩',s=>s.stationWalk],['その他の駅',s=>s.others],['バス停',s=>s.busStop],['バス路線',s=>s.busLine],['バス停から徒歩',s=>s.busWalk],['バス運行会社',s=>s.busOperator],['自転車通学の可否',s=>s.bike],['北山田からの通学経路',s=>Object.values(s.trips).some(t=>t.path&&t.minutes!=null)],['乗換駅・回数',s=>s.trips?.observed?.transfers!=null],['乗車・徒歩・待ちの内訳',s=>s.trips?.observed?.waitMinutes!=null],['北山田からの通学時間',s=>Object.values(s.trips).some(t=>t.minutes!=null)],['高校通学定期（全区間・1/3/6か月）',s=>Object.values(s.trips).some(t=>t.month&&t.three&&t.six)]];for(const [t,f] of tests){let missing=ss.filter(s=>!f(s)),d=app(a,'details','');app(d,'summary',t+'：確認 '+(ss.length-missing.length)+' ／ 未確認 '+missing.length);app(d,'p',missing.map(s=>s.formal).join('、')||'未確認の学校はありません。')}linkTo(a,'国土数値情報（学校データ、国土交通省）を加工','https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-2023.html');linkTo(a,'県の学校データ（CC BY 4.0、学校単位に整理）','https://www.pref.kanagawa.jp/docs/b8k/schooldata.html');linkTo(a,'© OpenStreetMap contributors（照合資料）','https://www.openstreetmap.org/copyright');app(a,'small','駅・鉄道の出典：国土数値情報（鉄道データ、国土交通省）を加工。');app(a,'small','通学定期は確認できた高校生用の全区間だけを掲載。年間・3年間は6か月定期を2回・6回購入する場合の参考額です。')}
-function setupAtlas(){let o=read('k27-origin-2',DEFAULT);if(coord(o)&&o.name)origin=o;showCols=read('k27-cols',[0,2]);if(!Array.isArray(showCols))showCols=[0,2];
-let areas=[...new Set(Object.values(campuses).map(s=>s.area))].sort((a,b)=>a.localeCompare(b,'ja'));control('area','地域',[['','全地域'],...areas.map(x=>[x,x])]);control('radius','半径（直線）',[['','指定なし'],...[3,5,10,15,20,30].map(x=>[x,x+' km以内'])]);control('devMin','偏差値 下限');control('devMax','偏差値 上限');control('capMin','募集定員 下限');control('score1','第1次当日点 上限');control('score2','第2次当日点 上限');control('priority','経路の比較条件',[['fast','時間優先（確認できた便のうち）'],['cost','費用優先（確認できた定期経路）'],['observed','時刻と定期を並べて比較']]).value='observed';
-get('filters').append(tag('全校に戻す',()=>{get('q').value='';for(const e of get('filters').querySelectorAll('select,input'))if(e.id!=='priority')e.value='';compare=false;get('mode').setAttribute('aria-pressed','false');drawRing();render()}));
-const hdr=document.querySelector('thead tr');cols.forEach((t,i)=>{let h=app(hdr,'th',''),b=app(h,'button',t);b.className='order';h.dataset.ac=i;h.hidden=!showCols.includes(i);let label=app(get('columnOpts'),'label',''),input=app(label,'input','');input.type='checkbox';input.checked=!h.hidden;label.append(t);input.onchange=()=>{showCols=input.checked?[...new Set([...showCols,i])]:showCols.filter(v=>v!==i);stored('k27-cols',showCols);h.hidden=!input.checked;render()}});
-get('csv').onclick=csvFull;get('mycsv').onclick=csvMap;get('geoSearch').onclick=searchOrigin;get('pick').onclick=()=>{pickMode=true;setView('both');get('originMsg').textContent='地図上の通学起点をタップしてください。';get('map').scrollIntoView({block:'center'})};get('defaultOrigin').onclick=()=>{pickMode=false;originSet({...DEFAULT})};get('originName').value=origin.name;
-get('originLine').textContent='通学起点：'+origin.name+' ｜ 距離は直線。登校時間の比較基準：平日8:20学校着。';document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.view));for(let [v,t] of [['name','学校名'],['dev','偏差値'],['one','第1次当日点'],['two','第2次当日点'],['distance','直線距離'],['time','通学時間']])get('pinType').add(new Option(t,v));get('pinType').onchange=()=>paint(false);
-map=L.map('map',{zoomControl:true,scrollWheelZoom:false,zoomAnimation:false,markerZoomAnimation:false}).setView([35.45,139.42],10);L.polyline(railway,{color:'#536778',weight:1.3,opacity:.65,interactive:false,attribution:'<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">鉄道：国土数値情報（加工）</a>'}).addTo(map);let tiles=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{minZoom:5,maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">出典：国土地理院（淡色地図）</a>'}).addTo(map);tiles.on('tileerror',()=>{if(!tilesError){tilesError=true;paint(false)}});layer=L.layerGroup().addTo(map);map.on('click',e=>{if(pickMode)pickAt(e.latlng.lat,e.latlng.lng)});map.on('zoomend resize',()=>paint(false));map.on('popupclose',()=>{openName=''});startMark=L.circleMarker([origin.lat,origin.lon],{radius:7,color:'#101c23',fillColor:'#ffdf47',fillOpacity:1}).addTo(map).bindTooltip(make('span','起点：'+origin.name));
-get('fitMap').onclick=()=>paint(true);const wide=()=>{let v=get('mapsection').classList.toggle('wideMap');get('enlarge').textContent=v?'全画面を終了':'全画面';requestAnimationFrame(()=>{map.invalidateSize();paint(true)})};get('enlarge').onclick=wide;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&get('mapsection').classList.contains('wideMap'))wide()});
-['65以上','60–64','55–59','50–54','45–49','44以下','対象外'].forEach((t,i)=>{let sp=app(get('legend'),'span',''),dot=app(sp,'i','');dot.style.background=colors[i]||'#36454f';sp.append(t)});drawAudit();setView('both')}
+/* 地図・通学の起点・絞り込み・CSV */
+const U = '未確認', dateChecked = '2026-12-06';
+let origin = null, atlasView = 'list', activeCampus = '', map = null, layer = null, startMark = null, ring = null, pickMode = false, prevSig = '', tilesError = false, openName = '';
+{ const o = load('k27-origin-3', null); if (o && Number.isFinite(o.lat) && Number.isFinite(o.lon) && o.name) origin = o; }
+
+const coord = s => Number.isFinite(s?.lat) && Number.isFinite(s?.lon) && Math.abs(s.lat) <= 85 && Math.abs(s.lon) <= 180;
+function km(s) {
+  if (!origin || !coord(s)) return null;
+  const rad = Math.PI / 180, phi = (s.lat - origin.lat) * rad, lam = (s.lon - origin.lon) * rad;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin(phi / 2) ** 2 + Math.cos(origin.lat * rad) * Math.cos(s.lat * rad) * Math.sin(lam / 2) ** 2)));
+}
+const kmText = v => v == null ? '—' : v.toFixed(1) + ' km';
+const numIn = id => { const v = $(id)?.value.trim(); return v ? Number(v.normalize('NFKC')) : null; };
+
+function matchAtlas(r) {
+  const s = campuses[r[0]], a = $('area').value, rad = Number($('radius').value);
+  if (a && s.area !== a) return false;
+  if (rad && origin && (km(s) == null || km(s) > rad)) return false;
+  return [['devMin', score(r), 1], ['devMax', score(r), -1], ['capMin', r[3], 1], ['score1', points(r, 1), -1], ['score2', points(r, 2), -1]]
+    .every(([id, v, dir]) => { const t = numIn(id); return t == null || !Number.isFinite(t) || (v != null && (v - t) * dir >= 0); });
+}
+
+function destination(s) { return s.formal + ' 神奈川県' + s.address; }
+function gURL(action, s, mode) {
+  const u = new URL('https://www.google.com/maps/' + action + '/');
+  u.searchParams.set('api', '1');
+  if (action === 'search') u.searchParams.set('query', destination(s));
+  else { if (origin) u.searchParams.set('origin', origin.lat + ',' + origin.lon); u.searchParams.set('destination', destination(s)); u.searchParams.set('travelmode', mode); }
+  return u.href;
+}
+
+/* 通学の起点 */
+function originText() {
+  $('originLine').hidden = !origin;
+  if (origin) $('originLine').textContent = '起点：' + origin.name + '（各校までの直線距離。実際の通学経路の長さとは違います）';
+  $('clearOrigin').hidden = !origin;
+  $('radius').disabled = !origin;
+  $('radiusHint').hidden = !!origin;
+}
+function setOrigin(o) {
+  origin = o; pickMode = false;
+  $('originMsg').textContent = store('k27-origin-3', o) ? '起点をこの端末に保存しました。' : '起点を変えました（保存はできませんでした）。';
+  if (!showExt.includes('km')) { showExt.push('km'); store('k27-cols-v2', showExt); syncColBoxes(); }
+  originText(); drawOrigin(); render();
+}
+function clearOrigin() {
+  origin = null; try { localStorage.removeItem('k27-origin-3'); } catch {}
+  $('radius').value = ''; $('originMsg').textContent = '起点を消しました。';
+  if (sortKey === 'km') { sortKey = 'dev'; sortDir = -1; store('k27-sort-v1', {key: sortKey, dir: sortDir}); }
+  originText(); drawOrigin(); render();
+}
+function drawOrigin() {
+  if (!map) return;
+  startMark?.remove(); ring?.remove(); startMark = ring = null;
+  if (!origin) return;
+  startMark = L.circleMarker([origin.lat, origin.lon], {radius: 8, color: '#1d1f21', weight: 2, fillColor: '#fff', fillOpacity: 1}).addTo(map).bindTooltip(mk('span', '起点：' + origin.name));
+  const radius = Number($('radius').value);
+  if (radius) ring = L.circle([origin.lat, origin.lon], {radius: radius * 1000, weight: 1.5, color: '#c42b22', dashArray: '6 6', fillOpacity: 0.03, interactive: false}).addTo(map);
+}
+function pickAt(lat, lon) { setOrigin({lat, lon, name: '地図で指定した地点'}); $('pick').setAttribute('aria-pressed', 'false'); }
+async function searchOrigin() {
+  const q = $('originName').value.trim().normalize('NFKC'), p = $('geoResults');
+  p.replaceChildren();
+  if (!q) { $('originName').focus(); return; }
+  const key = q.replace(/駅$/, '');
+  const hits = stationsGeo.filter(x => x[0].replace(/駅$/, '').includes(key))
+    .sort((a, b) => Number(b[0].replace(/駅$/, '') === key) - Number(a[0].replace(/駅$/, '') === key) || a[0].length - b[0].length);
+  if (hits.length) {
+    for (const [name, line, lat, lon] of hits.slice(0, 12)) {
+      const b = add(p, 'button', name + '（' + line + '）', 'btn'); b.type = 'button';
+      b.onclick = () => { setOrigin({name, lat, lon}); p.replaceChildren(); };
+    }
+    return;
+  }
+  add(p, 'small', '駅名に見つからないので、住所として国土地理院で検索しています…');
+  try {
+    const res = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(q), {signal: AbortSignal.timeout(8000)});
+    if (!res.ok) throw Error();
+    const arr = await res.json();
+    p.replaceChildren();
+    for (const e of arr.slice(0, 10)) {
+      const [lon, lat] = e.geometry.coordinates, n = e.properties.title;
+      if (!coord({lat, lon})) continue;
+      const b = add(p, 'button', n, 'btn'); b.type = 'button';
+      b.onclick = () => { setOrigin({name: n, lat, lon}); p.replaceChildren(); };
+    }
+    if (!p.childElementCount) throw Error();
+  } catch { p.replaceChildren(); add(p, 'small', '候補が見つかりませんでした。駅名を短くするか、「地図で指定」を使ってください。'); }
+}
+
+/* 地図（表示するときに初めて作る） */
+const PIN = [[65, '#141517', '#fff'], [60, '#3b3d42', '#fff'], [55, '#5f6267', '#fff'], [50, '#8a8d92', '#fff'], [45, '#c3c5c9', '#141517'], [-Infinity, '#e6e7e9', '#141517']];
+const pinColor = r => { const v = score(r); if (v == null) return ['#fff', '#55585d']; const p = PIN.find(x => v >= x[0]); return [p[1], p[2]]; };
+function setupMap() {
+  if (map || typeof L === 'undefined') return;
+  map = L.map('map', {zoomControl: true, scrollWheelZoom: false, zoomAnimation: false, markerZoomAnimation: false}).setView([35.42, 139.42], 10);
+  L.polyline(railway, {color: '#6b6e73', weight: 1.2, opacity: .6, interactive: false, attribution: '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">鉄道：国土数値情報（加工）</a>'}).addTo(map);
+  const tiles = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {minZoom: 5, maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">出典：国土地理院（淡色地図）</a>'}).addTo(map);
+  tiles.on('tileerror', () => { if (!tilesError) { tilesError = true; paint(false); } });
+  layer = L.layerGroup().addTo(map);
+  map.on('click', e => { if (pickMode) pickAt(e.latlng.lat, e.latlng.lng); });
+  map.on('zoomend resize', () => paint(false));
+  map.on('popupclose', () => { openName = ''; });
+  drawOrigin();
+}
+function schoolGroups() { const g = new Map(); for (const r of shown) { if (!g.has(r[0])) g.set(r[0], []); g.get(r[0]).push(r); } return g; }
+function paint(fit = false) {
+  if (!map || atlasView === 'list') return;
+  const groups = schoolGroups(), names = [...groups.keys()].filter(n => coord(campuses[n]));
+  if (fit && names.length) map.fitBounds(L.latLngBounds(names.map(n => [campuses[n].lat, campuses[n].lon])), {padding: [30, 30], maxZoom: 14, animate: false});
+  layer.clearLayers();
+  const piles = new Map(), z = map.getZoom(), pin = $('pinType').value;
+  for (const n of names) {
+    const p = map.project([campuses[n].lat, campuses[n].lon], z), key = z >= 15 || activeCampus === n ? 's' + n : Math.floor(p.x / 56) + '_' + Math.floor(p.y / 44);
+    if (!piles.has(key)) piles.set(key, []);
+    piles.get(key).push(n);
+  }
+  for (const ns of piles.values()) {
+    const n = ns[0], rs = groups.get(n), many = ns.length > 1;
+    const lat = ns.reduce((a, k) => a + campuses[k].lat, 0) / ns.length, lon = ns.reduce((a, k) => a + campuses[k].lon, 0) / ns.length;
+    const text = many ? String(ns.length) : ({name: n, dev: rs.map(x => score(x) ?? '—').join('/'), one: rs.map(x => (calc(x, 1).p != null ? calc(x, 1).p : '—')).join('/'), two: rs.map(x => (calc(x, 2).p != null ? calc(x, 2).p : '—')).join('/'), distance: kmText(km(campuses[n]))})[pin];
+    const sp = mk('span', text);
+    if (!many) { const [bg, fg] = pinColor(rs[0]); sp.style.background = bg; sp.style.color = fg; }
+    L.marker([lat, lon], {title: many ? ns.join('・') : n, icon: L.divIcon({className: 'pin' + (many ? ' group' : '') + (n === activeCampus && !many ? ' on' : '') + (!many && selected.has(n) ? ' fav' : ''), html: sp, iconSize: null, iconAnchor: [12, 12]})})
+      .addTo(layer).on('click', () => {
+        if (pickMode) { pickAt(lat, lon); return; }
+        if (many) { map.fitBounds(ns.map(k => [campuses[k].lat, campuses[k].lon]), {padding: [40, 40], maxZoom: 16}); return; }
+        selectCampus(n); popup(n);
+      });
+  }
+  $('mapstatus').textContent = '表示中 ' + groups.size + '校。数字だけの白い丸は、近くの学校のまとまりです。' + (tilesError ? '背景の地図を読み込めませんでした。場所は学校の詳細からGoogleマップで確認できます。' : '');
+}
+function infoBox(n) {
+  const s = campuses[n], d = mk('div');
+  add(d, 'span', n + '高校', 'pop-name');
+  add(d, 'div', s.address, 'pop-row');
+  add(d, 'div', '利用駅：' + (s.station || U) + (origin ? '　起点から直線 ' + kmText(km(s)) : ''), 'pop-row');
+  for (const r of data.filter(x => x[0] === n)) {
+    const c1 = calc(r, 1), c2 = calc(r, 2);
+    add(d, 'div', (r[1] === '－' ? '普通科' : r[1]) + '　偏差値 ' + (score(r) ?? '—') + '　第1次 ' + c1.msg + '　第2次 ' + c2.msg, 'pop-row');
+  }
+  const b1 = add(d, 'button', '詳しく見る', 'btn'); b1.type = 'button'; b1.onclick = () => details(data.find(x => x[0] === n));
+  const b2 = add(d, 'button', selected.has(n) ? '★ 候補から外す' : '☆ 候補に追加', 'btn'); b2.type = 'button';
+  b2.onclick = () => { toggleFav(n); if (schoolGroups().has(n)) popup(n); else map.closePopup(); };
+  return d;
+}
+function popup(n) { const s = campuses[n]; openName = n; L.popup({maxWidth: 320}).setLatLng([s.lat, s.lon]).setContent(infoBox(n)).openOn(map); }
+function refreshAtlas() {
+  const sig = [...schoolGroups().keys()].sort().join('|');
+  if (map && atlasView !== 'list') {
+    paint(sig !== prevSig);
+    if (openName && map._popup && schoolGroups().has(openName)) map._popup.setContent(infoBox(openName));
+    else if (openName && !schoolGroups().has(openName)) map.closePopup();
+  }
+  prevSig = sig;
+}
+function selectCampus(n) {
+  activeCampus = n;
+  for (const tr of document.querySelectorAll('#rows tr')) tr.classList.toggle('chosen', tr.dataset.school === n);
+  if (map && atlasView !== 'list' && coord(campuses[n])) { map.setView([campuses[n].lat, campuses[n].lon], Math.max(map.getZoom(), 14)); paint(false); }
+}
+function setView(v) {
+  atlasView = v;
+  $('mapsection').hidden = v === 'list';
+  $('listWrap').hidden = v === 'map';
+  $('listBody').classList.toggle('both', v === 'both');
+  for (const b of document.querySelectorAll('.views .btn')) b.setAttribute('aria-pressed', b.dataset.view === v);
+  if (v !== 'list') { setupMap(); requestAnimationFrame(() => { map.invalidateSize(); paint(true); }); }
+}
+
+/* CSV */
+function downloadCSV(name, rows) {
+  const csv = rows.map(row => row.map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿', csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+const pairs = [['formal', '正式名'], ['zip', '郵便番号'], ['address', '住所'], ['area', '市区町村'], ['lat', '緯度'], ['lon', '経度'], ['station', '公式案内の利用駅'], ['lines', '鉄道路線'], ['stationWalk', '駅から徒歩'], ['others', 'その他の駅'], ['busStop', 'バス停'], ['busLine', 'バス路線'], ['busOperator', 'バス運行会社'], ['busWalk', 'バス停から徒歩'], ['bike', '自転車通学'], ['nearest', '地図上の最寄り駅'], ['nearestLine', '最寄り駅の路線']];
+function csvFull() {
+  downloadCSV('kanagawa-2027.csv', [
+    ['学校', 'コース', '希望者数', '募集定員', '希望倍率', '偏差値（参考）', '偏差値の資料', '第1次 当日点の目安', '第2次 当日点の目安', ...pairs.map(x => x[1]), '起点', '起点からの直線距離km', '学校公式', 'Googleマップ', '住所の出典', '座標の出典', '交通の出典', '情報確認日'],
+    ...shown.map(r => { const s = campuses[r[0]]; return [r[0], r[1], r[2], r[3], ratio(r).toFixed(2), score(r) ?? '対象外', deviation(r).source, label(r, 1), label(r, 2), ...pairs.map(([k]) => s[k] ?? U), origin?.name ?? '', km(s)?.toFixed(2) ?? '', rec(r).url || s.url, s.googleSource || gURL('search', s), s.addrSource, s.coordSource, s.accessSource, dateChecked]; })]);
+}
+function csvMap() {
+  downloadCSV('kanagawa-schools-mymaps.csv', [['学校名', '住所', 'Latitude', 'Longitude', '利用駅', '学科・コース', '偏差値', '地図の出典'],
+    ...[...schoolGroups()].map(([n, rs]) => { const s = campuses[n]; return [s.formal, s.address, s.lat, s.lon, s.station, rs.map(r => r[1] === '－' ? '普通科' : r[1]).join('／'), rs.map(r => score(r) ?? '').join('／'), s.coordSource]; })]);
+}
+
+/* 表示する列（地域・最寄り駅・起点からの距離） */
+const EXT = [['area', '地域'], ['station', '利用駅'], ['km', '起点から']];
+let showExt = load('k27-cols-v2', ['area']);
+if (!Array.isArray(showExt)) showExt = ['area'];
+function syncColBoxes() { for (const i of document.querySelectorAll('#colOpts input')) i.checked = showExt.includes(i.value); for (const th of document.querySelectorAll('th[data-ext]')) th.hidden = !showExt.includes(th.dataset.ext); }
+
+function setupAtlas() {
+  const areas = [...new Set(Object.values(campuses).map(s => s.area))].sort((a, b) => a.localeCompare(b, 'ja'));
+  for (const a of areas) $('area').add(new Option(a, a));
+  for (const id of ['area', 'radius', 'devMin', 'devMax', 'capMin', 'score1', 'score2']) $(id).addEventListener('input', () => { drawOrigin(); render(); });
+  $('resetFilters').onclick = () => {
+    $('q').value = '';
+    for (const id of ['area', 'radius', 'devMin', 'devMax', 'capMin', 'score1', 'score2']) $(id).value = '';
+    compare = false; $('mode').setAttribute('aria-pressed', 'false'); band = null; drawOrigin(); drawDist(); render();
+  };
+  for (const [k, t] of EXT) {
+    const l = add($('colOpts'), 'label'), i = add(l, 'input');
+    i.type = 'checkbox'; i.value = k; l.append(t);
+    i.onchange = () => { showExt = i.checked ? [...new Set([...showExt, k])] : showExt.filter(v => v !== k); store('k27-cols-v2', showExt); syncColBoxes(); render(); };
+  }
+  syncColBoxes();
+  $('csv').onclick = csvFull; $('mycsv').onclick = csvMap;
+  $('geoSearch').onclick = searchOrigin;
+  $('originName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchOrigin(); } });
+  $('pick').onclick = () => { pickMode = true; $('pick').setAttribute('aria-pressed', 'true'); if (atlasView === 'list') setView('both'); $('originMsg').textContent = '地図の上で、起点にしたい場所を押してください。'; $('map').scrollIntoView({block: 'center'}); };
+  $('clearOrigin').onclick = clearOrigin;
+  for (const [v, t] of [['name', '学校名'], ['dev', '偏差値'], ['one', '第1次の当日点'], ['two', '第2次の当日点'], ['distance', '起点からの距離']]) $('pinType').add(new Option(t, v));
+  $('pinType').onchange = () => paint(false);
+  $('fitMap').onclick = () => paint(true);
+  const wide = () => { const on = $('mapsection').classList.toggle('wideMap'); $('enlarge').textContent = on ? '全画面を終える' : '全画面'; requestAnimationFrame(() => { map.invalidateSize(); paint(true); }); };
+  $('enlarge').onclick = wide;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('mapsection').classList.contains('wideMap')) wide(); });
+  for (const b of document.querySelectorAll('.views .btn')) b.onclick = () => setView(b.dataset.view);
+  const legend = $('legend');
+  ['65以上', '60〜64', '55〜59', '50〜54', '45〜49', '44以下'].forEach((t, i) => { const sp = add(legend, 'span'); add(sp, 'i').style.background = PIN[i][1]; sp.append(t); });
+  { const sp = add(legend, 'span'); const ic = add(sp, 'i'); ic.style.background = '#fff'; sp.append('対象外'); }
+  add(legend, 'span', '（偏差値。赤い縁は候補の学校）');
+  originText();
+}

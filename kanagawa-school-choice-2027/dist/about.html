@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>このサイトについて｜神奈川 公立高校 早見表</title>
+<meta name="description" content="「神奈川 公立高校 早見表」の目的、対象、使っているデータと出典、免責事項、運営者とお問い合わせ先。">
+<link rel="canonical" href="https://kouheim1979.github.io/study/kanagawa-school-choice-2027/dist/about.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- AdSense の審査用メタタグはここに貼る：<meta name="google-adsense-account" content="ca-pub-…"> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<!-- part:header -->
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="神奈川 公立高校 早見表 トップ">
+      <svg viewBox="0 0 22 28" aria-hidden="true"><ellipse cx="11" cy="14" rx="9.6" ry="12.6" style="fill:none;stroke:var(--print);stroke-width:1.6"/><ellipse cx="11" cy="14" rx="6.3" ry="9.1" style="fill:var(--graphite)"/></svg>
+      <b>神奈川 公立高校 早見表</b><span>2027年春入試</span>
+    </a>
+    <nav aria-label="サイト内">
+      <a href="./">早見表</a>
+      <a href="guide.html">計算のしくみ</a>
+      <a href="ratio.html">倍率の読み方</a>
+      <a href="about.html" aria-current="page">サイトについて</a>
+    </nav>
+  </div>
+</header>
+<!-- /part -->
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>このサイトについて</h1>
+    <p>神奈川県の公立高校を考えている中学生と保護者が、内申点から各校の当日点の目安を確かめ、倍率や場所といっしょに比べるための早見表です。無料で使えて、登録はいりません。</p>
+  </div>
+
+  <article class="prose">
+    <h2>対象</h2>
+    <p>2027年春（令和9年度）入試の共通選抜のうち、神奈川県公立高校の全日制普通科112校（114コース）です。特別募集などは含みません。</p>
+
+    <h2>使っているデータと出典</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">内容</th><th scope="col">出典</th></tr></thead>
+      <tbody>
+        <tr><td>希望者数・募集定員・希望倍率</td><td><a href="https://www.pref.kanagawa.jp/documents/138347/jr_high_course_hope_r08.pdf#page=25" target="_blank" rel="noopener noreferrer">神奈川県「令和8年度 公立中学校等卒業予定者の進路希望の状況」付表</a>（2026年10月20日現在）</td></tr>
+        <tr><td>選考の比率・特色検査・重点化</td><td><a href="https://www.pref.kanagawa.jp/documents/63368/01_kyoutsu_zennichi.pdf" target="_blank" rel="noopener noreferrer">神奈川県「令和9年度 選考基準（全日制）」</a></td></tr>
+        <tr><td>過去の倍率（志願変更後）</td><td><a href="https://www.pref.kanagawa.jp/documents/131974/bessi3.pdf" target="_blank" rel="noopener noreferrer">神奈川県の公表資料</a></td></tr>
+        <tr><td>過去の参考S値</td><td>かながく（kanagaku.com）の追跡調査。学校ごとの詳細に出典を記載</td></tr>
+        <tr><td>偏差値の目安</td><td><a href="https://www.ko-jukennavi.net/nyushi/hensachi/kanagawa/" target="_blank" rel="noopener noreferrer">市進の資料</a>による2027年春入試向けの値。一部の学校は別の資料（学校の詳細に記載）</td></tr>
+        <tr><td>学校の所在地・座標</td><td>神奈川県の学校名簿、<a href="https://www.pref.kanagawa.jp/docs/b8k/schooldata.html" target="_blank" rel="noopener noreferrer">神奈川県の学校データ</a>（CC BY 4.0）、<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P29-2023.html" target="_blank" rel="noopener noreferrer">国土数値情報（学校）</a>を加工</td></tr>
+        <tr><td>駅・鉄道</td><td><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener noreferrer">国土数値情報（鉄道）</a>を加工、各校の公式のアクセス案内</td></tr>
+        <tr><td>地図</td><td><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院の地理院タイル（淡色地図）</a>、地図の表示に <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>学校ごとの確認状況は「<a href="verification.html">データの確認状況</a>」にまとめています。データの確認日は2026年12月6日です。</p>
+
+    <h2>計算について</h2>
+    <p>当日点の目安の出し方は「<a href="guide.html">計算のしくみ</a>」で説明しています。特色検査の見込みや重点化の扱いなど、仮定を使った数字には ≈ を付けています。</p>
+
+    <h2>免責事項</h2>
+    <ul>
+      <li>このサイトは個人が運営する非公式のサイトです。神奈川県・各高校・学習塾などとは関係ありません。</li>
+      <li>内容の正確さには注意していますが、誤りがないことは保証できません。数字は目安で、合否を保証するものではありません。</li>
+      <li>出願の前に、必ず県と各高校が公表する最新の資料で確認してください。このサイトの情報を使ったことで生じた損害について、運営者は責任を負いません。</li>
+    </ul>
+
+    <h2>広告について</h2>
+    <p>このサイトは、運営のために第三者配信の広告を掲載することがあります。広告とCookieの扱いは「<a href="privacy.html">プライバシーポリシー</a>」をご覧ください。</p>
+
+    <h2>運営者とお問い合わせ</h2>
+    <p>運営者：kouheim1979（GitHub）</p>
+    <p>誤りのご指摘やお問い合わせは、<a href="https://github.com/kouheim1979/study/issues" target="_blank" rel="noopener noreferrer">GitHubのIssues</a>からお寄せください。</p>
+  </article>
+</main>
+
+<!-- part:footer -->
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="フッター">
+      <a href="./">早見表</a><a href="guide.html">計算のしくみ</a><a href="ratio.html">倍率の読み方</a><a href="verification.html">データの確認状況</a><a href="about.html">このサイトについて</a><a href="privacy.html">プライバシーポリシー</a>
+    </nav>
+    <p>このサイトは個人が運営する非公式の早見表です。神奈川県・各高校・学習塾とは関係ありません。数字は目安で、合格を保証するものではありません。出願の前に、県と各高校が公表する資料で確認してください。</p>
+    <p>出典：神奈川県「令和8年度 公立中学校等卒業予定者の進路希望の状況」（2026年10月20日現在）、令和9年度入学者選抜の選考基準 ほか。データ確認日：2026年12月6日。</p>
+  </div>
+</footer>
+<!-- /part -->
+<script src="ads.js"></script>
+</body>
+</html>
