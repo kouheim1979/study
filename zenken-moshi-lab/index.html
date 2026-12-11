@@ -92,6 +92,7 @@
 .coach-subject{display:grid;grid-template-columns:42px minmax(0,1fr) 65px;gap:9px;align-items:center;margin:12px 0}.coach-subject .progress{height:12px}.coach-subject small{color:var(--sub)}.coach-subject b{text-align:right;font-variant-numeric:tabular-nums}.coach-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}.coach-day{text-align:center;min-width:0}.coach-day .track{height:63px;background:#edf1f6;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.coach-day .track i{display:block;width:100%;background:#159e86;border-radius:7px}.coach-day small{display:block;font-size:10px;white-space:nowrap}.coach-day b{font-size:11px}.coach-note{color:var(--sub);font-size:11px;margin-top:12px;line-height:1.7}.coach-label{font-size:11px;font-weight:850;color:var(--sub)}.coach-actions{display:flex;gap:7px;flex-wrap:wrap}.coach-actions button{min-height:42px}
 @media(max-width:780px){.coach-layout{grid-template-columns:1fr}.coach-hero{border-radius:18px}.coach-stat{padding:10px}.coach-stats{gap:6px}.mobile-nav .navbtn{min-width:0;flex:1 1 0;padding:6px 1px}.mobile-nav .navbtn span:last-child{font-size:9px}}
 
+.deep-table th:first-child,.deep-table td:first-child{min-width:90px;text-align:left;white-space:normal;overflow-wrap:anywhere}.deep-table th,.deep-table td{font-variant-numeric:tabular-nums}.deep-heat{display:inline-block;padding:5px 8px;border-radius:7px;min-width:43px;text-align:center;font-weight:800}.deep-low{background:#ffeded;color:#a54848}.deep-mid{background:#fff3d6;color:#866022}.deep-high{background:#def5e9;color:#22765b}@media(max-width:470px){.top-right{gap:4px}.top-right .button{font-size:10px;padding:6px 8px}.deep-table th,.deep-table td{padding:9px 6px}.deep-table th:first-child,.deep-table td:first-child{min-width:100px}}
 </style>
 </head>
 <body>
@@ -168,7 +169,7 @@ const diffColor=n=>n>=0?'up':'down';
 const compareOptions=(isReference=false)=>state.records.map(r=>`<option value="${esc(r.id)}" ${r.id===(isReference?state.reference:state.selected)?'selected':''}>${label(r)} ${esc(r.exam||'')}（${fScore(r)}点）</option>`).join('');
 function toast(msg){const old=document.querySelector('.flash');if(old)old.remove();const d=document.createElement('div');d.className='flash';d.textContent=msg;document.body.appendChild(d);if(messageTimer)clearTimeout(messageTimer);messageTimer=setTimeout(()=>d.remove(),2900)}
 function tabButton(id,symbol,name,compact=''){return `<button class="navbtn ${state.tab===id?'active':''}" data-tab="${id}" aria-pressed="${state.tab===id}"><span class="nicon">${symbol}</span><span>${compact||name}</span></button>`}
-function shell(body){return `<div class="shell"><aside class="rail"><div class="logo"><div class="logo-mark">＋</div><div><strong>成績ラボ</strong><span>EXAM INSIGHT</span></div></div><nav class="railnav" aria-label="アプリのページ">${tabButton('coach','⌂','今日の学習')}${tabButton('diagnosis','✦','単元の実力分析')}${tabButton('home','◈','成績推移')}${tabButton('analysis','◫','教科分析')}${tabButton('target','◎','目標プラン')}${tabButton('study','▤','学習チェック')}${tabButton('records','✎','成績を追加・編集')}</nav><div class="rail-note">成績分析Webアプリ<br>データは暗号化して保存<br>家族用PINでロック解除。</div></aside><div><nav class="mobile-nav" aria-label="アプリのページ">${tabButton('coach','⌂','今日')}${tabButton('diagnosis','✦','単元')}${tabButton('home','◈','推移')}${tabButton('analysis','◫','教科')}${tabButton('target','◎','目標')}${tabButton('study','▤','学習')}${tabButton('records','✎','記録')}</nav><main class="main"><div class="top"><div class="top-kicker">ZENKEN MOSHI / 成績ラボ</div><div class="top-right"><span class="tag">全県模試 <b>${state.records.length}回分</b> 登録中</span><span class="tag">暗号化・Cookieログイン</span><button class="button" type="button" data-logout title="この端末の認証を解除">ロックする</button></div></div>${body}<p class="notice">実名は記載していません。成績データは暗号化して公開ソースに含まれます。PINによる解除は簡易保護です。4桁PINは総当たりを防げません。ブラウザの保存内容も暗号化されます。模試の偏差値や判定は成績表の参考値です。</p></main></div></div>`}
+function shell(body){return `<div class="shell"><aside class="rail"><div class="logo"><div class="logo-mark">＋</div><div><strong>成績ラボ</strong><span>EXAM INSIGHT</span></div></div><nav class="railnav" aria-label="アプリのページ">${tabButton('coach','⌂','今日の学習')}${tabButton('diagnosis','✦','単元の実力分析')}${tabButton('home','◈','成績推移')}${tabButton('deep','▦','詳細分析')}${tabButton('analysis','◫','教科分析')}${tabButton('target','◎','目標プラン')}${tabButton('study','▤','学習チェック')}${tabButton('records','✎','成績を追加・編集')}</nav><div class="rail-note">成績分析Webアプリ<br>データは暗号化して保存<br>家族用PINでロック解除。</div></aside><div><nav class="mobile-nav" aria-label="アプリのページ">${tabButton('coach','⌂','今日')}${tabButton('diagnosis','✦','単元')}${tabButton('home','◈','推移')}${tabButton('analysis','◫','教科')}${tabButton('target','◎','目標')}${tabButton('study','▤','学習')}${tabButton('records','✎','記録')}</nav><main class="main"><div class="top"><div class="top-kicker">ZENKEN MOSHI / 成績ラボ</div><div class="top-right"><span class="tag">全県模試 <b>${state.records.length}回分</b> 登録中</span><span class="tag">暗号化・Cookieログイン</span><button class="button ${state.tab==='deep'?'soft':'primary'}" type="button" data-tab="deep">詳細分析</button><button class="button" type="button" data-logout title="この端末の認証を解除">ロックする</button></div></div>${body}<p class="notice">実名は記載していません。成績データは暗号化して公開ソースに含まれます。PINによる解除は簡易保護です。4桁PINは総当たりを防げません。ブラウザの保存内容も暗号化されます。模試の偏差値や判定は成績表の参考値です。</p></main></div></div>`}
 function chart(records,key='score'){
  if(records.length<2)return '<div class="emptychart">比較には2回以上の記録が必要です。</div>';
  const W=660,H=264,L=49,R=25,T=31,B=41,iw=W-L-R,ih=H-T-B;
@@ -189,7 +190,7 @@ function home(){const s=selected(),ref=reference();const total=fScore(s),change=
  const sorted=[...scores].sort((a,b)=>b.d-a.d);const plus=sorted.filter(x=>x.d>0);const top2=sum(plus.slice(0,2).map(x=>x.d));
  const best=sorted[0]; const biggestGap=[...scores].sort((a,b)=>(b.avg==null?-1:b.avg-b.v)-(a.avg==null?-1:a.avg-a.v))[0];
  return `<div class="hero"><div class="hero-copy"><div class="eyebrow">STUDY PROGRESS / 最新データを可視化</div><h1>がんばりを、<br><em>見える成長</em>に。</h1><p>得点・偏差値・平均との差・志望校判定から、次に伸ばす科目まで。記録を追加するとグラフや分析が自動更新されます。</p><div class="controls" style="margin-top:18px"><span class="tag" style="background:#ffffff1b;color:white;border-color:#ffffff36">比較対象 <select aria-label="比較対象の模試" data-reference="1" style="margin-left:6px;padding:5px;border-radius:7px">${compareOptions(true)}</select></span></div></div><div class="hero-art"><div class="hero-ring"></div><div class="hero-bubble">${signed(change)} 点 ↗</div></div></div>
- <div class="section bar"><div><h2 class="section-title">成績サマリー</h2><div class="section-sub">比較：${esc(label(ref))} → ${esc(label(s))}（基準はいつでも変更可能）</div></div><select data-select-record="1" aria-label="表示する模試">${compareOptions()}</select></div>
+ <div class="section small-note"><b>新機能：詳細分析</b>　340点に向けた失点回復、成績の安定性、単元ヒートマップを確認できます。 <button class="button primary" data-tab="deep">詳細分析を開く →</button></div><div class="section bar"><div><h2 class="section-title">成績サマリー</h2><div class="section-sub">比較：${esc(label(ref))} → ${esc(label(s))}（基準はいつでも変更可能）</div></div><select data-select-record="1" aria-label="表示する模試">${compareOptions()}</select></div>
  <div class="stats"><div class="stat"><div class="stat-label">5教科合計</div><div class="stat-number em mono">${total}<span>/ 500点</span></div><div class="stat-note mono ${diffColor(change)}">${signed(change)}点 / 比較月から</div></div><div class="stat"><div class="stat-label">総合偏差値</div><div class="stat-number mono">${s.fiveDev??'—'}</div><div class="stat-note">${s.fiveDev!=null&&ref.fiveDev!=null?signed(s.fiveDev-ref.fiveDev)+' / 比較月から':'未入力'}</div></div><div class="stat"><div class="stat-label">受験者平均との差</div><div class="stat-number mono ${gap!=null?diffColor(gap):''}">${gap!=null?signed(gap,1):'—'}<span>点</span></div><div class="stat-note">平均 ${avg!=null?one(avg):'未入力'}点</div></div><div class="stat"><div class="stat-label">全県模試内の位置</div><div class="stat-number mono">${rank!=null?one(rank):'—'}<span>${rank!=null?'%':''}</span></div><div class="stat-note">${rank!=null?'上位約'+one(rank)+'%相当':'順位未入力'}</div></div></div>
  <div class="section grid2"><div class="card"><div class="bar"><div><h3 class="card-title">成績の推移</h3><div class="card-sub">登録した模試が増えるとグラフが伸びます</div></div><div class="seg"><button data-trend="score" class="${state.trend==='score'?'on':''}">得点</button><button data-trend="dev" class="${state.trend==='dev'?'on':''}">偏差値</button><button data-trend="gap" class="${state.trend==='gap'?'on':''}">平均差</button></div></div>${chart(state.records,state.trend)}<div class="chart-foot"><span>本人</span><span>${state.trend==='score'?'受験者平均':state.trend==='dev'?'偏差値50':'平均との差0'}</span></div></div>
  <div class="card"><h3 class="card-title">教科別の実力</h3><div class="card-sub">棒＝本人の得点・点線＝受験者平均</div>${scores.map(({sub,i,v,avg})=>`<div class="subject-row"><div class="subject-name">${sub}</div><div class="subject-bars"><span style="width:${v}%;background:${COLORS[i]}"></span>${avg!=null?`<i style="left:${avg}%" title="平均${avg}点"></i>`:''}</div><div class="subject-meta mono">${v}<small class="muted"> 点</small><div class="${avg==null?'muted':diffColor(v-avg)}" style="font-size:10px">${avg==null?'平均なし':signed(v-avg,1)}</div></div></div>`).join('')}</div></div>
@@ -533,13 +534,93 @@ function coachToggle(key){
  safeSave();render(false);toast(existing?'完了を取り消しました':'今日の学習を記録しました');
 }
 
-function render(scroll=true){const app=document.getElementById('app');if(!app)return;let body=state.tab==='coach'?coach():state.tab==='diagnosis'?diagnosis():state.tab==='analysis'?analysis():state.tab==='target'?target():state.tab==='study'?study():state.tab==='records'?records():home();app.innerHTML=shell(body+(state.tab==='home'?paperPanel():''));if(scroll)window.scrollTo({top:0,behavior:'instant'})}
+function deepAnalysisData(rec,history,groups,target,subjects){
+ const hist=history.filter(x=>x.date<=rec.date).sort((a,b)=>a.date.localeCompare(b.date));
+ const prev=hist.filter(x=>x.date<rec.date).at(-1);
+ const last3=hist.slice(-3);
+ const total=rec.scores.reduce((a,b)=>a+b,0);
+ const finite=x=>typeof x==='number'&&Number.isFinite(x);
+ const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
+ const dif=(x,y)=>finite(x)&&finite(y)?x-y:null;
+ const subjectsData=subjects.map((name,i)=>{
+  const v=rec.scores[i],old=prev?.scores[i],avg=rec.avgs[i],gap=dif(v,avg),oldGap=prev?dif(old,prev.avgs[i]):null;
+  const vals=last3.map(r=>r.scores[i]),devs=last3.map(r=>r.devs[i]).filter(finite);
+  return {name,i,v,avg,gap,change:dif(v,old),relativeChange:dif(gap,oldGap),dev:rec.devs[i],devChange:dif(rec.devs[i],prev?.devs[i]),best:Math.max(...hist.map(r=>r.scores[i])),mean:mean(vals),range:Math.max(...vals)-Math.min(...vals),devRange:devs.length>1?Math.max(...devs)-Math.min(...devs):null,room:100-v,goalGap:Math.max(0,Math.ceil((finite(avg)?avg:v)-v))};
+ });
+ const units=groups.map(g=>{
+  const byDate=hist.map(r=>{
+   const rows=g.items.filter(x=>x.id===r.id);
+   if(!rows.length)return null;
+   const max=rows.reduce((a,b)=>a+b.max,0),got=rows.reduce((a,b)=>a+b.got,0);
+   const avg=rows.every(x=>finite(x.avg))?rows.reduce((a,b)=>a+b.avg,0):null;
+   return {id:r.id,max,got,avg,rate:100*got/max};
+  });
+  const cur=byDate.at(-1),known=byDate.filter(Boolean),prior=known.slice(0,cur?-1:known.length);
+  const weak=known.filter(x=>x.rate<50).length;
+  return {subject:g.subject,name:g.name,byDate,cur,weak,count:known.length,priorRate:prior.length?prior.at(-1).rate:null,loss:cur?cur.max-cur.got:0,recover:cur&&finite(cur.avg)?Math.max(0,Math.min(cur.max-cur.got,Math.ceil(cur.avg-cur.got))):null};
+ }).filter(x=>x.count);
+ const current=units.filter(x=>x.cur);
+ const avgRecovery=subjectsData.map(x=>({...x,available:Math.min(x.room,x.goalGap)}));
+ const unitRecover=current.reduce((a,b)=>a+(b.recover??0),0);
+ const rank=r=>r&&finite(r.rank)&&finite(r.count)&&r.count>0&&r.rank>0&&r.rank<=r.count?100*r.rank/r.count:null;
+ const need=Math.max(0,target-total);
+ const scenarios=[.25,.5,.75].map(f=>({fraction:f,gain:subjectsData.reduce((a,b)=>a+Math.floor(b.room*f),0)}));
+ const coverage=subjects.map((name,i)=>{
+   const rows=current.filter(x=>x.subject===name);
+   return {name,max:rows.reduce((a,b)=>a+b.cur.max,0),got:rows.reduce((a,b)=>a+b.cur.got,0),count:rows.length,valid:rows.length>0&&rows.reduce((a,b)=>a+b.cur.max,0)===100&&rows.reduce((a,b)=>a+b.cur.got,0)===rec.scores[i]};
+ });
+ return {hist,prev,last3,total,target,need,subjectsData,units,current,avgRecovery,unitRecover,scenarios,coverage,rank:rank(rec),prevRank:rank(prev)};
+}
+function deepAnalysis(){
+ const rec=selected(),choice=[300,315,340,350,400],target=choice.includes(state.deepTarget)?state.deepTarget:340;
+ const a=deepAnalysisData(rec,state.records,unitAggregate(),target,SUBJECTS);
+ const n=x=>x==null?'—':one(x),delta=x=>x==null?'—':signed(x,1),num=x=>x==null?'—':String(x);
+ const header=(title,desc)=>`<h2 class="card-title">${title}</h2><p class="card-sub">${desc}</p>`;
+ const table=(cols,rows)=>`<div class="table-scroll"><table class="data-table deep-table"><thead><tr>${cols.map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const section=(title,desc,body)=>`<section class="section card">${header(title,desc)}${body}</section>`;
+ const recover=a.avgRecovery.reduce((x,y)=>x+y.available,0);
+ const sorted=[...a.current].sort((x,y)=>(y.recover??0)-(x.recover??0)||y.loss-x.loss);
+ const repeated=[...a.current].filter(x=>x.weak>=2&&x.cur.rate<50).sort((x,y)=>y.weak-x.weak||y.loss-x.loss);
+ const regress=[...a.current].filter(x=>x.priorRate!=null&&x.cur.rate-x.priorRate<=-15).sort((x,y)=>(x.cur.rate-x.priorRate)-(y.cur.rate-y.priorRate));
+ const rankDelta=a.rank==null||a.prevRank==null?null:a.prevRank-a.rank;
+ const currentAv=ave(rec),prevAv=a.prev?ave(a.prev):null;
+ const netGap=currentAv==null?null:a.total-currentAv,prevGap=a.prev&&prevAv!=null?fScore(a.prev)-prevAv:null;
+ const gapChange=netGap!=null&&prevGap!=null?netGap-prevGap:null;
+ const allUnits=[...a.units].sort((x,y)=>SUBJECTS.indexOf(x.subject)-SUBJECTS.indexOf(y.subject)||x.name.localeCompare(y.name,'ja'));
+ const goalButtons=choice.map(v=>`<button class="button ${v===target?'primary':''}" data-deep-target="${v}" aria-pressed="${v===target}">${v}点</button>`).join('');
+ const metric=(k,v,sub)=>`<div class="stat"><div class="stat-label">${k}</div><div class="stat-number mono">${v}</div><div class="stat-note">${sub}</div></div>`;
+ const unitsTable=rows=>table(['教科・単元','得点 / 配点','失点','平均まで','過去の低得点回'],rows.map(x=>[esc(x.subject+'｜'+x.name),`${x.cur.got}/${x.cur.max}`,x.loss,x.recover==null?'—':`+${x.recover}`,`${x.weak}/${x.count}`]));
+ const heat=v=>v?`<span class="deep-heat ${v.rate<40?'deep-low':v.rate<70?'deep-mid':'deep-high'}" title="${v.got}/${v.max}点">${Math.round(v.rate)}%</span>`:'<span class="muted">—</span>';
+ const sample=a.hist.length<2?'比較できる過去の模試がありません。':'比較対象：'+esc(fullDate(a.prev||rec))+'（直前の記録）';
+ return `<div class="di-hero"><div class="di-eyebrow">DEEP INSIGHT / 詳細分析</div><h1>あと何点を、<em>どこから取るか。</em></h1><p>受験者平均との差、安定性、繰り返す苦手、失点回復の試算を実績から分析します。合格可能性を推定する機能ではありません。</p><div class="di-hero-actions"><span>対象：${esc(fullDate(rec))}</span><span>過去 ${a.hist.length}回</span><span>単元 ${a.current.length}件</span></div></div>
+ <div class="section bar"><label>分析する模試 <select data-select-record="1" aria-label="詳細分析の模試">${compareOptions()}</select></label><button class="button" data-tab="home">成績推移に戻る</button></div>
+ <div class="stats">${metric('5教科合計',a.total+'<span>点</span>','500点満点')}${metric('目標まで',a.need+'<span>点</span>','目標 '+target+'点')}${metric('平均との差の変化',delta(gapChange)+'<span>点</span>','直前回との比較')}${metric('順位位置の改善',delta(rankDelta)+'<span>pt</span>',a.rank==null?'順位未入力':'今回 上位'+one(a.rank)+'%')}</div>
+ ${section('1. 教科別・相対的な伸び','問題の難易度が違うため、素点だけでなく平均との差・偏差値の変化を確認。'+sample,
+ table(['教科','今回','前回差','平均との差','平均差の変化','偏差値','偏差値差'],a.subjectsData.map(x=>[x.name,x.v,delta(x.change),delta(x.gap),delta(x.relativeChange),num(x.dev),delta(x.devChange)])))}
+ ${section('2. 得点の安定性と自己最高','今回を含む直近最大3回の平均と最高−最低。自己最高は対象日までの全記録。振れ幅は難易度の影響も受けます。',
+ table(['教科','直近平均','得点の幅','偏差値の幅','自己最高','最高との差'],a.subjectsData.map(x=>[x.name,n(x.mean),x.range,num(x.devRange),x.best,x.best-x.v])))}
+ ${section('3. 目標点に向けた回復シナリオ','失点をどの程度取り戻せば目標に達するかを試算します。予測点ではありません。',
+ `<div class="controls">${goalButtons}</div><div class="small-note" style="margin:12px 0">現在 ${a.total}点 → 目標 ${target}点（残り ${a.need}点）。教科別に平均未満の科目だけを平均以上の整数点まで戻すと、合計 ${a.total+recover}点（＋${recover}点）。</div>${table(['教科','失点余地','平均までの改善','25%回収','50%回収'],a.subjectsData.map(x=>[x.name,x.room,'+'+x.available,'+'+Math.floor(x.room*.25),'+'+Math.floor(x.room*.5)]))}${table(['失点の回収率','合計点','目標との差'],a.scenarios.map(x=>[Math.round(x.fraction*100)+'%',a.total+x.gain,delta(a.total+x.gain-target)]))}<p class="caption">各教科の失点×回収率を切り捨て、現在点に加算。得点は各教科100点以内。合格判定や内申とは別の試算です。</p>`)}
+ ${section('4. 優先して復習する単元','平均までの得点回復余地が大きい順、同点なら失点の大きい順。平均が不明な単元は別途失点を確認。',
+ sorted.length?unitsTable(sorted.filter(x=>x.loss>0).slice(0,15))+'<p class="caption">登録済み単元の平均との差を整数に切り上げた目安（失点以内）。単元の合計は教科平均までの改善試算と重複するため足し合わせません。</p>':'単元別データがまだありません。')}
+ ${section('5. 繰り返す苦手・急落した単元','同名・統合済み単元の記録を比較。別問題なので、低下は必ずしも実力低下を意味しません。',
+ `<h3 class="card-title">50%未満が2回以上、今回も50%未満</h3>${repeated.length?unitsTable(repeated):'<p class="caption">該当なし、または比較データ不足。</p>'}<h3 class="card-title" style="margin-top:20px">前回出題時から15ポイント以上低下</h3>${regress.length?table(['教科・単元','前回','今回','変化'],regress.map(x=>[esc(x.subject+'｜'+x.name),n(x.priorRate)+'%',n(x.cur.rate)+'%',delta(x.cur.rate-x.priorRate)+'pt'])):'<p class="caption">該当なし、または比較データ不足。</p>'}`)}
+ ${section('6. 単元別ヒートマップ','赤：40%未満／黄：40〜69%／緑：70%以上。—は未出題またはデータ未登録。各行を横にスクロールできます。',
+ allUnits.length?table(['教科・単元',...a.hist.map(x=>esc(label(x)))],allUnits.map(x=>[esc(x.subject+'｜'+x.name),...x.byDate.map(heat)])):'単元別データがまだありません。')}
+ ${section('7. 順位と受験者平均との差の履歴','順位は受験者数で割った上位割合。少ないほど上位です。',
+ table(['受験日','合計','平均','平均との差','偏差値','上位割合'],a.hist.map(x=>[esc(fullDate(x)),fScore(x),n(ave(x)),ave(x)==null?'—':delta(fScore(x)-ave(x)),num(x.fiveDev),rankPct(x)==null?'—':n(rankPct(x))+'%'])))}
+ ${section('8. データの網羅性・整合性','未入力を0点に置き換えず、今回の単元別集計を教科得点と照合します。',
+ table(['教科','登録単元数','単元配点','単元得点','照合'],a.coverage.map(x=>[x.name,x.count,x.max,x.got,x.valid?'一致':x.count===0?'未登録':'要確認／部分データ']))+'<p class="caption">全単元の配点100・得点一致を確認した場合のみ一致と表示します。欠損や集計区分の違いがあれば結果は参考値です。</p>')}
+ `;
+}
+function render(scroll=true){const app=document.getElementById('app');if(!app)return;let body=state.tab==='deep'?deepAnalysis():state.tab==='coach'?coach():state.tab==='diagnosis'?diagnosis():state.tab==='analysis'?analysis():state.tab==='target'?target():state.tab==='study'?study():state.tab==='records'?records():home();app.innerHTML=shell(body+(state.tab==='home'?paperPanel():''));if(scroll)window.scrollTo({top:0,behavior:'instant'})}
 function parseRecord(form){const fd=new FormData(form),opt=(n,max=9999)=>{const x=String(fd.get(n)||'').trim();if(x==='')return null;const v=Number(x);return Number.isFinite(v)&&v>=0&&v<=max?v:null};const s=SUBJECTS.map((_,i)=>opt('score'+i,100)),ds=SUBJECTS.map((_,i)=>opt('dev'+i,99)),as=SUBJECTS.map((_,i)=>opt('avg'+i,100));if(s.some(x=>x==null||!Number.isInteger(x)))throw Error('得点は0〜100の整数で入力してください');if(ds.some(x=>x!=null&&x<1))throw Error('偏差値は1以上で入力してください');const d=String(fd.get('date')||'');if(!/^\d{4}-\d\d-\d\d$/.test(d))throw Error('受験日が正しくありません');const rank=opt('rank'),count=opt('count');if(rank!=null&&count!=null&&rank>count)throw Error('受験順位は受験者数以下にしてください');const avg5=opt('fiveAvg',500);return {id:editId||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),date:d,exam:String(fd.get('exam')||'').slice(0,24),scores:s,devs:ds,avgs:as,fiveDev:opt('fiveDev',99),threeDev:opt('threeDev',99),fiveAvg:avg5==null&&as.every(v=>v!=null)?Math.round(sum(as)*10)/10:avg5,threeAvg:null,rank,count}}
 function reset(){if(confirm('入力した成績・目標・学習チェックを削除してデモに戻しますか？')){state=deep(DEFAULT);editId=null;safeSave();render();toast('初期状態に戻しました')}}
 function saveFile(textBody,name,mime){const blob=new Blob([textBody],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 function backup(){saveFile(JSON.stringify({format:'zenken-app-backup',version:1,exportedAt:new Date().toISOString(),data:state},null,2),'zenken-backup.json','application/json;charset=utf-8');toast('バックアップを保存しました')}
 function restore(file){if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const p=JSON.parse(String(rd.result));const v=p.data;if(p.format!=='zenken-app-backup'||!v||!Array.isArray(v.records)||!v.records.length||!v.records.every(validRecord)||v.records.length>60)throw Error('形式が異なります');if(!confirm('現在の入力内容をバックアップの内容で上書きします。よろしいですか？'))return;state={...deep(DEFAULT),...v,unitsByRecord:{...state.unitsByRecord,...v.unitsByRecord}};if(v.units&&!state.unitsByRecord?.sep)state.unitsByRecord={...state.unitsByRecord,sep:v.units};state.records.sort((a,b)=>a.date.localeCompare(b.date));if(!byId(state.selected))state.selected=state.records.at(-1).id;if(!byId(state.reference))state.reference=state.records[0].id;state.goals=Array.isArray(state.goals)&&state.goals.length===5&&state.goals.every(v=>Number.isFinite(v)&&v>=0&&v<=100)?state.goals:[60,55,75,55,55];state.checks=state.checks&&typeof state.checks==='object'?state.checks:{};editId=null;safeSave();render();toast('バックアップを復元しました')}catch(e){toast('バックアップを読み込めませんでした')}};rd.readAsText(file)}
 function onClick(e){const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.deepTarget!==undefined){const v=Number(b.dataset.deepTarget);if([300,315,340,350,400].includes(v)){state.deepTarget=v;safeSave();render(false)}return}
  if(b.dataset.coachTask!==undefined){coachToggle(b.dataset.coachTask);return}
  if(b.dataset.logout!==undefined){logOut();return}
  if(b.dataset.diagSubject!==undefined){state.focusSubject=b.dataset.diagSubject;safeSave();render(false);return}
