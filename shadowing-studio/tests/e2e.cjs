@@ -90,7 +90,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-e2e-'));
 
   // 2b. repeating: newly generated short clauses -> speaking pause, then next clause.
   await p.click('a.step[data-n="4"]');
-  await p.waitForSelector('.repeat-status');
+  await p.waitForSelector('.repeat-unit');
   const repeatItems = p.locator('.repeat-unit');
   ok('リピーティングは新規合成した節単位で表示', (await repeatItems.count()) === 10);
   ok('最初の節は自然な短いまとまり', (await repeatItems.first().locator('.tx-en').innerText()).includes('at six thirty'));

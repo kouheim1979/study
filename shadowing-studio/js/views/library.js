@@ -103,7 +103,6 @@ function card(l, p) {
       p.favorite ? h('span.star', { 'aria-label': 'お気に入り' }, '★') : null),
     h('div.t', { lang: 'en' }, l.title),
     l.titleJa ? h('div.small', l.titleJa) : null,
-    l.description && l.kind !== 'user' ? h('div.d', l.description) : null,
     h('div.lc-foot',
       h('div.dots', { role: 'img', 'aria-label': `6ステップ中 ${Math.min(6, done)}つ完了` }, STEPS.map(s => h('i', { class: p.steps && p.steps[s.n] ? 'on' : '' }))),
       h('span.small', p.completions.length ? `完了 ${p.completions.length}回` : p.totalSec ? fmtDuration(p.totalSec) : 'まだ練習していません')));

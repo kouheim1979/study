@@ -36,6 +36,7 @@ const L = 'lesson/s01-morning-routine/';
 
     await p.click('button.btn.rec'); await p.waitForTimeout(900);
     assert.equal(await p.locator('.pb-row .rate').isDisabled(), true);
+    assert.equal(await p.locator('.playerbar .btn.round').getAttribute('aria-label'), '録音を終了');
     await p.evaluate(() => { location.hash = '#/recordings'; });
     await p.waitForSelector('.rec-card');
     assert.equal(await p.locator('.rec-card').count(), 1);
@@ -48,6 +49,17 @@ const L = 'lesson/s01-morning-routine/';
     await p.evaluate(() => { location.hash = '#/recordings'; });
     await p.waitForFunction(() => document.querySelectorAll('.rec-card').length === 2, null, { timeout: 5000 });
     pass('リピーティング録音も途中で離れて保存される');
+
+    // The stop control must stay on screen however far the list has scrolled.
+    await go(L + 4, '.repeat-unit');
+    await p.click('button:has-text("リピーティング開始")');
+    await p.waitForSelector('.repeat-status[data-kind="model"]');
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500);
+    const stop = await p.locator('.repeat-status .btn').boundingBox();
+    assert.ok(stop && stop.y >= 0 && stop.y + stop.height < 664, 'stop button stays visible');
+    await p.click('.repeat-status .btn');
+    assert.equal(await p.locator('.repeat-status').isVisible(), false);
+    pass('リピート中の停止ボタンは常に画面内');
 
     await go(L + 5, '.levels');
     await p.evaluate(() => window.__app.lessonView.player.setAB(0.08, 1.2));
