@@ -37,6 +37,7 @@ export async function reviewHomeView(root, app) {
   };
 
   root.replaceChildren(h('div.page',
+    h('a.back', { href: '#/recordings' }, '‹ 録音一覧'),
     h('h1', '添削'),
     h('p.lead', '録音を講師などに見てもらい、時刻付きのコメントを受け取ります。サーバーは使わず、ファイルで受け渡します。'),
     h('ol.flow',
@@ -46,12 +47,12 @@ export async function reviewHomeView(root, app) {
     h('div.grid2',
       h('div.card',
         h('h2', '学習者として'),
-        h('button.btn.primary', { onclick: importResult }, '📥 添削結果を取り込む'),
+        h('button.btn.primary', { onclick: importResult }, '添削結果を取り込む'),
         h('p.small', '講師から受け取った「添削結果_….json」を選びます。'),
         h('a.btn.sm', { href: '#/recordings' }, '録音一覧から依頼を書き出す')),
       h('div.card',
         h('h2', '講師として（レビューモード）'),
-        h('button.btn.primary', { onclick: openRequest }, '📂 添削依頼ファイルを開く'),
+        h('button.btn.primary', { onclick: openRequest }, '添削依頼ファイルを開く'),
         h('p.small', '学習者から受け取った「添削依頼_….json」を選びます。'))),
     received.length ? h('section', h('h2', '受け取った添削'), h('ul.rec-list', received.map(r => {
       const rec = recs.get(r.recordingId);
@@ -197,7 +198,7 @@ export async function reviewSessionView(root, id, app) {
             const r = await saveFile(blob, name, { preferShare: true });
             if (r !== 'cancelled') toast('添削結果を書き出しました。学習者に送ってください');
           },
-        }, '📤 添削結果を書き出す'),
+        }, '添削結果を書き出す'),
         h('span.grow'),
         h('button.btn.danger.sm', {
           onclick: async () => {

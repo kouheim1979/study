@@ -29,11 +29,12 @@ const assert = require('node:assert/strict');
     await page.waitForTimeout(850);
     const position = await active.evaluate(el => {
       const r = el.getBoundingClientRect();
-      const header = document.querySelector('.topbar').getBoundingClientRect();
+      const header = document.querySelector('.shadow-follow').getBoundingClientRect();
       const player = document.querySelector('.playerbar').getBoundingClientRect();
       return { top: r.top, bottom: r.bottom, headerBottom: header.bottom, playerTop: player.top };
     });
     console.log('Shadow phrase viewport', position);
+    assert.ok(position.top >= position.headerBottom - 1, 'Active phrase cannot hide under the pinned strip');
     assert.ok(position.bottom <= position.playerTop + 10, 'Active phrase cannot hide under bottom player bar');
 
     // The pinned now-reading phrase stays visible while moving through the text.
@@ -46,9 +47,14 @@ const assert = require('node:assert/strict');
     });
     assert.ok(strip.top >= -1 && strip.bottom < 844, 'Current-text strip must remain on screen');
 
-    await page.locator('.toggles button[data-key="showEn"]').click();
-    assert.match(await page.locator('.shadow-follow-text').innerText(), /英文は非表示/);
-    await page.locator('.toggles button[data-key="showEn"]').click();
+    // Three levels of support: the strip follows the same setting as the list.
+    const color = () => page.locator('.shadow-follow-text').evaluate(e => getComputedStyle(e).color);
+    await page.locator('.levels button[data-v="none"]').click();
+    assert.equal(await color(), 'rgba(0, 0, 0, 0)', 'English hidden');
+    await page.locator('.levels button[data-v="hint"]').click();
+    assert.notEqual(await color(), 'rgba(0, 0, 0, 0)', 'First letters stay visible');
+    assert.equal(await page.locator('.shadow-follow-text .hw').first().evaluate(e => getComputedStyle(e).color), 'rgba(0, 0, 0, 0)');
+    await page.locator('.levels button[data-v="full"]').click();
     assert.equal((await page.locator('.shadow-follow-text').innerText()).trim(), highlightedText.trim());
     assert.deepEqual(errors, []);
     console.log('PASS: Step 5 glowing active phrase, sticky current text, safe scroll and English visibility toggle');

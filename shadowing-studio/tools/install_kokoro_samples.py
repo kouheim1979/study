@@ -9,6 +9,7 @@ Run after shadowing/generate_shadowing_kokoro.py in the repo root.
 import json
 import re
 import subprocess
+import time
 from pathlib import Path
 
 import numpy as np
@@ -187,15 +188,12 @@ def main():
     index_path.write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (SAMPLE / "kokoro-alignment.json").write_text(
         json.dumps(derived,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    # The current service worker already caches the 50 stems. Make the installer
-    # re-runnable without appending duplicate entries or reverting cache version.
+    # The app plays only the continuous tracks, so only those are cached offline.
+    # Bump the cache so installed copies fetch the regenerated audio.
     sw=ROOT/"sw.js"
     content=sw.read_text(encoding="utf-8")
-    content=re.sub(r"const VERSION = '[^']+';", "const VERSION = 'ss-v4-kokoro-native';", content)
+    content=re.sub(r"const VERSION = '(ss-v\d+)[^']*';", lambda m: "const VERSION = '%s-audio-%s';" % (m[1], time.strftime("%Y%m%d%H%M")), content)
     content=content.replace("kokoro-af-heart-v2", "kokoro-native-v3")
-    for name in sorted(by_file):
-        if f'"samples/audio/{name}"' not in content:
-            raise ValueError("Missing offline-cache entry for "+name)
     for sid in sorted(x["id"] for x in index["lessons"]):
         for suffix in (".mp3", "-words.mp3"):
             if f'"samples/audio/{sid}{suffix}?v=kokoro-native-v3"' not in content:

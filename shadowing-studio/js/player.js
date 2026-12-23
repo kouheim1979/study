@@ -27,6 +27,8 @@ export class Player extends EventTarget {
     });
     a.addEventListener('loadedmetadata', () => emit('meta'));
     a.addEventListener('ratechange', () => emit('rate'));
+    // rAF stops while the page is hidden; timeupdate keeps range ends working then.
+    a.addEventListener('timeupdate', () => { if (document.hidden && !a.paused) this._check(); });
     a.addEventListener('error', () => emit('error'));
   }
   get time() { return this.audio.currentTime || 0; }
@@ -72,6 +74,14 @@ export class Player extends EventTarget {
   }
   pause() { this.audio.pause(); }
   stop() { this.range = null; this.audio.pause(); }
+  /** Resolves true when [s, e) has been played through, false if blocked or cancelled. */
+  playThrough(s, e) {
+    return new Promise(res => {
+      this._cancel = () => res(false);
+      this.playRange(s, e, { onEnd: () => { this._cancel = null; res(true); } })
+        .then(ok => { if (!ok) { this._cancel = null; res(false); } });
+    });
+  }
   toggle() { return this.audio.paused ? this.play() : (this.pause(), true); }
 
   /** Play [s, e). loop repeats. onEnd fires once when e is reached (not when interrupted). */
@@ -88,19 +98,21 @@ export class Player extends EventTarget {
   clearAB() { this.ab = { a: null, b: null, on: false }; this._emitAB(); }
   _emitAB() { this.dispatchEvent(new Event('ab')); }
 
+  _check() {
+    const a = this.audio, t = a.currentTime, r = this.range;
+    if (r && t >= r.e - 0.015) {
+      if (r.loop) { this.seek(r.s); }
+      else { this.range = null; a.pause(); if (r.onEnd) r.onEnd(); }
+    } else if (!r && this.ab.on && this.ab.b != null && t >= this.ab.b) {
+      this.seek(this.ab.a);
+    }
+  }
   _loop() {
     cancelAnimationFrame(this._raf);
     const tick = () => {
       const a = this.audio;
       if (a.paused) { this.dispatchEvent(new Event('time')); return; }
-      const t = a.currentTime;
-      const r = this.range;
-      if (r && t >= r.e - 0.015) {
-        if (r.loop) { this.seek(r.s); }
-        else { this.range = null; a.pause(); if (r.onEnd) r.onEnd(); }
-      } else if (!r && this.ab.on && this.ab.b != null && t >= this.ab.b) {
-        this.seek(this.ab.a);
-      }
+      this._check();
       this.dispatchEvent(new Event('time'));
       this._raf = requestAnimationFrame(tick);
     };

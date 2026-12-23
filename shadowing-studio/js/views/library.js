@@ -1,12 +1,26 @@
-// Lesson list with search, level/theme filters, favorites, and "continue where you left off".
-import { h, $$, fmtTime, fmtDuration } from '../util.js';
+// Home: today's progress, where to continue, reviews that are due, and the lesson list.
+import { h, $$, fmtTime, fmtDuration, todayKey, icon } from '../util.js';
 import { listLessons, LEVELS } from '../lessons.js';
-import { allProgress, getResume, STEPS } from '../progress.js';
+import { allProgress, getResume, getDaily, streakDays, reviewDueAt, STEPS } from '../progress.js';
+import { settings } from '../settings.js';
 
-const state = { q: '', level: '', theme: '', fav: false, sort: 'default' };
+const state = { q: '', level: '', theme: '', fav: false, sort: 'default', open: false };
+
+function todayCard(daily) {
+  const sec = daily[todayKey()] || 0;
+  const goal = (settings().dailyGoal || 10) * 60;
+  const streak = streakDays(daily);
+  const min = Math.floor(sec / 60);
+  return h('a.today', { href: '#/history', 'aria-label': `今日の学習 ${min}分、目標 ${goal / 60}分。学習記録を開く` },
+    h('div.today-main',
+      h('span.small', '今日の練習'),
+      h('div.today-v', h('b', String(min)), h('span', `/ ${goal / 60}分`))),
+    h('div.today-side', sec >= goal ? '目標達成！' : streak ? `${streak}日連続` : '今日から始めよう'),
+    h('div.progress', h('div', { style: { width: `${Math.min(100, (sec / goal) * 100)}%` } })));
+}
 
 export async function libraryView(root) {
-  const [lessons, progress, resume] = await Promise.all([listLessons(), allProgress(), getResume()]);
+  const [lessons, progress, resume, daily] = await Promise.all([listLessons(), allProgress(), getResume(), getDaily()]);
   const themes = [...new Set(lessons.map(l => l.theme).filter(Boolean))].sort();
   const levels = LEVELS.filter(lv => lessons.some(l => l.level === lv));
 
@@ -28,7 +42,7 @@ export async function libraryView(root) {
       }, label)));
     return row;
   };
-  const favToggle = h('button.chip', { type: 'button', 'aria-pressed': String(state.fav), onclick: e => { state.fav = !state.fav; e.currentTarget.setAttribute('aria-pressed', String(state.fav)); draw(); } }, '★ お気に入り');
+  const favToggle = h('button.chip', { type: 'button', 'aria-pressed': String(state.fav), onclick: e => { state.fav = !state.fav; e.currentTarget.setAttribute('aria-pressed', String(state.fav)); draw(); } }, 'お気に入りだけ');
   const sortSel = h('select', { 'aria-label': '並び順', onchange: e => { state.sort = e.target.value; draw(); } },
     [['default', 'おすすめ順'], ['level', 'レベル順'], ['recent', '最近練習した順'], ['short', '短い順']].map(([v, l]) => h('option', { value: v, selected: state.sort === v }, l)));
 
@@ -47,21 +61,34 @@ export async function libraryView(root) {
     list.replaceChildren(...(items.length ? items.map(l => card(l, progress.get(l.id))) : [h('p.empty', '条件に合う教材がありません。')]));
   }
 
+  const now = Date.now();
+  const due = lessons.map(l => ({ l, at: reviewDueAt(progress.get(l.id)) }))
+    .filter(x => x.at != null && x.at <= now).sort((a, b) => a.at - b.at).slice(0, 3);
   const resumeLesson = resume && lessons.find(l => l.id === resume.lessonId);
+  const filters = h('div.filters', { hidden: !state.open },
+    search,
+    chipRow(levels, 'level', 'すべてのレベル'),
+    chipRow(themes, 'theme', 'すべてのテーマ'),
+    h('div.row.wrap', favToggle, sortSel));
+  const filterBtn = h('button.btn.sm.filter-btn', {
+    type: 'button', 'aria-expanded': String(state.open),
+    onclick: () => { state.open = !state.open; filters.hidden = !state.open; filterBtn.setAttribute('aria-expanded', String(state.open)); },
+  }, icon('filter'), '絞り込み');
   root.replaceChildren(
     h('div.page',
-      h('div.hero',
-        h('h1', '教材をえらぶ'),
-        h('p.lead', '音を聞く → 単語 → 意味 → リピート → シャドーイング → 理解の確認、の6ステップで1本ずつ仕上げます。')),
-      resumeLesson ? h('a.card.resume', { href: `#/lesson/${encodeURIComponent(resumeLesson.id)}/${resume.step || 1}?t=${resume.pos || 0}` },
-        h('div.small', '前回の続きから'),
-        h('div.t', resumeLesson.title),
-        h('div.small', `Step ${resume.step || 1}「${(STEPS[(resume.step || 1) - 1] || STEPS[0]).title}」・${fmtTime(resume.pos || 0)} から`)) : null,
-      h('div.filters',
-        search,
-        chipRow(levels, 'level', 'すべてのレベル'),
-        chipRow(themes, 'theme', 'すべてのテーマ'),
-        h('div.row.wrap', favToggle, sortSel, countEl, h('span.grow'), h('a.btn.sm', { href: '#/mine' }, '＋ 自分の教材'))),
+      todayCard(daily),
+      resumeLesson ? h('a.resume', { href: `#/lesson/${encodeURIComponent(resumeLesson.id)}/${resume.step || 1}?t=${resume.pos || 0}` },
+        h('div.rs-main',
+          h('div.rs-k', '続きから'),
+          h('div.t', resumeLesson.title),
+          h('div.rs-k', `${resume.step || 1}. ${(STEPS[(resume.step || 1) - 1] || STEPS[0]).title}`)),
+        h('span.rs-go', { 'aria-hidden': 'true' }, '▶')) : null,
+      due.length ? h('section.due',
+        h('h2', '復習の時期です'),
+        due.map(({ l }) => h('a.due-item', { href: `#/lesson/${encodeURIComponent(l.id)}/5` },
+          h('span.t', l.title), h('span.small', 'シャドーイングから')))) : null,
+      h('div.list-head', h('h1', '教材'), countEl, h('span.grow'), filterBtn, h('a.btn.sm', { href: '#/mine' }, '自分の教材')),
+      filters,
       list));
   draw();
 }
@@ -72,17 +99,12 @@ function card(l, p) {
   return h('a.card.lesson-card', { href: `#/lesson/${encodeURIComponent(l.id)}/${p.lastStep || 1}` },
     h('div.lc-top',
       h('span.badge.lv', l.level || '—'),
-      h('span.badge', l.theme || 'テーマなし'),
-      l.kind === 'user' ? h('span.badge.mine', '自分の教材') : h('span.badge.sample', 'サンプル'),
+      h('span.small', [l.theme, fmtTime(l.duration), l.kind === 'user' ? '自分の教材' : null].filter(Boolean).join(' ・ ')),
       p.favorite ? h('span.star', { 'aria-label': 'お気に入り' }, '★') : null),
-    h('div.t', l.title),
+    h('div.t', { lang: 'en' }, l.title),
     l.titleJa ? h('div.small', l.titleJa) : null,
-    l.description ? h('div.d', l.description) : null,
-    h('div.lc-meta',
-      h('span', `⏱ ${fmtTime(l.duration)}`),
-      h('span', `${l.chunkCount || 0}チャンク`),
-      h('span', `ステップ ${Math.min(6, done)}/6`),
-      p.completions.length ? h('span', `完了 ${p.completions.length}回`) : null,
-      p.totalSec ? h('span', `学習 ${fmtDuration(p.totalSec)}`) : null),
-    h('div.progress', h('div', { style: { width: `${(Math.min(6, done) / 6) * 100}%` } })));
+    l.description && l.kind !== 'user' ? h('div.d', l.description) : null,
+    h('div.lc-foot',
+      h('div.dots', { role: 'img', 'aria-label': `6ステップ中 ${Math.min(6, done)}つ完了` }, STEPS.map(s => h('i', { class: p.steps && p.steps[s.n] ? 'on' : '' }))),
+      h('span.small', p.completions.length ? `完了 ${p.completions.length}回` : p.totalSec ? fmtDuration(p.totalSec) : 'まだ練習していません')));
 }
