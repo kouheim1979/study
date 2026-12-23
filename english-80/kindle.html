@@ -60,6 +60,13 @@ button{-webkit-appearance:none;display:block;width:100%;min-height:68px;padding:
 .answer{padding:16px 0;border-top:3px solid #000}
 .answer .english{font-size:34px;line-height:1.35;margin-top:6px}
 .grade button,.show{font-size:27px;min-height:88px}
+.alt{margin-top:10px;line-height:1.35}
+.alt span{font-family:Georgia,serif}
+.clue{border:2px solid #000;padding:8px 12px;margin-bottom:12px}
+.clue span{font:bold 25px/1.3 Georgia,serif}
+.tightq{margin:9px 0 10px}
+.opt{font-size:26px;min-height:72px}
+.opt span{font-family:Georgia,serif}
 .tag{display:inline-block;font-size:22px;font-weight:bold;padding:2px 10px}
 .big{font:bold 40px/1.4 Georgia,serif}
 .tight .en{font-size:22px;line-height:1.16}
@@ -1818,14 +1825,20 @@ window.ENGLISH80_DATA = {"categories":[
   }
   delete data.scenes;
 })(window.ENGLISH80_DATA);
+/* Four-choice tables, same as quick-quiz.js: wrong forms, then real patterns with another meaning. */
+window.ENGLISH80_FORMS = [["I amn't","I be","I is"],["I work of","I working as","I works as"],["I'm in charge at","I'm in charge to","I in charge of"],["I'm good on","I good at","I'm good of"],["I'm interested at","I interested in","I'm interested of"],["I usually am to","I usually to","I usually does"],["I tend at","I tends to","I tending to"],["I prefers","I prefer to","I am prefer"],["I'm get","I getting","I'm gets"],["It take me","It takes I","It taking me"],["I wants to","I want at","I wanting to"],["I'd like at","I would likes to","I'd liking to"],["I'm go to","I going to","I'm going at"],["I'm plan to","I planning to","I'm planning at"],["I'm thinking to","I thinking of","I'm thinks of"],["I'm look forward to","I looking forward to","I'm looking forward at"],["I hopes","I hoping","I am hope"],["I've decide to","I has decided to","I've decided at"],["I'd rather to","I would rathering","I'd rathered"],["I'm about at","I about to","I'm abouting to"],["I thinks","I thinking","I am think"],["I doesn't think","I don't thinks","I not think"],["In me opinion,","On my opinion,","In my opinions of"],["I feels like","I feeling like","I feel likes"],["I'm worry about","I worried about","I'm worried at"],["I glad","I'm gladly to","I'm glads"],["I'm surprise that","I surprised that","I'm surprised of"],["I agrees with","I am agree with","I agreeing with"],["To being honest,","To be honesty,","For be honest,"],["It seem like","It seeming like","It seems likes"],["Do you knows","Does you know","Do you knowing"],["Could you tells me","Could you telling me","Could you told me"],["How long do it take to","How long does it takes to","How long does it take at"],["How often does you","How often do you to","How often are you to"],["What kinds is","What kind at","What kind does"],["What do you means by","What does you mean by","What do you meaning by"],["How about to","How abouted","How about at"],["Is there some of any","Are there is any","Is there be any"],["I were wondering if","I was wonder if","I was wondering of"],["Have you hear about","Has you heard about","Have you heard at"],["Could you to","Could you does","Could you doing"],["Would you minds","Would you mind to","Would you minding"],["Can I to","Can I does","Can I doing"],["Is it okay if me","Is it okay of I","Does it okay if I"],["Why doesn't we","Why don't we to","Why don't we doing"],["Let's to","Let's does","Let's doing"],["How about us to","How about we to","How about we does"],["Shall I to","Shall me","Shall I does"],["Please make sure at","Please makes sure to","Please making sure to"],["I'd appreciate it if you could to","I'd appreciate it if you can to","I'd appreciate it if you could does"],["I has to","I have at","I having to"],["I needs to","I need at","I needing to"],["You should to","You shoulds","You should doing"],["You doesn't have to","You don't has to","You don't have at"],["I'm suppose to","I supposed to","I'm supposed at"],["I might to","I mights","I might doing"],["It possible that","It's possibly that","It's possible of"],["You'd better to","You'd betters","You'd bettering"],["I'm able at","I able to","I'm abling to"],["It's important at","It important to","It's importantly to"],["I use to","I used at","I was use to"],["I've be to","I has been to","I've been at to"],["I has never","I've never been to have","I've never to"],["I has been","I've be","I've being"],["I has just","I just to","I just does"],["I hasn't","I haven't to","I not have"],["I still am to","I'm still to","I'm still is"],["I currently am to","I'm currently to","I'm current"],["I'm use to","I used at","I'm used at"],["It's be","It been","It's being"],["It depend on","It depends at","It depending on"],["What if to","What if does","What if of"],["The reason why does","The reason of why","The reasons why is"],["If to","If of","If does"],["Even though of","Even though to","Even thought"],["That's why to","That why","That's why of"],["As soon than","As soon at","As sooner as"],["in case of to","in cases that of","in case to"],["Speaking to of","Speak of to","Speaking at"],["As far than I know,","As far as I knows,","As farther as I know,"]];
+window.ENGLISH80_SENSES = [["I wasn't","I have"],["I work for","I work with"],["I'm interested in","I'm tired of"],["I'm interested in","I'm worried about"],["I'm good at","I'm worried about"],["I never","I rarely"],["I have to","I used to"],["I avoid","I need"],["I'm not","I'm no longer"],["It costs me","It gives me"],["I have to","I used to"],["I used to","I forgot to"],["I used to","I'm afraid to"],["I used to","I'm afraid to"],["I'm tired of","I'm proud of"],["I'm used to","I'm opposed to"],["I doubt","I remember"],["I've forgotten to","I've refused to"],["I'd never","I had to"],["I used to","I forgot to"],["I doubt","I wish"],["I'm sure","I hope"],["For example,","In addition,"],["I regret","I'm tired of"],["I'm excited about","I'm proud of"],["I'm afraid","I'm sorry"],["I'm afraid that","I'm glad that"],["I disagree with","I'm confused by"],["For example,","By the way,"],["I doubt","I wish"],["Do you remember","Do you like"],["Did you tell me","Should I tell you"],["How often do you","How much does it cost to"],["Where do you","Why do you"],["How many","Whose"],["What do you think of","What do you know about"],["What happened to","How was"],["Do we need any","Is this the only"],["I'm glad","I made sure"],["Have you been to","Have you finished"],["Should I","Did you"],["Do you enjoy","Have you finished"],["Should I","Did I"],["Is it true that I","Do you know why I"],["Why did we","When did we"],["Don't","You must"],["How did we","Why did we"],["Did I","Can you"],["Please don't","You don't have to"],["I'm surprised that you could","I'm not sure if you could"],["I want to","I used to"],["I'm afraid to","I used to"],["You can't","You didn't"],["You must not","You have to"],["I'm afraid to","I used to"],["I must","I can't"],["It's certain that","It's a shame that"],["You can't","You don't need to"],["I'm afraid to","I'm about to"],["It's impossible to","It's easy to"],["I want to","I'm going to"],["I'm going to","I've heard about"],["I've already","I've always"],["I'll be","I wasn't"],["I never","I rarely"],["I've already","I've always"],["I'm no longer","I was never"],["I'm no longer","I was never"],["I used to","I'm tired of"],["It'll be","It isn't"],["It has nothing to do with","It belongs to"],["Even if","Unless"],["The place where","The first time"],["Unless","Although"],["Because","Unless"],["That's when","That's where"],["Before","Unless"],["until","even though"],["Instead of","Because of"],["For example,","To make matters worse,"]];
+/* Pattern numbers from easy to hard (growth stages of index.html: 20/22/24/14). */
+window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,12,5,9,10,14,15,16,22,24,26,28,30,33,34,35,38,44,47,48,55,56,62,66,2,3,7,8,18,19,20,25,27,32,36,40,42,49,59,60,61,63,64,68,69,70,71,76,23,29,39,50,57,58,72,73,74,75,77,78,79,80];
 </script>
 <script>
 (function (data) {
   'use strict';
+  var FORMS = window.ENGLISH80_FORMS, SENSES = window.ENGLISH80_SENSES, ORDER = window.ENGLISH80_ORDER;
   var C = data.categories, P = data.patterns, all = [], byId = {}, groups = [];
-  var KEY = 'english80_kindle_v1', gaps = [1, 3, 7, 14, 30];
+  var KEY = 'english80_kindle_v1', RESUME = 'english80_kindle_session', gaps = [1, 3, 7, 14, 30];
   var app = document.getElementById('app'), store, memory = false;
-  var state = empty(10), mode = '', cat = 0, pat = 0, quiz = null;
+  var state = empty(10), mode = '', cat = 0, pat = 0, quiz = null, test = null, undo = null, peek = false, rank = {};
   var i, j, one;
   for (i = 0; i < C.length; i++) groups.push([]);
   for (i = 0; i < P.length; i++) {
@@ -1834,6 +1847,13 @@ window.ENGLISH80_DATA = {"categories":[
       byId[one.id] = one;
       groups[Math.floor(i / 10)].push(one);
       all.push(one);
+    }
+  }
+
+  // Spiral order: 5 sentences of each easy pattern first, then the next 5 plus the next stage.
+  for (i = 0; i < ORDER.length; i++) {
+    for (j = 0; j < 20; j++) {
+      rank[P[ORDER[i]-1].examples[j].id] = Math.floor(i/20) + Math.floor(j/5);
     }
   }
 
@@ -1880,17 +1900,63 @@ window.ENGLISH80_DATA = {"categories":[
     } catch (err) { memory = true; }
   }
   // Each saved example is [stage, due day]. A miss is due immediately.
+  // The stage rises only when the review was due, so repeating a sentence on one day changes nothing.
   function record(e, ok) {
     var t = day(), prev = state.items[e.id], stage = prev ? prev[0] : 0;
+    studied(t);
+    if (!ok) state.items[e.id] = [0, t];
+    else if (!prev || prev[1] <= t) {
+      stage = Math.min(5, stage + 1);
+      state.items[e.id] = [stage, t + gaps[stage - 1]];
+    }
+    save();
+  }
+  function studied(t) {
     if (state.last !== t) {
       state.run = state.last === t - 1 ? state.run + 1 : 1;
       state.last = t;
       state.today = 0;
     }
     state.today++;
-    stage = ok ? Math.min(5, stage + 1) : 0;
-    state.items[e.id] = [stage, t + (stage ? gaps[stage - 1] : 0)];
-    save();
+  }
+
+  // The practice in progress survives sleep, a closed browser or a stray tap on the menu.
+  function active() { return quiz && quiz.index < quiz.queue.length; }
+  function ids(list) {
+    var out = [], k;
+    for (k = 0; k < list.length; k++) out.push(list[k].id);
+    return out;
+  }
+  function keep() {
+    var m = [], k;
+    if (memory) return;
+    try {
+      if (!active()) { store.removeItem(RESUME); return; }
+      for (k = 0; k < quiz.missed.length; k++) m.push([quiz.missed[k].item.id, quiz.missed[k].ok ? 1 : 0]);
+      store.setItem(RESUME, JSON.stringify({kind:quiz.kind, n:quiz.n, size:quiz.size, index:quiz.index,
+        queue:ids(quiz.queue), missed:m, recovered:quiz.recovered}));
+    } catch (err) {}
+  }
+  function restore() {
+    var s, k, q, m;
+    if (memory) return;
+    try {
+      s = JSON.parse(store.getItem(RESUME));
+      if (!s || !TITLES[s.kind] || !s.size || s.size > 20 || s.queue.length !== s.size + s.missed.length ||
+          count(s.index) !== s.index || s.index >= s.queue.length) return;
+      q = {kind:s.kind, n:count(s.n), title:TITLES[s.kind], queue:[], size:s.size, index:s.index,
+        shown:false, hint:false, missed:[], recovered:count(s.recovered)};
+      for (k = 0; k < s.queue.length; k++) {
+        if (!byId[s.queue[k]]) return;
+        q.queue.push(byId[s.queue[k]]);
+      }
+      for (k = 0; k < s.missed.length; k++) {
+        m = s.missed[k];
+        if (!byId[m[0]]) return;
+        q.missed.push({item:byId[m[0]], ok:!!m[1]});
+      }
+      quiz = q;
+    } catch (err) {}
   }
   function stats() {
     var t = day(), s = {seen:0, due:0, fixed:0, next:0, cats:[]}, a, n, k;
@@ -1910,6 +1976,7 @@ window.ENGLISH80_DATA = {"categories":[
     return s;
   }
 
+  var TITLES = {review:'今日の復習',auto:'おまかせ練習',practice:'構文別練習',catgo:'カテゴリー別練習'};
   function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
@@ -1951,13 +2018,14 @@ window.ENGLISH80_DATA = {"categories":[
   function home() {
     var s = stats(), d = new Date(), n = state.limit;
     var date = (d.getMonth()+1) + '月' + d.getDate() + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）';
-    quiz = null;
     render('home','<h1 class="mast">' + right(date) + 'ENGLISH <b class="on">80</b></h1>' +
       summary(s,false) +
-      btn('review',right((s.due > n ? n + ' / ' : '') + s.due + ' 問') + '今日の復習',0,'action left' + (s.due ? ' on' : '')) +
-      btn('auto',right(n + ' 問') + 'おまかせ練習',0,'action left gap' + (s.due ? '' : ' on')) +
+      (active() ? btn('resume',right((Math.min(quiz.index,quiz.size) + 1 > quiz.size ? '再挑戦' : (quiz.index + 1) + ' / ' + quiz.size + ' 問')) +
+        '続きから',0,'action left on') : '') +
+      btn('review',right((s.due > n ? n + ' / ' : '') + s.due + ' 問') + '今日の復習',0,'action left' + (active() ? ' gap' : s.due ? ' on' : '')) +
+      btn('auto',right(n + ' 問') + 'おまかせ練習',0,'action left gap' + (s.due || active() ? '' : ' on')) +
       row([btn('cat','カテゴリー別練習'),btn('pat','構文別練習')]) +
-      '<div class="rule">' + row([btn('read','80構文を読む'),btn('settings','記録・設定')]) + '</div>');
+      '<div class="rule">' + row([btn('test','4択クイズ'),btn('read','80構文を読む')]) + '</div>');
   }
 
   function categories(a) {
@@ -1989,10 +2057,12 @@ window.ENGLISH80_DATA = {"categories":[
     var p = P[pat], k, h = '<div class="head">' + patternTitle(p) + '<p>' + esc(p.meaning) + '</p></div>';
     var names = ['文法','使う場面','ニュアンス','つまずきポイント'];
     var keys = ['grammar','usage','nuance','pitfall'];
-    h += row([btn('list','構文一覧へ',pat%10 < 5 ? 0 : 1),btn('examples','例文を読む'),btn('practice','構文別練習',pat,'on')]);
+    if (peek) h += btn('resume','練習に戻る',0,'on gap');
+    else h += row([btn('list','構文一覧へ',pat%10 < 5 ? 0 : 1),btn('examples','例文を読む'),btn('practice','構文別練習',pat,'on')]);
     for (k = 0; k < keys.length; k++) {
       h += '<div class="note"><h2>' + names[k] + '</h2><p>' + esc(p[keys[k]]) + '</p></div>';
     }
+    if (!peek) h += row([btn('open','前の構文',(pat+79)%80),btn('open','次の構文',(pat+1)%80)]);
     render('read',h);
   }
   function example(e, index, status) {
@@ -2018,7 +2088,13 @@ window.ENGLISH80_DATA = {"categories":[
     return list;
   }
   // Shuffle within each priority group. Only scheduled items enter today's review.
-  function select(pool, dueOnly) {
+  function ordered(list) {
+    var k, r = {};
+    // Random tie-breaks inside the key: old WebKit's sort is not stable.
+    for (k = 0; k < list.length; k++) r[list[k].id] = rank[list[k].id] + Math.random();
+    return list.sort(function (a,b) { return r[a.id] - r[b.id]; });
+  }
+  function select(pool, dueOnly, easyFirst) {
     var due = [], fresh = [], rest = [], t = day(), k, e, a;
     for (k = 0; k < pool.length; k++) {
       e = pool[k];
@@ -2029,22 +2105,22 @@ window.ENGLISH80_DATA = {"categories":[
     shuffle(due).sort(function (a,b) {
       return state.items[a.id][1] - state.items[b.id][1];
     });
-    return due.concat(shuffle(fresh),shuffle(rest)).slice(0,state.limit);
+    return due.concat(easyFirst ? ordered(fresh) : shuffle(fresh),shuffle(rest)).slice(0,state.limit);
   }
   function start(kind, n) {
     var pool = kind === 'practice' ? P[n].examples : kind === 'catgo' ? groups[n] : all;
-    var labels = {review:'今日の復習',auto:'おまかせ練習',practice:'構文別練習',catgo:'カテゴリー別練習'};
-    var queue = select(pool,kind === 'review'), next;
+    var queue = select(pool,kind === 'review',kind === 'auto'), next;
     if (!queue.length) {
-      quiz = null;
       next = stats().next;
       render('review',head('今日の復習') + '<h2>今日の復習はありません。</h2><p class="gap">' +
         (next ? '次の復習は' + (next-day()) + '日後です。' : '練習すると、復習する文がここに並びます。') +
         '</p>' + btn('auto','おまかせ練習',0,'on gap'));
       return;
     }
-    quiz = {kind:kind, n:n, title:labels[kind], queue:queue, size:queue.length,
-      index:0, shown:false, missed:[], recovered:0};
+    quiz = {kind:kind, n:n, title:TITLES[kind], queue:queue, size:queue.length,
+      index:0, shown:false, hint:false, missed:[], recovered:0};
+    undo = null;
+    keep();
     question();
   }
   function question() {
@@ -2056,14 +2132,33 @@ window.ENGLISH80_DATA = {"categories":[
       '</span><p class="question">' + esc(e.jp) + '</p>';
     if (q.shown) {
       h += '<div class="answer"><div class="label">答え</div><p class="english" lang="en">' +
-        marked(e) + '</p></div>' +
+        marked(e) + '</p>' + (e.alts[0] ? '<p class="alt">別の言い方：<span lang="en">' + esc(e.alts[0]) + '</span></p>' : '') + '</div>' +
         row([btn('yes','言えた',0,'on'),btn('no','言えなかった')],'row grade') +
-        '<p class="gap center">言えなかった文は' +
+        row([btn('explain','この構文の解説')]) + '<p class="gap center">言えなかった文は' +
         (retry ? '今日の復習に残ります。' : '最後にもう一度出ます。') + '</p>';
     } else {
-      h += btn('show','答えを見る',0,'show on') + '<p class="gap center">英語で言ってみましょう。</p>';
+      h += (q.hint ? '<p class="clue">ヒント：<span lang="en">' + esc(P[owner(e)].pattern) + '</span></p>' : '') +
+        btn('show','答えを見る',0,'show on') +
+        row([q.hint ? '' : btn('hint','構文のヒント'),undo ? btn('undo','1つ前を採点し直す') : '']);
     }
     render(q.kind === 'review' ? 'review' : '',h);
+  }
+  function owner(e) { return +e.id.slice(1,3) - 1; }
+  function snapshot(e) {
+    var k, m = [];
+    for (k = 0; k < quiz.missed.length; k++) m.push({item:quiz.missed[k].item, ok:quiz.missed[k].ok});
+    return {id:e.id, item:state.items[e.id], last:state.last, run:state.run, today:state.today,
+      index:quiz.index, queue:quiz.queue.slice(0), missed:m, recovered:quiz.recovered};
+  }
+  function regrade() {
+    var u = undo;
+    if (!u || !quiz) return;
+    if (u.item) state.items[u.id] = u.item; else delete state.items[u.id];
+    state.last = u.last; state.run = u.run; state.today = u.today;
+    quiz.index = u.index; quiz.queue = u.queue; quiz.missed = u.missed; quiz.recovered = u.recovered;
+    quiz.shown = true;
+    undo = null;
+    save(); keep(); question();
   }
   function grade(ok) {
     var q = quiz, e, retry;
@@ -2071,7 +2166,8 @@ window.ENGLISH80_DATA = {"categories":[
     e = q.queue[q.index];
     // q.size never changes. Only the original questions can append a retry.
     retry = q.index >= q.size;
-    q.shown = false;
+    undo = snapshot(e);
+    q.shown = q.hint = false;
     record(e,ok);
     if (retry) {
       q.missed[q.index - q.size].ok = ok;
@@ -2081,6 +2177,7 @@ window.ENGLISH80_DATA = {"categories":[
       q.queue.push(e);
     }
     q.index++;
+    keep();
     if (q.index < q.queue.length) question();
     else result(0);
   }
@@ -2090,6 +2187,7 @@ window.ENGLISH80_DATA = {"categories":[
       (first + q.recovered) + ' / ' + q.size + ' 問</div></div>';
     h += '<p class="center">初回 ' + first + ' / ' + q.size + (m ? '　再挑戦 ' + q.recovered + ' / ' + m : '　全問言えました！') + '</p>';
     h += row([btn('home','ホームへ'),btn('again',q.kind === 'review' ? '今日の復習へ' : '同じ範囲で練習',0,'on')]);
+    if (undo) h += row([btn('undo','最後の1問を採点し直す')]);
     if (m) {
       h += '<h2 class="rule">初回に言えなかった文（' + m + '文）</h2>';
       for (k = page*5; k < Math.min(page*5+5,m); k++) {
@@ -2099,6 +2197,75 @@ window.ENGLISH80_DATA = {"categories":[
       if (m > 5) h += row([page ? btn('result','前の5文',page-1) : '',
         (page+1) + ' / ' + Math.ceil(m/5), (page+1)*5 < m ? btn('result','次の5文',page+1) : '']);
     }
+    render('',h);
+  }
+
+  // Four choices: the answer, two real patterns with another meaning, one wrong form.
+  function startTest() {
+    var pool = [], k, p, e, m, s;
+    for (k = 0; k < ORDER.length; k++) pool.push({p:ORDER[k]-1, r:Math.floor(k/20)*0.5 + Math.random()});
+    pool.sort(function (a,b) { return a.r - b.r; });
+    test = {list:[], index:0, picked:-1, right:0, missed:[]};
+    for (k = 0; k < state.limit; k++) {
+      p = pool[k].p;
+      e = P[p].examples[Math.floor(Math.random()*20)];
+      m = /\[\[(.+?)\]\]/.exec(e.tpl);
+      s = shuffle(FORMS[p].slice(0));
+      test.list.push({e:e, p:p, ans:m[1], before:plain(e.tpl.slice(0,m.index)), after:plain(e.tpl.slice(m.index + m[0].length)),
+        options:shuffle([m[1], SENSES[p][0], SENSES[p][1], s[0]])});
+    }
+    showTest();
+  }
+  function plain(s) { return esc(s.replace(/\[\[|\]\]/g,'')); }
+  function has(list, v) {
+    var k;
+    for (k = 0; k < list.length; k++) if (list[k] === v) return true;
+    return false;
+  }
+  function showTest() {
+    var x = test.list[test.index], done = test.picked >= 0, k, v, mark, h, pick;
+    h = head('4択クイズ',(test.index+1) + ' / ' + test.list.length + ' 問') +
+      '<p class="question tightq">' + esc(x.e.jp) + '</p><p class="english" lang="en">' + x.before +
+      (done ? '<b>' + esc(x.ans) + '</b>' : '＿＿＿') + x.after + '</p><div class="gap"></div>';
+    if (done) {
+      pick = x.options[test.picked];
+      h += '<div class="answer"><h2>' + (pick === x.ans ? '○ 正解' : '× 不正解') + '</h2>' +
+        (pick === x.ans ? '' : '<p>「' + esc(pick) + '」' + (has(SENSES[x.p],pick) ? 'だと、日本語と意味が変わります。' : 'の形は、この文では使えません。') + '</p>') +
+        '<p class="gap"><b>' + esc(P[x.p].pattern) + '</b><br>' + esc(P[x.p].meaning) + '</p><p class="gap">' + esc(P[x.p].grammar) + '</p></div>' +
+        btn('nexttest',test.index + 1 < test.list.length ? '次の問題' : '結果を見る',0,'show on');
+    } else {
+      for (k = 0; k < 4; k++) h += btn('choose',num2('ABCD'.charAt(k)) + '<span lang="en">' + esc(x.options[k]) + '</span>',k,'choice left opt');
+    }
+    render('',h);
+  }
+  function num2(c) { return '<span class="num">' + c + '</span>'; }
+  function choose(n) {
+    var x = test && test.list[test.index];
+    if (!x || test.picked >= 0) return;
+    test.picked = n;
+    studied(day());
+    if (x.options[n] === x.ans) test.right++;
+    else {
+      test.missed.push(x.e);
+      state.items[x.e.id] = [0,day()];
+    }
+    save();
+    showTest();
+  }
+  function nextTest() {
+    var h, k, m;
+    if (!test || test.picked < 0) return;
+    test.index++;
+    test.picked = -1;
+    if (test.index < test.list.length) { showTest(); return; }
+    m = test.missed;
+    h = head('4択クイズの結果') + '<div class="center"><div class="big">' + test.right + ' / ' + test.list.length + ' 問</div></div>' +
+      row([btn('home','ホームへ'),btn('test','もう一度',0,'on')]);
+    if (m.length) {
+      h += '<h2 class="rule">間違えた文（今日の復習に入りました）</h2>';
+      for (k = 0; k < m.length; k++) h += example(m[k],k+1,'');
+    }
+    test = null;
     render('',h);
   }
 
@@ -2126,7 +2293,8 @@ window.ENGLISH80_DATA = {"categories":[
     render('settings',head('記録の見方') +
       '<h2>採点と記録</h2><p>今日の問題数には再挑戦も含みます。出題済みは、採点した例文を重複なしで数えます。</p>' +
       '<h2 class="gap">復習の間隔</h2><p>言えた文は段階が1つ上がり、1、3、7、14、30日後の順に復習します。段階4以上で定着とし、段階5では30日ごとに復習します。</p>' +
-      '<h2 class="gap">言えなかった文</h2><p>段階0に戻り、最後に1回だけ再挑戦します。言えたら翌日、もう一度間違えたら当日の復習に残ります。</p>' +
+      '<p>同じ日に同じ文をくり返しても、段階は1つしか上がりません。</p><h2 class="gap">言えなかった文</h2><p>段階0に戻り、最後に1回だけ再挑戦します。言えたら翌日、もう一度間違えたら当日の復習に残ります。</p>' +
+      '<h2 class="gap">4択クイズ</h2><p>間違えた文だけが今日の復習に入ります。正解しても段階は変わりません。</p>' +
       btn('settings','記録・設定に戻る',0,'gap'));
   }
   function confirmErase() {
@@ -2135,6 +2303,7 @@ window.ENGLISH80_DATA = {"categories":[
       btn('settings','キャンセル',0,'gap') + btn('erase','もう一度タップして記録を消す',0,'gap on'));
   }
   function act(a,n) {
+    peek = a === 'explain' && !!active();
     switch (a) {
     case 'home': home(); break;
     case 'read': case 'cat': case 'pat': categories(a); break;
@@ -2150,8 +2319,22 @@ window.ENGLISH80_DATA = {"categories":[
       else start('practice',pat);
       break;
     case 'detail': detail(); break;
+    case 'open': pat = n; cat = Math.floor(n/10); mode = 'read'; detail(); break;
+    case 'explain':
+      if (active()) { pat = owner(quiz.queue[quiz.index]); cat = Math.floor(pat/10); mode = 'read'; detail(); }
+      break;
+    case 'resume': if (active()) question(); else home(); break;
+    case 'hint': if (active()) { quiz.hint = true; question(); } break;
+    case 'undo': regrade(); break;
+    case 'test': startTest(); break;
+    case 'choose': choose(n); break;
+    case 'nexttest': nextTest(); break;
     case 'examples': examples(n); break;
-    case 'review': case 'auto': case 'catgo': case 'practice': start(a,n); break;
+    case 'review':
+      // The menu tab returns to a review that is already under way.
+      if (active() && quiz.kind === 'review') question(); else start(a,n);
+      break;
+    case 'auto': case 'catgo': case 'practice': start(a,n); break;
     case 'show':
       if (quiz && quiz.index < quiz.queue.length) { quiz.shown = true; question(); }
       break;
@@ -2162,7 +2345,7 @@ window.ENGLISH80_DATA = {"categories":[
     case 'guide': guide(); break;
     case 'limit': state.limit = n; save(); settings(); break;
     case 'confirm': confirmErase(); break;
-    case 'erase': state = empty(state.limit); quiz = null; save(); settings(); break;
+    case 'erase': state = empty(state.limit); quiz = null; undo = null; save(); keep(); settings(); break;
     }
   }
   document.addEventListener('click',function (event) {
@@ -2177,6 +2360,7 @@ window.ENGLISH80_DATA = {"categories":[
     }
   },false);
   load();
+  restore();
   home();
 })(window.ENGLISH80_DATA);
 </script>
