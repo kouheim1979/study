@@ -197,6 +197,118 @@ test("backup import ignores prototype keys", () => {
   assert.strictEqual(w.English80Store.state.settings.theme, "dark");
 });
 
+test("review steps are 1/3/7/14/30 days and only move when a review was due", () => {
+  const w = makeWindow();
+  const S = w.English80Store;
+  const DAY = 86400000;
+  const days = (ps) => Math.round((ps.nextReviewAt - Date.now()) / DAY);
+  let n = 0;
+  const pass = () => S.recordAttempt({ pid: "P05", exampleId: "P05_" + String(++n).padStart(2, "0"), passed: true, timeMs: 2000, mode: "instant" });
+  assert.strictEqual(pass().nextDays, 1, "first correct answer comes back tomorrow");
+  for (let i = 0; i < 6; i++) pass();
+  assert.strictEqual(days(S.state.patterns.P05), 1, "extra practice on the same day keeps the schedule");
+  [3, 7, 14, 30].forEach((d) => {
+    const ps = S.state.patterns.P05;
+    ps.level = 4; ps.totalTimeMs = 9000 * ps.timedCount; // stay below Lv.5, which stretches the interval
+    ps.nextReviewAt = Date.now() - 1000;
+    pass();
+    const got = days(S.state.patterns.P05);
+    assert.ok(got === d || got === Math.round(d * 1.2), d + " days, got " + got);
+  });
+  S.recordAttempt({ pid: "P05", exampleId: "P05_01", passed: false, timeMs: 2000, mode: "instant" });
+  assert.strictEqual(days(S.state.patterns.P05), 1, "a miss returns to one day");
+});
+test("a review scheduled for later today is already due this morning", () => {
+  const w = makeWindow();
+  const S = w.English80Store;
+  const d = new Date();
+  S.getPatternState("P05").nextReviewAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59).getTime();
+  S.getPatternState("P06").nextReviewAt = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 1).getTime();
+  assert.deepStrictEqual(Array.from(S.getDuePatterns(DATA.patterns), (p) => p.id), ["P05"]);
+});
+test("damaged saves are repaired instead of crashing", () => {
+  const w = makeWindow({ english80_state_v1: '{"patterns":{"P01":{"level":3},"P02":null},"daily":null}' });
+  const S = w.English80Store;
+  assert.strictEqual(S.state.patterns.P01.level, 3);
+  S.recordAttempt({ pid: "P01", exampleId: "P01_01", passed: true, timeMs: 1000, mode: "instant" });
+  S.recordAttempt({ pid: "P02", exampleId: "P02_01", passed: true, timeMs: 1000, mode: "instant" });
+  S.getDashboardStats(DATA);
+});
+
+console.log("Four-choice quiz");
+const quickSrc = fs.readFileSync(path.join(__dirname, "..", "quick-quiz.js"), "utf8");
+const loadQuick = (initial) => {
+  const w = {}, store = Object.assign({}, initial);
+  new Function("window", quickSrc)(w);
+  const storage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
+  return { w, store, Q: w.English80QuickFactory(DATA, w.English80QuickDistractors, storage, w.English80QuickMeanings) };
+};
+test("all 80 patterns have 3 wrong forms and 2 other meanings, never equal to the answer", () => {
+  const { w, Q } = loadQuick();
+  assert.strictEqual(w.English80QuickDistractors.length, 80);
+  assert.strictEqual(w.English80QuickMeanings.length, 80);
+  assert.strictEqual(Q.bank.length, 80);
+  Q.bank.forEach((b, i) => {
+    assert.strictEqual(b.items.length, 20, b.p.id);
+    b.items.forEach((x) => {
+      const all = [x.ans, ...w.English80QuickDistractors[i], ...w.English80QuickMeanings[i]];
+      assert.strictEqual(new Set(all.map((v) => v.toLowerCase())).size, 6, b.p.id + " " + all.join("|"));
+      assert.ok(![...x.senses].some((v) => x.e.alts.some((a) => a === x.before + v + x.after)), x.e.id + " a choice equals an accepted answer");
+    });
+  });
+});
+test("each question: 4 different choices, one answer, two meanings, one form", () => {
+  const { Q } = loadQuick();
+  for (let r = 0; r < 20; r++) {
+    Q.start(20);
+    Q.inspect().q.forEach((x) => {
+      assert.strictEqual(new Set(x.choices).size, 4);
+      assert.strictEqual(x.choices.filter((c) => c === x.ans).length, 1);
+      assert.strictEqual(x.choices.filter((c) => x.senses.includes(c)).length, 2);
+    });
+  }
+});
+test("old quiz records load; weak patterns, export, import and reset work", () => {
+  const { Q, store } = loadQuick({ "english80.quick.v1": '{"weak":{"P03":2,"P04":0},"recent":["P03_01"],"sessions":4,"last":null}' });
+  assert.deepStrictEqual(Q.exportData().weak, { P03: 2 });
+  Q.start(10, "weak");
+  const x = Q.inspect().q[0];
+  assert.strictEqual(Q.inspect().q.length, 1);
+  assert.strictEqual(Q.answer(x.choices.indexOf(x.ans)).ok, true);
+  assert.strictEqual(Q.answer(0), null, "second tap is ignored");
+  assert.deepStrictEqual(Q.exportData().weak, {});
+  const backup = Q.exportData();
+  Q.reset();
+  assert.strictEqual(JSON.parse(store["english80.quick.v1"]).sessions, 0);
+  Q.importData(backup);
+  assert.strictEqual(Q.exportData().sessions, 4);
+});
+
+console.log("Kindle edition");
+const kindle = fs.readFileSync(path.join(__dirname, "..", "kindle.html"), "utf8");
+const kindleScripts = [...kindle.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const kwin = {};
+new Function("window", kindleScripts[0])(kwin);
+test("same patterns, sentences, translations and alternatives as the main app", () => {
+  kwin.ENGLISH80_DATA.patterns.forEach((p, i) => {
+    const o = DATA.patterns[i];
+    ["id", "catId", "pattern", "meaning", "grammar", "usage", "nuance", "pitfall"].forEach((k) => assert.strictEqual(p[k], o[k], o.id + "." + k));
+    assert.strictEqual(JSON.stringify(p.examples), JSON.stringify(o.examples.map((e) => ({ id: e.id, en: e.en, tpl: e.tpl, jp: e.jp, scene: e.scene, alts: e.alts }))), o.id);
+  });
+});
+test("same four-choice tables as quick-quiz.js, and an order covering all 80", () => {
+  const { w } = loadQuick();
+  assert.strictEqual(JSON.stringify(kwin.ENGLISH80_FORMS), JSON.stringify(w.English80QuickDistractors));
+  assert.strictEqual(JSON.stringify(kwin.ENGLISH80_SENSES), JSON.stringify(w.English80QuickMeanings));
+  assert.deepStrictEqual(Array.from(kwin.ENGLISH80_ORDER).sort((a, b) => a - b), Array.from({ length: 80 }, (_, i) => i + 1));
+});
+test("script stays old-browser safe and self-contained", () => {
+  const ui = kindleScripts[1];
+  [/=>/, /\blet\s/, /\bconst\s/, /`/, /\bclass\s+\w+\s*\{/, /\bPromise\b/, /\bfetch\(/, /classList/, /\.closest\(/, /Object\.assign/, /\.includes\(/, /\.find\(/, /padStart/]
+    .forEach((re) => assert.ok(!re.test(ui), "found " + re));
+  assert.ok(!/<script[^>]+src=|<link|https?:\/\//.test(kindle.replace(kindleScripts[0], "")));
+});
+
 console.log("Offline conversation");
 test("all 10 scenarios have Japanese and reply hints for every AI line", () => {
   const sc = win.English80AIChat.getScenarios();
