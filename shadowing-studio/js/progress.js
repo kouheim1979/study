@@ -3,9 +3,9 @@ import { db } from './db.js';
 import { todayKey } from './util.js';
 
 export const STEPS = [
-  { n: 1, key: 'listen', label: '聞く', title: '初回リスニング', icon: '👂' },
+  { n: 1, key: 'listen', label: '聞く', title: '通して聞く', icon: '👂' },
   { n: 2, key: 'words', label: '単語', title: '単語の意味と発音', icon: '🔤' },
-  { n: 3, key: 'chunks', label: '意味', title: 'チャンクごとの意味理解', icon: '🧩' },
+  { n: 3, key: 'chunks', label: '意味', title: 'かたまりごとの意味', icon: '🧩' },
   { n: 4, key: 'repeat', label: 'リピート', title: 'リピーティング', icon: '🔁' },
   { n: 5, key: 'shadow', label: 'シャドー', title: 'シャドーイング', icon: '🗣️' },
   { n: 6, key: 'check', label: '確認', title: '和訳と理解度の確認', icon: '✅' },
@@ -62,5 +62,33 @@ export async function setResume(lessonId, step, pos) {
   await db.kvSet('last', { lessonId, step, pos, at: Date.now() });
   await updateProgress(lessonId, p => { p.lastStep = step; p.lastPos = pos; });
 }
+/** Mark / unmark a chunk as difficult. Stored as {chunkId: true}. */
+export const toggleWeak = (id, chunkId) => updateProgress(id, p => {
+  p.weak = { ...(p.weak || {}) };
+  if (p.weak[chunkId]) delete p.weak[chunkId]; else p.weak[chunkId] = true;
+});
+
+/** Consecutive study days. Today counts once studied; an unstudied today does not break the run. */
+export function streakDays(daily, now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  let n = 0;
+  if (!(daily[todayKey(d)] > 0)) d.setDate(d.getDate() - 1);
+  while (daily[todayKey(d)] > 0) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+const REVIEW_AFTER = [1, 3, 7, 14, 30]; // days after the 1st, 2nd, ... completion
+/** Timestamp from which a completed lesson should be reviewed, or null if never completed. */
+export function reviewDueAt(p) {
+  const cs = (p && p.completions) || [];
+  if (!cs.length) return null;
+  const last = Math.max(...cs.map(c => c.at));
+  const days = new Set(cs.map(c => todayKey(new Date(c.at)))).size;
+  const d = new Date(last);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + REVIEW_AFTER[Math.min(days, REVIEW_AFTER.length) - 1]);
+  return d.getTime();
+}
+
 export const getResume = () => db.kvGet('last', null);
 export const getDaily = () => db.kvGet('daily', {});

@@ -22,8 +22,8 @@ export async function recordingsView(root) {
   }
   root.replaceChildren(h('div.page',
     h('h1', '録音'),
-    h('p.lead', '練習の録音はこの端末に保存されます。お手本との聞き比べ、ダウンロード、添削依頼の書き出しができます。'),
-    h('div.row.wrap', h('button.btn', { onclick: () => importFlow(root) }, '📁 録音ファイルを取り込む')),
+    h('p.lead', '録音を選ぶと、お手本と聞き比べられます。'),
+    h('div.row.wrap', h('button.btn', { onclick: () => importFlow(root) }, 'ファイルを取り込む'), h('a.btn', { href: '#/review' }, '添削')),
     recs.length ? [...groups.entries()].map(([lid, list]) => h('section',
       h('h2', list[0].lessonTitle || lid),
       h('ul.rec-list', list.map(r => h('li',
@@ -32,7 +32,7 @@ export async function recordingsView(root) {
           h('div.lc-meta',
             h('span.badge', MODE_LABEL[r.mode] || r.mode),
             h('span', `⏱ ${fmtTime(r.duration)}`),
-            reviewsCount.get(r.id) ? h('span.badge.c-good', `添削 ${reviewsCount.get(r.id)}件`) : null))))))) : h('p.empty', 'まだ録音はありません。教材の Step 4・5 で録音できます。')));
+            reviewsCount.get(r.id) ? h('span.badge.c-good', `添削 ${reviewsCount.get(r.id)}件`) : null))))))) : h('p.empty', 'まだ録音はありません。教材の「リピート」「シャドー」で録音できます。')));
 }
 
 async function importFlow(root) {
@@ -90,12 +90,12 @@ export async function recordingDetailView(root, id, app) {
       } catch (e) { toast(e.message || String(e)); }
       exportBtn.disabled = false;
     },
-  }, '📤 添削依頼ファイルを書き出す');
+  }, '添削依頼ファイルを書き出す');
 
   root.replaceChildren(h('div.page',
     h('a.back', { href: '#/recordings' }, '‹ 録音一覧'),
     h('h1', L.title),
-    h('p.small', `${fmtDate(rec.createdAt)}・${MODE_LABEL[rec.mode] || rec.mode}・${fmtTime(rec.duration)}${rec.sync && rec.sync.rate !== 1 ? `・速度 ${rec.sync.rate}x` : ''}`),
+    h('p.small', `${fmtDate(rec.createdAt)}・${MODE_LABEL[rec.mode] || rec.mode}・${fmtTime(rec.duration)}${rec.sync && rec.sync.rate !== 1 ? `・速度 ${Math.round(rec.sync.rate / (L.kind === 'sample' ? (L.appPlaybackRateAt1x || 1.08) : 1) * 100) / 100}x` : ''}`),
     !lesson ? h('p.warn', 'この録音の教材がこの端末にありません（お手本との聞き比べはできません）。') : null,
     reviews.map(rv => h('div.card.review-sum',
       h('h3', `添削結果${rv.reviewer ? `（${rv.reviewer}）` : ''}`),
@@ -107,7 +107,7 @@ export async function recordingDetailView(root, id, app) {
     h('div.card',
       h('h3', '保存・添削'),
       h('div.row.wrap',
-        h('button.btn', { onclick: async () => saveFile(await recordingBlob(rec), recordingFileName(rec), { preferShare: true }) }, '⬇ 録音をダウンロード'),
+        h('button.btn', { onclick: async () => saveFile(await recordingBlob(rec), recordingFileName(rec), { preferShare: true }) }, '録音をダウンロード'),
         lesson ? h('a.btn', { href: `#/lesson/${encodeURIComponent(lesson.id)}/5` }, 'もう一度練習')
           : null),
       h('details', h('summary', '講師に添削を依頼する'),
@@ -124,5 +124,5 @@ export async function recordingDetailView(root, id, app) {
         toast('削除しました');
         app.navigate('#/recordings');
       },
-    }, '🗑 録音を削除'))));
+    }, '録音を削除'))));
 }

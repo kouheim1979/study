@@ -123,7 +123,10 @@ export function toast(msg, ms = 2600) {
 
 export function confirmDialog(message, okLabel = 'OK') {
   return new Promise(res => {
-    const close = v => { dlg.remove(); res(v); };
+    const before = document.activeElement;
+    const close = v => { document.removeEventListener('keydown', onKey); dlg.remove(); if (before && before.focus) before.focus(); res(v); };
+    const onKey = e => { if (e.key === 'Escape') close(false); };
+    document.addEventListener('keydown', onKey);
     const dlg = h('div.modal', { role: 'dialog', 'aria-modal': 'true' },
       h('div.modal-box',
         h('p', message),
@@ -131,7 +134,39 @@ export function confirmDialog(message, okLabel = 'OK') {
           h('button.btn', { onclick: () => close(false) }, 'キャンセル'),
           h('button.btn.primary', { onclick: () => close(true) }, okLabel))));
     document.body.append(dlg);
+    dlg.querySelector('button').focus();
   });
+}
+
+// Keep the screen on during hands-free practice (ignored where unsupported).
+let wake = null, wakeWanted = false;
+export async function keepAwake(on) {
+  wakeWanted = on;
+  try {
+    if (on && !wake && navigator.wakeLock) {
+      const w = await navigator.wakeLock.request('screen');
+      if (!wakeWanted || wake) { w.release(); return; }
+      wake = w;
+      w.addEventListener('release', () => { if (wake === w) wake = null; });
+    } else if (!on && wake) { const w = wake; wake = null; await w.release(); }
+  } catch (_) { /* unsupported or denied */ }
+}
+
+const ICONS = {
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  chart: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  prev: '<path d="M7 5v14M18 6l-8 6 8 6z"/>',
+  next: '<path d="M17 5v14M6 6l8 6-8 6z"/>',
+  loop: '<path d="M17 2.5l3 3-3 3M4 11V9.5a4 4 0 0 1 4-4h12M7 21.5l-3-3 3-3M20 13v1.5a4 4 0 0 1-4 4H4"/>',
+  flag: '<path d="M6 21V4h12l-3 4.5L18 13H6"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+};
+export function icon(name) {
+  return h('span.ic', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>` });
 }
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

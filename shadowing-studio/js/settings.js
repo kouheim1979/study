@@ -1,6 +1,6 @@
 // Small per-device UI preferences (localStorage). Study data lives in IndexedDB.
 const KEY = 'shadowing-studio:settings';
-const defaults = { showEn: true, showJa: true, showNote: true, rate: 1, repeatGap: 1.5, repeatCount: 1, learnerName: '', reviewerName: '' };
+const defaults = { showEn: true, showJa: true, showNote: true, rate: 1, repeatGap: 1.5, repeatCount: 1, shadowText: 'full', dailyGoal: 10, learnerName: '', reviewerName: '' };
 let cache;
 export function settings() {
   if (!cache) {

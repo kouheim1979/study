@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f6f68">
+<meta name="theme-color" content="#f3f6f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1517" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shadowing">
@@ -13,7 +14,28 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="css/app.css?v=repeat-clauses-v1">
+<!-- Every module carries the release number, so old and new files are never mixed. -->
+<script type="importmap">
+{"imports": {
+  "./js/util.js": "./js/util.js?v=10",
+  "./js/db.js": "./js/db.js?v=10",
+  "./js/lessons.js": "./js/lessons.js?v=10",
+  "./js/progress.js": "./js/progress.js?v=10",
+  "./js/player.js": "./js/player.js?v=10",
+  "./js/recorder.js": "./js/recorder.js?v=10",
+  "./js/recordings.js": "./js/recordings.js?v=10",
+  "./js/compare.js": "./js/compare.js?v=10",
+  "./js/settings.js": "./js/settings.js?v=10",
+  "./js/views/lesson.js": "./js/views/lesson.js?v=10",
+  "./js/views/library.js": "./js/views/library.js?v=10",
+  "./js/views/editor.js": "./js/views/editor.js?v=10",
+  "./js/views/recview.js": "./js/views/recview.js?v=10",
+  "./js/views/review.js": "./js/views/review.js?v=10",
+  "./js/views/history.js": "./js/views/history.js?v=10",
+  "./js/repeat-units.mjs": "./js/repeat-units.mjs?v=10"
+}}
+</script>
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
 <header class="topbar">
@@ -22,13 +44,12 @@
 </header>
 <main id="view" tabindex="-1"><p class="loading">読み込み中…</p></main>
 <nav class="tabbar" aria-label="メイン">
-  <a href="#/library" data-tab="library"><span class="ti">📚</span><span>教材</span></a>
-  <a href="#/recordings" data-tab="recordings"><span class="ti">🎙️</span><span>録音</span></a>
-  <a href="#/review" data-tab="review"><span class="ti">📝</span><span>添削</span></a>
-  <a href="#/history" data-tab="history"><span class="ti">📈</span><span>記録</span></a>
-  <a href="#/settings" data-tab="settings"><span class="ti">⚙️</span><span>設定</span></a>
+  <a href="#/library" data-tab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/></svg><span>教材</span></a>
+  <a href="#/recordings" data-tab="recordings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>録音</span></a>
+  <a href="#/history" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>記録</span></a>
+  <a href="#/settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>設定</span></a>
 </nav>
 <noscript>このアプリを使うには JavaScript を有効にしてください。</noscript>
-<script type="module" src="js/app.js?v=repeat-clauses-v1"></script>
+<script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

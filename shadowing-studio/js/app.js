@@ -3,7 +3,7 @@ import { h, $, $$, toast } from './util.js';
 import { Recorder } from './recorder.js';
 import { getLesson } from './lessons.js';
 import { requestPersist } from './db.js';
-import { LessonView } from './views/lesson.js?v=repeat-clauses-v1';
+import { LessonView } from './views/lesson.js';
 import { libraryView } from './views/library.js';
 import { mineView, newLessonView, editLessonView, destroyEditor } from './views/editor.js';
 import { recordingsView, recordingDetailView, destroyRecView } from './views/recview.js';
@@ -35,7 +35,7 @@ function route() { routing = routing.then(doRoute).catch(err => { console.error(
 async function doRoute() {
   const { parts, query } = parse();
   const [name, id, sub] = parts;
-  const tab = { library: 'library', lesson: 'library', mine: 'library', edit: 'library', recordings: 'recordings', rec: 'recordings', review: 'review', history: 'history', settings: 'settings' }[name] || 'library';
+  const tab = { library: 'library', lesson: 'library', mine: 'library', edit: 'library', recordings: 'recordings', rec: 'recordings', review: 'recordings', history: 'history', settings: 'settings' }[name] || 'library';
   $$('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false'));
 
   // same lesson, different step: keep the player alive
@@ -43,6 +43,7 @@ async function doRoute() {
     await app.lessonView.showStep(+sub || 1, query);
     return;
   }
+  if (app.lessonView) await app.lessonView.leave(); // finish and keep a running recording
   teardown();
   document.body.dataset.view = name;
   root.replaceChildren(h('p.loading', '読み込み中…'));

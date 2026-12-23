@@ -193,7 +193,7 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
       h('div.cmp-btns',
         h('button.btn.sm', { onclick: () => playSeq(pairFor(c, 'model')), disabled: !lesson.audioUrl }, 'お手本'),
         h('button.btn.sm', { onclick: () => playSeq(pairFor(c, 'mine')) }, '自分'),
-        h('button.btn.sm.primary', { onclick: () => playSeq(pairFor(c)) }, '続けて')),
+        h('button.btn.sm.primary', { onclick: () => playSeq(pairFor(c)) }, '両方')),
       cms.length ? h('ul.cmts', cms.map(commentItem)) : null);
   });
   const unplaced = comments.filter(cm => !placed.has(cm));
@@ -204,14 +204,14 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
       playBtn),
     h('div.cmp-seek', seek, timeLbl),
     nowText,
-    linear && lesson.audioUrl ? h('div.row.wrap',
-      h('button.btn.sm', { onclick: () => nudge(-0.05) }, '−0.05'),
-      offLbl,
-      h('button.btn.sm', { onclick: () => nudge(0.05) }, '+0.05'),
-      h('span.hint', '切り替えたときに位置がずれる場合に調整')) : null,
-    h('div.row', h('button.btn', {
+    h('button.btn.primary.wide', {
       onclick: () => playSeq(lesson.chunks.flatMap(c => (chunkWindow(rec, c) ? pairFor(c) : []))),
-    }, '全チャンクを交互に再生（お手本→自分）')),
+    }, '▶ お手本 → 自分 を順に聞く'),
+    linear && lesson.audioUrl ? h('details.offset', h('summary', '位置がずれるとき'),
+      h('div.row.wrap',
+        h('button.btn.sm', { onclick: () => nudge(-0.05) }, '−0.05'),
+        offLbl,
+        h('button.btn.sm', { onclick: () => nudge(0.05) }, '+0.05'))) : null,
     unplaced.length ? h('div.cmp-other', h('h4', 'コメント'), h('ul.cmts', unplaced.map(commentItem))) : null,
     h('div.cmp-list', chunkRows.length ? chunkRows : h('p.hint', 'チャンクの位置を特定できませんでした。上のプレーヤーで聞き比べてください。')));
   showOffset();
