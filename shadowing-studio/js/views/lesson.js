@@ -552,7 +552,7 @@ export class LessonView {
   nextNav(n) {
     const L = this.lesson;
     return h('div.next-nav',
-      n > 1 ? h('a.btn', { href: `#/lesson/${encodeURIComponent(L.id)}/${n - 1}` }, `${STEPS[n - 2].label}に戻る`) : null,
+      n > 1 ? h('a.btn', { href: `#/lesson/${encodeURIComponent(L.id)}/${n - 1}` , 'aria-label': `${STEPS[n - 2].label}に戻る` }, icon('back'), STEPS[n - 2].label) : null,
       n < 6 ? h('button.btn.primary', {
         onclick: async () => {
           this.prog = await markStep(L.id, n);

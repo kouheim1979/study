@@ -292,6 +292,7 @@ body[data-view="lesson"] .topbar, body[data-view="lesson"] .tabbar { display: no
 .rec-mini { padding-left: 18px; font-size: .9rem; }
 .next-nav { display: flex; gap: 8px; margin: 26px 0 14px; }
 .next-nav .btn { min-height: 54px; white-space: nowrap; }
+.next-nav a.btn { padding-left: 10px; }
 .next-nav .btn.primary { flex: 1; }
 .opts { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-bottom: 14px; }
 .opts label:not(.check) { display: flex; flex-direction: column; gap: 2px; }
@@ -475,6 +476,7 @@ details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
   .pb-row { grid-template-columns: 60px 1fr auto 1fr 36px 36px; gap: 2px; }
   .pb-row .rate { background: transparent; border: 0; font-variant-numeric: tabular-nums; width: 60px; }
   .btn.ab { width: 36px; }
+  .next-nav .btn { padding: 6px 10px; font-size: .88rem; }
   .pb-row .btn.icon { width: 40px; }
 }
 .levels { background: var(--fill); }
