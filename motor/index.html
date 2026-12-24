@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>動くモーター図鑑</title>
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%232355dc'/%3E%3Cpath d='M11 12h8l-3 6h12L14 32l4-10h-8z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+<header><div class="wrap top">
+<button id="brand" aria-label="動くモーター図鑑 ホーム"><svg width="36" height="36" viewBox="-20 -20 40 40" fill="none"><circle r="15" stroke="#235aec" stroke-width="7" stroke-dasharray="12.7 3.01" transform="rotate(6)"/><circle r="8.9" stroke="#235aec" stroke-width="4.3"/><circle r="3.6" fill="#235aec"/></svg>動くモーター図鑑</button>
+<nav id="tabs"></nav><button class="quiet" id="help"></button>
+</div></header>
+<main class="wrap">
+<aside id="side"></aside>
+<div id="page">
+<div class="heading"><div><button id="titlebutton"><h1 id="title"></h1><span class="abbr" id="abbr"></span><span id="down"></span></button><div id="english"></div></div><button id="compare" class="outline"></button></div>
+<div class="workspace">
+<section class="leftcol">
+<div id="viewer" class="card">
+<div class="tools"><div class="seg" id="views"></div><div class="toolright"><button id="labels"></button><button id="expand" class="icon"></button></div></div>
+<div id="stage"><canvas id="art" aria-label="モーター内部の動き"></canvas><div id="tags"></div><div id="caption"></div></div>
+<div id="dcFocus" hidden></div>
+<div id="readings"></div>
+<div id="transport"><button class="icon primary" id="play"></button><button class="icon" id="step"></button><button id="start"></button><div class="gap"></div><div class="speed" id="speed"></div></div>
+<div id="seekrow"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置"><span id="elapsed"></span></div>
+</div>
+<div id="tip"></div>
+</section>
+<section class="rightcol"><div id="lesson" class="card"></div><div class="card" id="adjust"></div></section>
+</div>
+<div id="extras"></div>
+</div>
+<article id="history" hidden></article>
+</main>
+<dialog id="box"><div id="boxbody"></div></dialog>
+<script src="data.js?v=5"></script><script src="axon.js?v=5"></script><script src="model.js?v=5"></script><script src="diagrams.js?v=5"></script><script src="commutation.js?v=5"></script><script src="motor-path.js?v=5"></script><script src="current.js?v=5"></script><script src="three-coils.js?v=1"></script><script src="app.js?v=6"></script>
+</body></html>

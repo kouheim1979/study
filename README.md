@@ -22,6 +22,7 @@ GitHub Pages: https://kouheim1979.github.io/study/
 | [eiken2-mensetsu](eiken2-mensetsu/) | 英検2級 INTERVIEW QUEST（アニメーション試験官＋音声の模擬面接） | 英語 |
 | [eiken3-mensetsu](eiken3-mensetsu/) | 英検3級 面接ルーム（二次試験の面接練習） | 英語 |
 | [shokuseikatsu2](shokuseikatsu2/) | 食生活アドバイザー2級 問題集（6分野100問・解説つき） | 資格 |
+| [motor](motor/) | 動くモーター図鑑（9機種・駆動回路・[3コイルの配線と転流](https://kouheim1979.github.io/study/motor/#dc-3coil)・歴史年表） | 電気・機械 |
 
 そのほか、英語練習用のAIバックエンドと、ローカルAI相談室のコードが同居しています。
 
