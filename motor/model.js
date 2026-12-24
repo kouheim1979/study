@@ -1,6 +1,20 @@
 
 // Front view, clockwise mechanical angles. 4 poles except for the 2-pole brushed motor and 6/4 SRM.
 const phases=['U＋ V−','U＋ W−','V＋ W−','V＋ U−','W＋ U−','W＋ V−'];
+// Terminal currents, normalized to the phase peak. Positive means into the motor.
+function phaseCurrent(S,i,block){
+ if(!block)return cos(2*S.field-120*i);
+ const pair=phases[S.k],name='UVW'[i];
+ return name===pair[0]?1:name===pair[3]?-1:0;
+}
+const srmPhase=S=>'BCA'[S.k%3];
+const forceGreen='#008169', inlet='#c85a09', outlet='#1c61cd';
+function phasePin(c,p,i,v,r){
+ const color=Math.abs(v)<=.01?'#63758c':v>0?inlet:outlet;
+ circle(c,...p,r+2.5* Math.abs(v),color+'44');
+ circle(c,...p,r,color,'white',1.65);
+ txt(c,'UVW'[i],p[0],p[1]+.6,r*1.35,'white',750);
+}
 function front(c,w,h,m,S,small=false){
  let id=m.id,dc=id==='dc',srm=id==='srm',wf=id==='wf',im=id==='im',wr=id==='wr',bl=id==='bldc',sync=id==='syn',t=S.theta,F=S.field;
  const sc=Math.min(w/(small?344:dc&&showTags?499:473),h/(small?344:(S.start?404:380))),ox=w/2,oy=h*(small?.5:S.start?.42:.455);
@@ -16,24 +30,23 @@ function front(c,w,h,m,S,small=false){
    line(c,[[p[0]-1.45,p[1]-1.45],[p[0]+1.45,p[1]+1.45]],'#3d5066',1.1)
  }else circle(c,...p,2.7,'#1e3048','#bbccde',.8)}
  circle(c,0,0,srm?119:99,'#edf5ff','#37506d',2);
- const srmAxis=(Math.floor(t/30)+1)*30;
+ const guide=small?'':S.guide,amps=guide==='current',flux=guide==='field',torque=guide==='force';
  if(dc){
  for(let i=0;i<2;i++){let a=270+i*180;sector(99,126,a-67,a+67,i?ice:red,'#294362');txt(c,i?'S':'N',0,i?112:-112,17,'white');}
  }else if(srm){
  for(let j=0;j<6;j++){
- let a=j*60,on=Math.abs(sin(a-srmAxis))<.01;
+ const a=j*60,on='ACB'[j%3]===srmPhase(S);
  rotated(a,()=>{rect(c,83,-18,41,36,2,on?'#fcdfab':'#9aacc0','#334962',1.5);
  for(let s of [-1,1])for(let k=0;k<6;k++)rect(c,89+k*5,s>0?15:-29,5,14,2,on?'#ff9f26':'#b5673f','#743f22',.8)});
- if(on)line(c,[at(a,58),at(a,100)],'#fc8a14',4);
+ if(on)line(c,[at(a,58),at(a,100)],flux?blue:'#fc8a14',4);
  txt(c,'ACB'[j%3],...at(a,107),13,on?'#9a4300':dark,650);
  }
  }else{
  for(let j=0;j<24;j++){
  let a=7.5+j*15;
- // Six 60-electrical-degree phase belts. Current symbols show the resultant 4-pole distribution.
- let v=sin(2*(F-(Math.floor(j/2)*30+15)));
- let belt=Math.floor(j/2)%6;
- if(bl){const [a0,a1]=[phases[S.k][0],phases[S.k][3]];let ph='VUW'[belt%3];v=(ph===a0?1:ph===a1?-1:0)*(belt%2?-1:1)}
+ // Opposite sides of a coil carry the same current in opposite axial directions.
+ const belt=Math.floor(j/2)%6,phase=[1,0,2][belt%3];
+ const v=phaseCurrent(S,phase,bl)*(belt%2?-1:1);
  sector(98,126,a-5.2,a+5.2,'#465c72','#30455d',.9);
  rotated(a,()=>{rect(c,101,-8.2,23,16.4,5,Math.abs(v)<.01?'#8f9eac':grad(c,[101,-9],[118,9],['#a94f27','#ffb671','#c1672e']),'#805338',.9);
  for(let i=0;i<4;i++)line(c,[[104+i*5,-6],[104+i*5,6]],'#75391655',.7);
@@ -42,6 +55,7 @@ function front(c,w,h,m,S,small=false){
  }
  if(!srm&&!dc){
  for(let j=0;j<4;j++){let a=F+j*90;sector(83,97,a-41,a+41,j%2?'#ff78634d':'#328bf059');wheel(c,0,0,91,a-36,a+36,j%2?red:ice,3.6);if(S.rpm>0||im||wr)tip(c,at(a+36,91),(a+126)*rad,j%2?red:ice,7)}
+ if(amps)for(let i=0;i<3;i++)phasePin(c,at(45+60*i,134),i,phaseCurrent(S,i,bl),10);
  }
  if(srm){
  for(let j=0;j<4;j++)rotated(t+j*90,()=>{path(c,[[32,-15],[75,-19],[79,0],[75,19],[32,15]],vert,'#354c64',1.6)});
@@ -86,6 +100,7 @@ function front(c,w,h,m,S,small=false){
    rotated(j*180,()=>{const edge=37*cos(dcBrushAngle);
      path(c,[...seq(-dcBrushAngle,dcBrushAngle,v=>at(v,37)),[edge,8],[52,8],[52,-8],[edge,-8]],'#122034','#fff',.8);
    });
+   if(amps)rect(c,(j?-44.5:44.5)-8.5,-9,17,18,2,null,j?outlet:inlet,2.1);
    txt(c,j?'−':'+',j?-44.5:44.5,0,15,'white',750)
  }
  if(!small)dcHitTargets(ox,oy,sc,t)
@@ -109,11 +124,18 @@ function front(c,w,h,m,S,small=false){
  if(!srm&&!dc){
  line(c,[at(t,22),at(t,46)],dark,3);
  line(c,[at(F,22),at(F,95)],'#fff',4.4);arrow(c,at(F,22),at(F,95),blue,2.7,9);circle(c,...at(t,44),4,dark,'white',1.2);
- if(!small){spinner(c,0,0,151,F-44,F+2,blue,3);circle(c,...at(F+2,151),.1,'#174da9')}
- }else if(S.rpm>0)spinner(c,0,0,152,212,303,blue,3);
+ if(!small&&!torque)spinner(c,0,0,151,F-44,F+2,blue,flux?4.4:3);
+ }else if(S.rpm>0&&!torque)spinner(c,0,0,152,212,303,blue,3);
+ if(dc&&flux)for(const x of [-25,0,25])for(const y of [-92,84]){
+   arrow(c,[x,y-6],[x,y+9],blue,3.2,8);
+ }
+ if(torque){
+   if(dc)for(const s of [-1,1])arrow(c,[-29*s,-88*s],[29*s,-88*s],forceGreen,4,11);
+   else spinner(c,0,0,152,t-74,t+3,forceGreen,4.3);
+ }
  c.restore();
  if(!small){
- const legend=dc?'⊙ 手前へ　 ⊗ 奥へ　｜　黄色の輪は同じ導体':srm?'橙色の巻線に通電　｜　鉄の歯が近づく':bl?'通電中　'+phases[S.k]+'　｜　灰色は開放':'青い矢印は磁界の位置　｜　黒い線は回転子の目印';
+ const legend=torque?'緑の矢印は'+(dc?'導体に働く力の向き':'軸を回す力の向き'):flux&&dc?'青い矢印は磁界の向き　｜　上が N 極、下が S 極':dc?'⊙ 手前へ　 ⊗ 奥へ　｜　黄色の輪は同じ導体':srm?'橙色の巻線に通電　｜　鉄の歯が近づく':amps?'⊙ 手前へ　 ⊗ 奥へ　｜　外側は固定子の巻線':bl?'通電中　'+phases[S.k]+'　｜　灰色は開放':'青い矢印は磁界の位置　｜　黒い線は回転子の目印';
  txt(c,legend,w/2,oy+sc*169,clamp(w/36,11,14),'#365270',550)
  }
  let a=t+90*Math.round((35-t)/90);

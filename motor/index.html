@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>動くモーター図鑑</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%232355dc'/%3E%3Cpath d='M11 12h8l-3 6h12L14 32l4-10h-8z' fill='white'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -22,6 +22,24 @@
 <div id="viewer" class="card">
 <div class="tools"><div class="seg" id="views"></div><div class="toolright"><button id="labels"></button><button id="expand" class="icon"></button></div></div>
 <div id="stage"><canvas id="art" aria-label="モーター内部の動き"></canvas><div id="tags"></div><div id="caption"></div></div>
+<section id="electric" aria-label="電気の流れと回転の解説" hidden>
+  <div class="electricHead">
+    <div id="electricSteps" role="group" aria-label="図で見るしくみ">
+      <button aria-pressed="true" data-topic="current"><span>1</span>電流</button>
+      <button aria-pressed="false" data-topic="field"><span>2</span>磁界</button>
+      <button aria-pressed="false" data-topic="force"><span>3</span>回す力</button>
+    </div>
+    <button id="electricFold" aria-expanded="true" aria-controls="electricBody"></button>
+  </div>
+  <div id="electricBody">
+    <div id="electricLive">
+      <div id="phaseMeter" hidden></div>
+      <span id="electricState"></span>
+      <button id="catchBrush" hidden>転流で止める</button>
+    </div>
+    <p id="electricText"></p>
+  </div>
+</section>
 <div id="dcFocus" hidden></div>
 <div id="readings"></div>
 <div id="transport"><button class="icon primary" id="play"></button><button class="icon" id="step"></button><button id="start"></button><div class="gap"></div><div class="speed" id="speed"></div></div>
@@ -36,5 +54,5 @@
 <article id="history" hidden></article>
 </main>
 <dialog id="box"><div id="boxbody"></div></dialog>
-<script src="data.js?v=5"></script><script src="axon.js?v=5"></script><script src="model.js?v=5"></script><script src="diagrams.js?v=5"></script><script src="commutation.js?v=5"></script><script src="motor-path.js?v=5"></script><script src="current.js?v=5"></script><script src="three-coils.js?v=1"></script><script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script><script src="axon.js?v=7"></script><script src="model.js?v=7"></script><script src="diagrams.js?v=5"></script><script src="commutation.js?v=5"></script><script src="motor-path.js?v=5"></script><script src="current.js?v=5"></script><script src="three-coils.js?v=1"></script><script src="electric.js?v=7"></script><script src="app.js?v=7"></script>
 </body></html>

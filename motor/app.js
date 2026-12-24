@@ -45,8 +45,8 @@ function stateOf(motor,time,starting=false,fr=freq,L=load,shift=false){
  const id=motor.id,im=['wr','im'].includes(id),dc=id==='dc',sr=id==='srm',bl=id==='bldc',lag=(id==='syn'?36:60)*L/100,ns=dc?0:fr*(sr?15:30),steady=dc?3000*fr/24-3*L:ns*(im?1-(.002+L*.00036):1);
  let a=starting?clamp(time/9):1,avg=starting?(time<=9?time*time/18:time-4.5):time,theta=steady*avg*slow+(shift?rotorShift:0),field=im?time*ns*slow+(shift?fieldShift:0):theta+lag/2;
  if(dc||sr)field=0;
- const k=mod(Math.floor((theta+(bl?75:0)+1e-6)/30),6);
- if(bl)field=Math.floor((theta+75)/30)*30-15;
+ const sector=Math.floor((theta+(bl?75:0)+1e-6)/30),k=mod(sector,6);
+ if(bl)field=sector*30-15;
  let rpm=steady*a,n=im?ns:ns*a;
  return {theta:mod(theta,360),field:mod(field,360),rpm,ns:n,slip:im?100*(1-rpm/ns):0,k,lag,start:starting,progress:starting?time/12:mod(time,4)/4,step:Math.min(2,Math.floor(time/4))}
 }
@@ -72,7 +72,7 @@ function metrics(S){
  let val=['回転子速度',F(v),'rpm'];
  if(m.id==='dc')return [['直流電圧',freq,'V'],val,['負荷',load,'%']];
  if(m.id==='bldc')return [['ステップ',S.k+1+' / 6'],val,['通電相',phases[S.k]]];
- if(m.id==='srm')return [['励磁相','BCA'[S.k%3]+' 相'],val,['回転子突極','4','極']];
+ if(m.id==='srm')return [['励磁相',srmPhase(S)+' 相'],val,['回転子突極','4','極']];
  return [['同期速度',F(S.ns),'rpm'],val,['im','wr'].includes(m.id)?['すべり',S.slip.toFixed(1),'%']:['負荷角（電気角）',F(S.lag),'°']]
 }
 function menuHTML(){
@@ -122,6 +122,7 @@ function buildTags(){
  const names=mode||!showTags?[]:partsForView().map(p=>p[0]);
  if(view===1&&names.length){if(['wr','wf'].includes(m.id))names[2]='回転軸';if(m.id==='im')names[2]='回転軸'}
  $('tags').innerHTML=names.map((v,i)=>'<button data-part="'+i+'" class="part '+(part===i?'active':'')+'">'+v+'</button>').join('')
+ electricalLesson.setup()
 }
 function controls(){
  button('play',playing?'pause':'play',playing?'一時停止':'再生',22);
@@ -189,8 +190,10 @@ function draw(){
  let surf=surface($('art'));if(!surf)return;const {c,w,h}=surf;
  if(mode===1)diagram(c,w,h,d,S);
  else{
+ S.guide=electricalLesson.active();
  const pts=view===1?front(c,w,h,m,S):axon(c,w,h,m,S,view===2);
- if(showTags)labelLines(c,w,h,pts)
+ if(showTags)labelLines(c,w,h,pts);
+ electricalLesson.frame(S);
  }
  const readings=metrics(S).map(([name,n,unit])=>'<div class="reading"><span>'+name+'</span><b>'+n+(unit?'<em>'+unit+'</em>':'')+'</b></div>').join('');
  if(prevStats!==readings){$('readings').innerHTML=readings;prevStats=readings}
@@ -224,7 +227,7 @@ function compare(){
  $('compreset').onclick=()=>{comp.time=0;drawPair()};drawPair()
 }
 function drawPair(){comp.pair.forEach((x,i)=>{let surf=surface($('compare'+i));if(surf)front(surf.c,surf.w,surf.h,x,stateOf(x,comp.time,false,x.id==='dc'?24:50,50),true)})}
-function guide(){popup('操作ガイド','<h3>機種を選ぶ</h3><p>パソコンは左の一覧、スマホは上の機種名をタップして切り替えます。「比較する」で 2 機種を同時に動かせます。</p><h3>部品と磁界を追う</h3><p>立体図は手前の外装と固定子の一部を切り欠いた図です。部品名を押すと役割が分かります。分解図では回転子を軸方向に引き出します。断面図では青い矢印が磁界の位置、黒い線が回転子の目印です。⊙ は手前、⊗ は奥へ流れる電流です。ブラシ付き直流電動機の「電流をたどる」で、電源の２本の線がどこに入るかを見られます。「モーター」では通電の有無を切り替え、端子、巻線、回す力を順に確認できます。「3コイル」では銅片 A・B・C と配線を確かめ、コイル②の転流を追えます。「転流を拡大」では、黄色い輪で同じ導体を追い、銅片の接触と電流の変化を確かめられます。</p><h3>始動と転流を見る</h3><p>「始動を見る」で停止から 12 秒の例を再生。コマ送りは再生を止めて少し進めます。下のバーは再生位置です。通常の回転は実速度の 1/100 を 1× としたスロー表示です。</p><h3>主機と駆動回路</h3><p>駆動回路では解説の見出しを押すと、その場面で一時停止します。色付きの線は通電経路の例、灰色の太線は機械軸です。</p><h3>モデルの前提</h3><p>構造や磁束、電流、トルク特性を簡略化しています。回転速度の数値は説明用の条件に基づく例です。端末内の読み上げ機能が使える場合はスピーカーのボタンで解説を聞けます。</p>',true)}
+function guide(){popup('操作ガイド','<h3>機種を選ぶ</h3><p>パソコンは左の一覧、スマホは上の機種名をタップして切り替えます。「比較する」で 2 機種を同時に動かせます。</p><h3>電流から回転まで</h3><p>図の下で「電流」「磁界」「回す力」を選ぶと、図の目印と解説が一緒に変わります。「入る」は電源からモーターへ、「戻る」はその逆です。棒の長さは各相の電流の大きさの目安です。U・V・W は各相の巻線の一部を示します。直流機では「転流で止める」を押すと断面図で電流の反転を観察できます。コマ送りでその先へ進みます。</p><h3>部品と磁界を追う</h3><p>立体図は手前の外装と固定子の一部を切り欠いた図です。部品名を押すと役割が分かります。分解図では回転子を軸方向に引き出します。断面図では青い矢印が磁界の位置、黒い線が回転子の目印です。⊙ は手前、⊗ は奥へ流れる電流です。ブラシ付き直流電動機の「電流をたどる」で、電源の２本の線がどこに入るかを見られます。「モーター」では通電の有無を切り替え、端子、巻線、回す力を順に確認できます。「3コイル」では銅片 A・B・C と配線を確かめ、コイル②の転流を追えます。「転流を拡大」では、黄色い輪で同じ導体を追い、銅片の接触と電流の変化を確かめられます。</p><h3>始動と転流を見る</h3><p>「始動を見る」で停止から 12 秒の例を再生。コマ送りは再生を止めて少し進めます。下のバーは再生位置です。通常の回転は実速度の 1/100 を 1× としたスロー表示です。</p><h3>主機と駆動回路</h3><p>駆動回路では解説の見出しを押すと、その場面で一時停止します。色付きの線は通電経路の例、灰色の太線は機械軸です。</p><h3>モデルの前提</h3><p>構造や磁束、電流、トルク特性を簡略化しています。回転速度の数値は説明用の条件に基づく例です。端末内の読み上げ機能が使える場合はスピーカーのボタンで解説を聞けます。</p>',true)}
 function toggle(){if((mode||start)&&clock>=seconds()){if(start){const a=liveState();start=false;clock=0;rotorShift=a.theta;fieldShift=a.field}else clock=0}playing=!playing;controls();draw()}
 function moveFrame(){
  playing=false;
@@ -239,6 +242,7 @@ function moveFrame(){
  else clock+=.1;
  controls();draw()
 }
+electricalLesson.bind();
 button('help','help','使い方',19,true);
 $('help').onclick=guide;$('brand').onclick=()=>route('im');$('compare').onclick=()=>mode?route(d.m):compare();
 $('titlebutton').onclick=()=>popup(mode?'駆動回路を選ぶ':'モーターを選ぶ',menuHTML(),true);

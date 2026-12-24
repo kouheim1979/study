@@ -78,6 +78,7 @@ const sources=[
 ['三菱電機技報 ｜熱間圧延プラント用電機品（2000 年）','https://www.giho.mitsubishielectric.co.jp/giho/pdf/2000/0005.pdf#page=19'],
 ['ニデック ｜ブラシレス DC モータ','https://www.nidec.com/jp/products/small-precision-motors/contents/technology/motor/basic/00005/'],
 ['東芝 ｜ブラシレスモーターのシーケンス','https://toshiba.semicon-storage.com/jp/semiconductor/knowledge/e-learning/brushless-motor/chapter2/sequence-brushless-motor.html'],
+['日本電気技術者協会 ｜PM同期モータと２種類のトルク','https://www.jeea.or.jp/course/contents/07111/index_small.html'],
 ['ニデック ｜SR モータ','https://www.nidec.com/jp/products/small-precision-motors/technology/motor/glossary/item/switched_reluctance_motor/'],
 ['サイリスタ始動装置 ｜断続転流と負荷転流の例','https://patents.google.com/patent/JP7315799B1/ja'],
 ['TMEIC ｜鉄鋼向け電動機とドライブ（英語）','https://tmeic.com/wp-content/uploads/2025/05/Metals-Industry-Solutions-I-2001-Rev-June2021-web.pdf']

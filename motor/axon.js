@@ -167,8 +167,38 @@ function axon(ctx,w,h,m,state,split){
  band(end-.3,16,19,0,360,sheen(19,steel));lid(end-.65,5.6,'#25344c','#d4e6f0',.8);
  let phase=t-45;if(cos(phase)>0)side(end+4,end+(ring||dc?23:66),19.7,phase-9,phase+9,'#27384b','#a6bac9');
  band(end-1,7,16,phase-8,phase+8,'#185ded');
- if(state.rpm>0){
- const x=end*kx-1;let pts=seq(110,313,a=>[x+cos(a)*27,sin(a)*40]);line(c,pts,'#fff',5);line(c,pts,blue,3.1);let q=pts.at(-1),p=pts.at(-2);tip(c,q,Math.atan2(q[1]-p[1],q[0]-p[0]),blue,10)
+ // The instructional overlays belong to the moving frame, not the cached housing.
+ const guide=state.guide;
+ if(srm&&guide){
+  for(let j=1;j<=4;j++)if('ACB'[j%3]===srmPhase(state)){
+   const a=60*j;
+   band(fr-8,79,108,a-17,a+17,'#ffad2780','#ec8b0c',2);
+   const p=P(fr-12,a,94);
+   circle(c,...p,11,guide==='field'?blue:inlet,'white',1.5);
+   txt(c,srmPhase(state),p[0],p[1]+.5,15,'white',730);
+  }
+ }else if(guide==='current'){
+  if(dc){
+   const p=[(ro-59)*kx+28,3];
+   circle(c,...p,14,null,inlet,2.8);
+  }else for(let i=0;i<3;i++){
+   phasePin(c,P(fr-10,[45,105,153][i],103),i,phaseCurrent(state,i,id==='bldc'),11);
+  }
+ }else if(guide==='field'){
+  if(dc){
+   for(const a of [90,270]){
+    const [p,q]=a===90?[64,89]:[89,64];
+    arrow(c,P(fr-12,a,p),P(fr-12,a,q),blue,4,10);
+   }
+  }else{
+   const a=state.field,pts=arc(fr-10,122,a-64,a+1),q=pts.at(-1),p=pts.at(-2);
+   line(c,pts,'#fff',8);line(c,pts,blue,4.6);
+   tip(c,q,Math.atan2(q[1]-p[1],q[0]-p[0]),blue,13);
+  }
+ }
+ if((state.rpm>0&&guide!=='field')||guide==='force'){
+ const col=guide==='force'?forceGreen:blue;
+ const x=end*kx-1;let pts=seq(110,313,a=>[x+cos(a)*27,sin(a)*40]);line(c,pts,'#fff',6);line(c,pts,col,guide==='force'?4.6:3.1);let q=pts.at(-1),p=pts.at(-2);tip(c,q,Math.atan2(q[1]-p[1],q[0]-p[0]),col,11)
  }
  c.restore();
  const target1=dc?P(fr-2,228,91):P(fr-13,srm?240:split?240:225,96);
