@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ENGLISH 80">
+  <link rel="apple-touch-icon" href="./icon-180.png">
   <title>ENGLISH 80 — 80の基本構文で自由に話す英会話トレーニング</title>
   <style>
 /* ENGLISH 80 — Apple-grade Minimalist Design System */
@@ -1110,6 +1111,23 @@ details[open]>summary .cat-chevron{transform:rotate(225deg);margin-bottom:-4px}
 .missed-list{display:grid;gap:9px;margin-top:9px;text-align:left}
 .missed-item{padding:12px 13px;border-radius:14px;background:var(--surface-2)}
 .missed-item strong{display:block;line-height:1.45}
+
+/* ===== Brush-up 3: study red sheet, forecast, walking ===== */
+.hide-toggle{min-height:40px;margin:2px 0 4px;padding:0 14px;background:var(--surface-2);border:1.5px solid var(--border);gap:6px}
+.hide-toggle.active{border-color:var(--accent);box-shadow:none}
+.hide-toggle svg{width:16px;height:16px}
+.ex-jp{margin-top:6px;font-weight:650;line-height:1.55}
+button.en-sentence{display:block;width:100%;padding:8px 10px;border:1.5px dashed transparent;border-radius:10px;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+button.en-sentence.masked{background:var(--surface-2);border-color:var(--border-strong)}
+button.en-sentence.masked,button.en-sentence.masked *{color:transparent!important}
+button.en-sentence.masked *{background:transparent!important}
+.walk-side{display:grid;gap:8px}
+.toast{width:max-content;max-width:min(88vw,420px)}
+.forecast-title{margin:16px 0 8px;font-size:13px;color:var(--text-2)}
+.forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;text-align:center}
+.forecast-day{display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--text-2)}
+.forecast-day b{min-height:18px;color:var(--text)}
+.forecast-day i{display:block;width:100%;max-width:26px;border-radius:5px;background:var(--accent)}
 </style>
 </head>
 <body>
@@ -1878,6 +1896,29 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       this.save();
     }
 
+    // Hearing a sentence is not the same as saying it: never above Lv.2, and no speech count
+    markListened(pid, exampleId) {
+      const ps = this.getPatternState(pid);
+      if (exampleId && !ps.seenIds.includes(exampleId)) ps.seenIds.push(exampleId);
+      if (ps.level < 2) ps.level = 2;
+      ps.lastPracticedAt = Date.now();
+      if (!ps.nextReviewAt) ps.nextReviewAt = Date.now() + 86400000;
+      this._ensureDay().xp += 1;
+      this.save();
+    }
+
+    // How many patterns come due on each of the next days (index 0 = tomorrow)
+    getReviewForecast(allPatterns, days) {
+      const out = Array.from({ length: days }, () => 0);
+      allPatterns.forEach((p) => {
+        const ps = this.state.patterns[p.id];
+        if (!ps || !ps.nextReviewAt || isDue(ps)) return;
+        const n = daysUntil(ps.nextReviewAt);
+        if (n <= days) out[n - 1] += 1;
+      });
+      return out;
+    }
+
     recordAttempt(opts) {
       // opts: { pid, exampleId, passed, timeMs, missedWords, mode }
       const ps = this.getPatternState(opts.pid);
@@ -1899,7 +1940,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         if (opts.passed) d.instantCorrect += 1;
       }
       d.xp += opts.passed ? 15 : 5;
-      this.addSpeechCount(1);
+      if (opts.mode === "listening") d.xp += 2; // hearing, not speaking
+      else this.addSpeechCount(1);
       this.save();
       return out;
     }
@@ -2091,7 +2133,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           const avgSec = ps.timedCount ? +(ps.totalTimeMs / ps.timedCount / 1000).toFixed(1) : 0;
           return { id: p.id, pattern: p.pattern, meaning: p.meaning, acc, attempts: ps.attempts, avgSec, level: ps.level };
         })
-        .filter(Boolean)
+        .filter((w) => w && w.acc < 80)
         .sort((a, b) => a.acc - b.acc || b.avgSec - a.avgSec)
         .slice(0, 6);
 
@@ -2762,6 +2804,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     homeSearch: "",
     studyPid: "P01",
     studyScene: "all",
+    studyAll: false,
+    studyHide: false,
     studyAutoPlaying: false,
     trainMode: "instant", // drill | instant | listening | shadowing
     trainCat: "smart",
@@ -2811,6 +2855,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     walkCount: 0,
     walkSeen: new Set(),
     walkGeneration: 0,
+    walkTimes: 1,
     walkThinkSec: 5,
     walkRepeatSec: 4,
     walkDurationMin: 30,
@@ -3064,6 +3109,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     const filteredExs = state.studyScene === "all"
       ? p.examples
       : p.examples.filter((e) => e.scene === state.studyScene);
+    const shownExs = state.studyAll ? filteredExs : filteredExs.slice(0, 8);
 
     return `
       <div class="flex-between study-nav">
@@ -3140,12 +3186,15 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           </div>
         </div>
 
-        ${filteredExs.map((ex, i) => `
+        <button class="chip hide-toggle ${state.studyHide ? "active" : ""}" aria-pressed="${state.studyHide}" data-action="toggle-study-hide">${ICONS.eye || ""} 英文を隠して練習${state.studyHide ? "中（タップで表示）" : ""}</button>
+        ${shownExs.map((ex, i) => `
           <div class="example-row" id="ex-row-${ex.id}">
             <div style="flex:1;min-width:0;">
               <span class="scene-tag">${esc(ex.scene)}</span>
-              <div class="en-sentence">${renderColoredTemplate(ex.tpl)}</div>
-              <div class="muted mt-8">${esc(ex.jp)}</div>
+              ${state.studyHide ? `<div class="ex-jp">${esc(ex.jp)}</div>
+              <button class="en-sentence masked mt-8" data-action="reveal-example" aria-label="英文を表示">${renderColoredTemplate(ex.tpl)}</button>`
+              : `<div class="en-sentence">${renderColoredTemplate(ex.tpl)}</div>
+              <div class="muted mt-8">${esc(ex.jp)}</div>`}
             </div>
             <div class="example-actions">
               <button class="icon-btn" data-speak="${esc(ex.en)}" aria-label="読み上げ">${ICONS.play}</button>
@@ -3153,6 +3202,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
             </div>
           </div>
         `).join("")}
+        ${shownExs.length < filteredExs.length ? `<button class="btn btn-secondary btn-block mt-12" data-action="study-show-all">残り${filteredExs.length - shownExs.length}文を表示</button>` : ""}
       </div>
 
       <button class="card next-card" data-open-pattern="${nextP.id}">
@@ -3592,6 +3642,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     if (!state.listenItem) return trainingComplete(state.trainSession?.seen.size || 0);
     const { pattern, example } = state.listenItem;
     const res = state.listenResult;
+    const selfCheck = !!res && res.self === "ask"; // answer shown without typing: the learner grades it
 
     return `
       <div class="card">
@@ -3614,21 +3665,25 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
             <button class="btn ${AUDIO.isListening ? "btn-recording" : "btn-secondary"}" data-action="listen-mic">${ICONS.mic} ${AUDIO.isListening ? "聞き取り中…" : "声で入力"}</button>
             <button class="btn btn-primary" data-action="listen-check">答え合わせ</button>
           </div>
+          <button class="btn btn-ghost btn-sm btn-block mt-8" data-action="listen-reveal">入力せずに答えを見る</button>
         ` : `
           <div class="result-box mt-8">
             <div class="flex-between">
               <strong class="${res.passed ? "text-success" : "text-warn"}">
-                ${res.passed ? "クリア！しっかり聞き取れました" : state.listenInput ? "赤い単語を聞き直してみましょう" : "答えを確認しましょう"}
+                ${selfCheck ? "聞き取れましたか？" : res.self ? (res.passed ? "聞き取れた！" : "もう一度、文字を見ながら聞きましょう") : res.passed ? "クリア！しっかり聞き取れました" : state.listenInput ? "赤い単語を聞き直してみましょう" : "答えを確認しましょう"}
               </strong>
-              <span class="pill">一致度 ${res.score}%</span>
+              ${res.self ? "" : `<span class="pill">一致度 ${res.score}%</span>`}
             </div>
             ${state.listenInput ? `<div class="muted mt-8">あなたの入力：${esc(state.listenInput)}</div>` : ""}
-            <div class="en-sentence mt-12 diff-line">${renderDiffHtml(res.diff)}</div>
+            <div class="en-sentence mt-12 diff-line">${res.self ? renderColoredTemplate(example.tpl) : renderDiffHtml(res.diff)}</div>
             <div class="muted mt-8">${esc(example.jp)}</div>
-            <div class="grid-2 mt-12">
+            ${selfCheck ? `<div class="grid-2 mt-12">
+              <button class="btn btn-secondary" data-action="listen-self" data-pass="0">聞き取れなかった</button>
+              <button class="btn btn-success" data-action="listen-self" data-pass="1">聞き取れた</button>
+            </div>` : `<div class="grid-2 mt-12">
               <button class="btn btn-secondary" data-speak="${esc(example.en)}">${ICONS.play} もう一度聞く</button>
               <button class="btn btn-primary" data-action="listen-next">次へ ${ICONS.next}</button>
-            </div>
+            </div>`}
           </div>
         `}
       </div>
@@ -3826,6 +3881,13 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   }
 
   // ==================== MODE G: WALKING MODE ====================
+  const WALK_FIELDS = { walkThinkSelect: "walkThinkSec", walkRepeatSelect: "walkRepeatSec", walkTimesSelect: "walkTimes", walkDurSelect: "walkDurationMin", walkCatSelect: "walkCat" };
+  function restoreWalkSettings() {
+    const w = STORE.state.settings.walk || {};
+    const allowed = { walkThinkSec: [3, 5, 8], walkRepeatSec: [3, 4, 6], walkTimes: [1, 2, 3], walkDurationMin: [10, 20, 30] };
+    Object.keys(allowed).forEach((k) => { if (allowed[k].includes(w[k])) state[k] = w[k]; });
+    if (typeof w.walkCat === "string" && scopeOptions(w.walkCat).includes(" selected")) state.walkCat = w.walkCat;
+  }
   function stopWalkingMode() {
     state.walkRunning = false;
     state.walkGeneration++;
@@ -3836,7 +3898,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     state.walkWakeLocked = false;
   }
 
-  async function runWalkingLoop() {
+  async function runWalkingLoop(again) {
     const generation = ++state.walkGeneration;
     const active = () => state.walkRunning && state.walkGeneration === generation;
     if (!active()) return;
@@ -3848,7 +3910,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     }
 
     const pool = stagePool(state.walkCat);
-    state.walkItem = nextUniqueQuestion(pool, state.walkSeen, p => STORE.pickAdaptiveExample(p,"all",null));
+    if (!again || !state.walkItem) state.walkItem = nextUniqueQuestion(pool, state.walkSeen, p => STORE.pickAdaptiveExample(p,"all",null));
     if (!state.walkItem) { stopWalkingMode(); showToast("出題範囲の全問題が終了しました！"); render(); return; }
     const { pattern, example } = state.walkItem;
 
@@ -3870,14 +3932,22 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     await AUDIO.speak(example.en, { lang: STORE.state.settings.accent, rate: STORE.state.settings.rate });
     if (!active()) return;
 
-    // 4. Repeat Pause
-    state.walkPhase = "repeat";
-    render();
-    await new Promise((r) => { state.walkTimerId = setTimeout(r, state.walkRepeatSec * 1000); });
-    if (!active()) return;
+    // 4. Repeat Pause (optionally: hear it once more, then say it again)
+    for (let n = 0; n < state.walkTimes; n++) {
+      if (n > 0) {
+        state.walkPhase = "en";
+        render();
+        await AUDIO.speak(example.en, { lang: STORE.state.settings.accent, rate: STORE.state.settings.rate });
+        if (!active()) return;
+      }
+      state.walkPhase = "repeat";
+      render();
+      await new Promise((r) => { state.walkTimerId = setTimeout(r, state.walkRepeatSec * 1000); });
+      if (!active()) return;
+    }
 
     state.walkCount += 1;
-    STORE.markDrillCompleted(pattern.id, example.id);
+    STORE.markListened(pattern.id, example.id);
     applySettingsToEngine();
     runWalkingLoop();
   }
@@ -3913,28 +3983,34 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           <button class="walking-big-btn" data-action="walk-toggle" aria-label="再生・停止">
             ${state.walkRunning ? ICONS.stop : ICONS.play}
           </button>
-          ${state.walkRunning ? `<button class="btn btn-secondary" data-action="walk-skip">次の問題へ →</button>` : ""}
+          ${state.walkRunning ? `<div class="walk-side"><button class="btn btn-secondary" data-action="walk-again">${ICONS.repeat} もう一度</button><button class="btn btn-secondary" data-action="walk-skip">次の問題 ${ICONS.next}</button></div>` : ""}
         </div>
 
         <div class="mt-16" style="text-align:left;">
           <label class="muted" for="walkCatSelect">出題範囲</label>
           <select id="walkCatSelect" class="input-field mt-8" ${state.walkRunning ? "disabled" : ""}>${scopeOptions(state.walkCat)}</select>
         </div>
-        <div class="grid-3 mt-12" style="text-align:left;">
+        <div class="grid-2 mt-12" style="text-align:left;">
           <div>
-            <label class="muted">回答時間</label>
+            <label class="muted" for="walkThinkSelect">回答時間</label>
             <select id="walkThinkSelect" class="input-field mt-8" style="min-height:38px;padding:6px;">
               ${[3, 5, 8].map((s) => `<option value="${s}" ${state.walkThinkSec === s ? "selected" : ""}>${s}秒</option>`).join("")}
             </select>
           </div>
           <div>
-            <label class="muted">リピート時間</label>
+            <label class="muted" for="walkRepeatSelect">リピート時間</label>
             <select id="walkRepeatSelect" class="input-field mt-8" style="min-height:38px;padding:6px;">
               ${[3, 4, 6].map((s) => `<option value="${s}" ${state.walkRepeatSec === s ? "selected" : ""}>${s}秒</option>`).join("")}
             </select>
           </div>
           <div>
-            <label class="muted">セッション時間</label>
+            <label class="muted" for="walkTimesSelect">英語の再生</label>
+            <select id="walkTimesSelect" class="input-field mt-8" style="min-height:38px;padding:6px;">
+              ${[1, 2, 3].map((n) => `<option value="${n}" ${state.walkTimes === n ? "selected" : ""}>${n}回</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="muted" for="walkDurSelect">セッション時間</label>
             <select id="walkDurSelect" class="input-field mt-8" style="min-height:38px;padding:6px;">
               ${[10, 20, 30].map((m) => `<option value="${m}" ${state.walkDurationMin === m ? "selected" : ""}>${m}分</option>`).join("")}
             </select>
@@ -3952,12 +4028,12 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
   // ==================== DASHBOARD ====================
   function renderGrowthChart(series) {
     const maxVal = Math.max(20, ...series.map((s) => s.value));
-    const w = 520;
-    const h = 160;
-    const padL = 32;
+    const w = 340; // close to the real width on a phone, so labels keep their size
+    const h = 150;
+    const padL = 6;
     const padB = 26;
     const padT = 14;
-    const chartW = w - padL - 12;
+    const chartW = w - padL * 2;
     const chartH = h - padB - padT;
     const barW = Math.min(36, Math.floor((chartW / series.length) * 0.52));
 
@@ -3973,8 +4049,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     }).join("");
 
     return `
-      <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-        <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="var(--border)" stroke-width="1"/>
+      <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(series.map((x) => `${x.label} ${x.value}`).join("、"))}" style="width:100%;max-width:560px;height:auto;display:block;margin:12px auto 0;">
+        <line x1="${padL}" y1="${padT + chartH}" x2="${w - padL}" y2="${padT + chartH}" stroke="var(--border)" stroke-width="1"/>
         ${bars}
       </svg>
     `;
@@ -3984,6 +4060,8 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     const stats = STORE.getDashboardStats(DATA);
     const duePatterns = STORE.getDuePatterns(DATA.patterns);
     const series = STORE.getGrowthSeries(state.dashRange);
+    const forecast = STORE.getReviewForecast(DATA.patterns, 7);
+    const fcMax = Math.max(1, ...forecast);
 
     return `
       <div class="kpi-row" style="margin-top:0;">
@@ -4037,11 +4115,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
             <div class="flex-between mt-8" style="padding:8px 0;border-bottom:1px solid var(--border);">
               <div>
                 <strong>${i + 1}. ${esc(w.pattern)}</strong>
-                <div class="muted">正答率 ${w.acc}% · 平均 ${w.avgSec || "--"}秒</div>
+                <div class="muted">正答率 ${w.acc}%${w.avgSec ? ` · 平均 ${w.avgSec}秒` : ""}</div>
               </div>
               <button class="btn btn-secondary btn-sm" data-action="start-instant-for" data-pid="${w.id}">特訓</button>
             </div>
-          `).join("") : '<p class="muted mt-8">瞬間英作文やリスニングを解くと、苦手な構文が自動でランキング表示されます。</p>'}
+          `).join("") : '<p class="muted mt-8">瞬間英作文やリスニングを解くと、正答率80%未満の構文がここに並びます。</p>'}
         </div>
 
         <div class="card" style="margin:0;">
@@ -4058,6 +4136,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
               <button class="btn btn-primary btn-sm" data-action="start-instant-for" data-pid="${p.id}">復習</button>
             </div>
           `).join("") : '<p class="muted mt-8">現在、期限到来の復習問題はありません。新しい構文を学ぶと1・3・7・14・30日後に自動で出題されます。</p>'}
+          ${forecast.some(Boolean) ? `<h3 class="forecast-title">これから7日間の復習</h3>
+          <div class="forecast">${forecast.map((n, i) => {
+            const d = new Date(); d.setDate(d.getDate() + i + 1);
+            return `<div class="forecast-day"><b>${n || ""}</b><i style="height:${n ? Math.max(6, Math.round(n / fcMax * 44)) : 2}px"></i><span>${i === 0 ? "明日" : "日月火水木金土"[d.getDay()]}</span></div>`;
+          }).join("")}</div>` : ""}
         </div>
       </div>
 
@@ -4142,7 +4225,10 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       if (e.key === "Escape" && document.getElementById("settingsModal").classList.contains("open")) closeSettingsModal();
     });
     // Stop speech when the app goes to the background (iOS otherwise resumes it at odd moments)
+    ["pointerdown", "keydown", "input", "scroll"].forEach((t) => document.addEventListener(t, () => { lastActiveAt = Date.now(); }, { capture: true, passive: true }));
     document.addEventListener("visibilitychange", () => {
+      // The browser drops the screen lock whenever the page is hidden: take it again on return
+      if (document.visibilityState === "visible" && state.walkRunning) AUDIO.requestWakeLock();
       if (document.visibilityState === "hidden" && !state.walkRunning) {
         AUDIO.stopListening(false);
         if (state.instantTimerId && !state.instantReactionMs) {
@@ -4273,6 +4359,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
       if (openPid) {
         state.studyPid = openPid;
         state.studyScene = "all";
+        state.studyAll = false;
         navigate("study");
         return;
       }
@@ -4390,6 +4477,14 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         if (p) {
           AUDIO.playSequence(p.dialogue.map((d) => ({ text: d.en, pauseMs: 550 })), highlightPlaying(p.dialogue.map((_, i) => `dlg-line-${i}`)));
         }
+      } else if (action === "toggle-study-hide") {
+        state.studyHide = !state.studyHide;
+        render();
+      } else if (action === "study-show-all") {
+        state.studyAll = true;
+        render();
+      } else if (action === "reveal-example") {
+        target.classList.toggle("masked");
       } else if (action === "toggle-study-autoplay") {
         if (state.studyAutoPlaying) {
           AUDIO.stopAll();
@@ -4400,6 +4495,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           if (!p) return;
           const list = state.studyScene === "all" ? p.examples : p.examples.filter((x) => x.scene === state.studyScene);
           state.studyAutoPlaying = true;
+          state.studyAll = true;
           render();
           await AUDIO.playSequence(list.map((ex) => ({ text: ex.en, pauseMs: 850 })), highlightPlaying(list.map((ex) => `ex-row-${ex.id}`)));
           if (state.studyAutoPlaying) {
@@ -4543,6 +4639,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         AUDIO.stopListening(false);
         const inp = document.getElementById("listenInput");
         const val = inp ? inp.value.trim() : state.listenInput;
+        if (!val) { showToast("聞こえた英文を入力するか、「入力せずに答えを見る」を押してください"); return; }
         const { pattern, example } = state.listenItem;
         const ev = AUDIO.evaluateAnswer(val, example.en, example.alts);
         STORE.recordAttempt({ pid: pattern.id, exampleId: example.id, passed: ev.passed, timeMs: 0, missedWords: ev.missedWords, mode: "listening" });
@@ -4552,10 +4649,27 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         applySettingsToEngine();
         render();
         if (!ev.passed) AUDIO.speak(example.en, { rate: Math.min(1, Number(STORE.state.settings.rate) || 1) });
+      } else if (action === "listen-reveal") {
+        if (!state.listenItem || state.listenResult) return;
+        AUDIO.stopListening(false);
+        state.listenInput = "";
+        state.listenResult = { self: "ask", passed: false };
+        render();
+        AUDIO.speak(state.listenItem.example.en);
+      } else if (action === "listen-self") {
+        if (!state.listenItem || !state.listenResult || state.listenResult.self !== "ask") return;
+        const passed = target.getAttribute("data-pass") === "1";
+        const { pattern, example } = state.listenItem;
+        STORE.recordAttempt({ pid: pattern.id, exampleId: example.id, passed, timeMs: 0, missedWords: [], mode: "listening" });
+        countAnswer(passed);
+        state.listenResult = { self: "done", passed };
+        applySettingsToEngine();
+        render();
       } else if (action === "listen-next") {
         AUDIO.stopSpeaking();
         loadNextListening();
         render();
+        if (state.listenItem) AUDIO.speak(state.listenItem.example.en);
       } else if (action === "toggle-shadow-en") {
         state.shadowShowEn = !state.shadowShowEn;
         render();
@@ -4675,11 +4789,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
           state.walkWakeLocked = await AUDIO.requestWakeLock();
           runWalkingLoop();
         }
-      } else if (action === "walk-skip") {
+      } else if (action === "walk-skip" || action === "walk-again") {
         state.walkGeneration++;
         if (state.walkTimerId) clearTimeout(state.walkTimerId);
         AUDIO.stopSpeaking();
-        runWalkingLoop();
+        runWalkingLoop(action === "walk-again");
       }
     });
 
@@ -4738,14 +4852,11 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
         state.drillResult = null;
         state.drillShowOnce = false;
         render();
-      } else if (e.target.id === "walkThinkSelect") {
-        state.walkThinkSec = parseInt(e.target.value, 10) || 5;
-      } else if (e.target.id === "walkRepeatSelect") {
-        state.walkRepeatSec = parseInt(e.target.value, 10) || 4;
-      } else if (e.target.id === "walkDurSelect") {
-        state.walkDurationMin = parseInt(e.target.value, 10) || 30;
-      } else if (e.target.id === "walkCatSelect") {
-        state.walkCat = e.target.value;
+      } else if (WALK_FIELDS[e.target.id]) {
+        const key = WALK_FIELDS[e.target.id];
+        state[key] = key === "walkCat" ? e.target.value : Number(e.target.value);
+        STORE.state.settings.walk = Object.assign({}, STORE.state.settings.walk, { [key]: state[key] });
+        STORE.save();
       }
     });
 
@@ -4767,6 +4878,14 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     });
   }
 
+  // Study time counts while practising: touched within the last minute, or audio is running.
+  // Looking at the home, progress or settings screens does not count.
+  let lastActiveAt = 0;
+  function isStudying() {
+    if (["home", "dash"].includes(state.view)) return false;
+    return state.walkRunning || state.studyAutoPlaying || AUDIO.isSpeaking || AUDIO.isListening || Date.now() - lastActiveAt < 60000;
+  }
+
   function init() {
     // Populate nav icons
     document.querySelector('[data-nav="home"] .nav-ic').innerHTML = ICONS.home;
@@ -4777,6 +4896,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     document.getElementById("settingsOpenBtn").innerHTML = ICONS.gear;
 
     applySettingsToEngine();
+    restoreWalkSettings();
     bindGlobalEvents();
     updateBottomNav();
     render();
@@ -4784,7 +4904,7 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
     // Track active study time every 15 seconds while visible
     state.sessionTickId = setInterval(() => {
       if (document.visibilityState === "visible") {
-        STORE.addStudySeconds(15);
+        if (isStudying()) { STORE.addStudySeconds(15); applySettingsToEngine(); }
         if (state.view === "home") {
           const d = new Date();
           const key = [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
@@ -4801,14 +4921,17 @@ window.ENGLISH80_DATA = {"categories":[{"id":"cat1","name":"基本的な自己�
             bar.parentElement.setAttribute("aria-valuenow", String(pct));
             msg.textContent = pct >= 100 ? "目標クリア！今日も一歩前進。" : "あと" + Math.max(1, Math.ceil((goal*60-seconds)/60)) + "分。少しずつ積み重ねよう。";
           }
-          const day = document.querySelector(".mot-day.today");
-          if (day) {day.classList.add("done");day.querySelector("i").textContent = "✓";day.setAttribute("aria-label",d.getDate()+"日 学習済み");}
           applySettingsToEngine();
         }
       }
     }, 15000);
 
 
+  }
+
+  // Offline use (subway, airplane): sw.js keeps the last good copy, and always prefers the network
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
   }
 
   if (document.readyState === "loading") {
