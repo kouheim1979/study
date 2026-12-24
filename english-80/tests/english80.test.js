@@ -235,6 +235,31 @@ test("damaged saves are repaired instead of crashing", () => {
   S.getDashboardStats(DATA);
 });
 
+test("listening alone never counts as speaking or passes Lv.2", () => {
+  const S = makeWindow().English80Store;
+  for (let i = 1; i <= 9; i++) S.markListened("P01", "P01_0" + i);
+  assert.strictEqual(S.state.patterns.P01.level, 2);
+  assert.strictEqual(S.state.patterns.P01.attempts, 0);
+  assert.strictEqual(S.state.totalSpeeches, 0);
+  assert.strictEqual(S.getStreakDays(), 1, "it still counts as a study day");
+});
+test("listening answers are not speeches, and well-known patterns are not listed as weak", () => {
+  const S = makeWindow().English80Store;
+  S.recordAttempt({ pid: "P01", exampleId: "P01_01", passed: true, timeMs: 0, mode: "listening" });
+  S.recordAttempt({ pid: "P02", exampleId: "P02_01", passed: false, timeMs: 0, mode: "listening" });
+  assert.strictEqual(S.state.totalSpeeches, 0);
+  assert.deepStrictEqual(Array.from(S.getDashboardStats(DATA).weakRanking, (w) => w.id), ["P02"]);
+});
+test("review forecast counts upcoming days and leaves out what is due today", () => {
+  const S = makeWindow().English80Store;
+  const DAY = 86400000;
+  S.getPatternState("P01").nextReviewAt = Date.now() - DAY;
+  S.getPatternState("P02").nextReviewAt = Date.now() + DAY;
+  S.getPatternState("P03").nextReviewAt = Date.now() + 3 * DAY;
+  S.getPatternState("P04").nextReviewAt = Date.now() + 30 * DAY;
+  assert.deepStrictEqual(Array.from(S.getReviewForecast(DATA.patterns, 7)), [1, 0, 1, 0, 0, 0, 0]);
+});
+
 console.log("Four-choice quiz");
 const quickSrc = fs.readFileSync(path.join(__dirname, "..", "quick-quiz.js"), "utf8");
 const loadQuick = (initial) => {

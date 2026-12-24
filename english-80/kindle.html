@@ -1884,7 +1884,7 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
         for (k in s.items) {
           a = s.items[k];
           if (byId[k] && byId[k].id === k && a && a[0] === count(a[0]) &&
-              a[0] <= 5 && count(a[1])) state.items[k] = [a[0], a[1]];
+              a[0] <= 5 && count(a[1])) state.items[k] = [a[0], a[1], count(a[2])];
         }
       } catch (invalid) { state = empty(10); }
     }
@@ -1899,17 +1899,36 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
       if (store.getItem(KEY) !== raw) memory = true;
     } catch (err) { memory = true; }
   }
-  // Each saved example is [stage, due day]. A miss is due immediately.
+  // Each saved example is [stage, due day, days missed]. A miss is due immediately.
   // The stage rises only when the review was due, so repeating a sentence on one day changes nothing.
   function record(e, ok) {
     var t = day(), prev = state.items[e.id], stage = prev ? prev[0] : 0;
     studied(t);
-    if (!ok) state.items[e.id] = [0, t];
+    if (!ok) miss(e.id,t);
     else if (!prev || prev[1] <= t) {
       stage = Math.min(5, stage + 1);
-      state.items[e.id] = [stage, t + gaps[stage - 1]];
+      state.items[e.id] = [stage, t + gaps[stage - 1], prev ? prev[2] || 0 : 0];
     }
     save();
+  }
+  // Count a sentence once however often it is missed before the next correct answer.
+  function miss(id, t) {
+    var a = state.items[id], n = a ? a[2] || 0 : 0;
+    if (!a || a[0] || !n) n++;
+    state.items[id] = [0, t, n];
+  }
+  function weak() {
+    var out = [], k, a;
+    for (k = 0; k < all.length; k++) {
+      a = state.items[all[k].id];
+      if (a && a[2] >= 2 && a[0] < 4) out.push(all[k]);
+    }
+    return out;
+  }
+  function seen(list) {
+    var n = 0, k;
+    for (k = 0; k < list.length; k++) if (state.items[list[k].id]) n++;
+    return right(n + ' / ' + list.length);
   }
   function studied(t) {
     if (state.last !== t) {
@@ -1976,7 +1995,7 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
     return s;
   }
 
-  var TITLES = {review:'今日の復習',auto:'おまかせ練習',practice:'構文別練習',catgo:'カテゴリー別練習'};
+  var TITLES = {review:'今日の復習',auto:'おまかせ練習',practice:'構文別練習',catgo:'カテゴリー別練習',weak:'苦手な文'};
   function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
@@ -2032,19 +2051,19 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
     var h, k;
     mode = a;
     h = head(a === 'read' ? '80構文を読む' : a === 'cat' ? 'カテゴリー別練習' : '構文別練習',
-             a === 'read' ? '各10構文' : '1回 ' + state.limit + ' 問');
+             '練習した文');
     for (k = 0; k < C.length; k++) {
-      h += btn('group',num(k+1) + esc(C[k].name),k,'choice left');
+      h += btn('group',seen(groups[k]) + num(k+1) + esc(C[k].name),k,'choice left');
     }
     render(mode === 'read' ? 'read' : '',h);
   }
   function list(page) {
     var start = cat * 10 + page * 5, h, k;
-    h = head(esc(C[cat].name), (page+1) + ' / 2');
+    h = head(esc(C[cat].name), '練習した文　' + (page+1) + ' / 2');
     if (mode === 'read') h += btn('catgo','このカテゴリーで練習',cat);
     else h += '<p>練習する構文を選んでください。</p>';
     for (k = start; k < start + 5; k++) {
-      h += btn('pick',num(k+1) + esc(P[k].pattern) +
+      h += btn('pick',seen(P[k].examples) + num(k+1) + esc(P[k].pattern) +
         '<span class="desc">' + esc(P[k].meaning) + '</span>',k,'choice left');
     }
     h += row([btn(mode,'カテゴリー一覧'),btn('list',page ? '前の5構文' : '次の5構文',1-page)]);
@@ -2108,8 +2127,9 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
     return due.concat(easyFirst ? ordered(fresh) : shuffle(fresh),shuffle(rest)).slice(0,state.limit);
   }
   function start(kind, n) {
-    var pool = kind === 'practice' ? P[n].examples : kind === 'catgo' ? groups[n] : all;
+    var pool = kind === 'practice' ? P[n].examples : kind === 'catgo' ? groups[n] : kind === 'weak' ? weak() : all;
     var queue = select(pool,kind === 'review',kind === 'auto'), next;
+    if (!queue.length && kind === 'weak') { settings(); return; }
     if (!queue.length) {
       next = stats().next;
       render('review',head('今日の復習') + '<h2>今日の復習はありません。</h2><p class="gap">' +
@@ -2186,7 +2206,7 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
     var h = head('練習結果',q.title) + '<div class="center">言えた数（再挑戦を含む）<div class="big">' +
       (first + q.recovered) + ' / ' + q.size + ' 問</div></div>';
     h += '<p class="center">初回 ' + first + ' / ' + q.size + (m ? '　再挑戦 ' + q.recovered + ' / ' + m : '　全問言えました！') + '</p>';
-    h += row([btn('home','ホームへ'),btn('again',q.kind === 'review' ? '今日の復習へ' : '同じ範囲で練習',0,'on')]);
+    h += row([btn('home','ホームへ'),btn('again',q.kind === 'review' ? '次の復習（残り' + stats().due + '問）' : q.kind === 'weak' ? '苦手な文をもう一度' : '同じ範囲で練習',0,'on')]);
     if (undo) h += row([btn('undo','最後の1問を採点し直す')]);
     if (m) {
       h += '<h2 class="rule">初回に言えなかった文（' + m + '文）</h2>';
@@ -2247,7 +2267,7 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
     if (x.options[n] === x.ans) test.right++;
     else {
       test.missed.push(x.e);
-      state.items[x.e.id] = [0,day()];
+      miss(x.e.id,day());
     }
     save();
     showTest();
@@ -2272,7 +2292,7 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
   function settings() {
     var s = stats(), h = '<h1 class="gap">記録・設定</h1>' + summary(s,true);
     var cells = ['<b>1回の問題数</b>'];
-    var choices = [5,10,20], k, n, amount, bar;
+    var m = weak().length, choices = [5,10,20], k, n, amount, bar;
     for (k = 0; k < choices.length; k++) {
       n = choices[k];
       cells.push(btn('limit',n + ' 問',n,state.limit === n ? 'on' : ''));
@@ -2286,14 +2306,15 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
       h += '<tr><td>' + esc(C[k].name) + '</td><td class="mid">' + bar +
         '</td><td>' + s.cats[k] + '/' + amount + '</td></tr>';
     }
-    h += '</table>' + row([btn('guide','記録の見方'),btn('confirm','記録を消す')]);
+    h += '</table>' + row([m ? btn('weak','苦手な文 ' + m,0,'on') : '',btn('guide','記録の見方'),btn('confirm','記録を消す')]);
     render('settings',h);
   }
   function guide() {
     render('settings',head('記録の見方') +
-      '<h2>採点と記録</h2><p>今日の問題数には再挑戦も含みます。出題済みは、採点した例文を重複なしで数えます。</p>' +
-      '<h2 class="gap">復習の間隔</h2><p>言えた文は段階が1つ上がり、1、3、7、14、30日後の順に復習します。段階4以上で定着とし、段階5では30日ごとに復習します。</p>' +
-      '<p>同じ日に同じ文をくり返しても、段階は1つしか上がりません。</p><h2 class="gap">言えなかった文</h2><p>段階0に戻り、最後に1回だけ再挑戦します。言えたら翌日、もう一度間違えたら当日の復習に残ります。</p>' +
+      '<h2>採点と記録</h2><p>今日の問題数は再挑戦を含みます。出題済みは重複なしの例文数です。</p>' +
+      '<h2 class="gap">復習の間隔</h2><p>言えると段階が1つ上がり、1、3、7、14、30日後に復習します。段階4以上が定着です。</p>' +
+      '<p>同じ日のくり返しでは、段階は1つしか上がりません。</p><h2 class="gap">言えなかった文</h2><p>段階0に戻り、最後に1回だけ再挑戦します。言えたら翌日、もう一度間違えたら当日の復習に残ります。</p>' +
+      '<h2 class="gap">苦手な文</h2><p>2回以上つまずいた文です。段階4になると外れます。</p>' +
       '<h2 class="gap">4択クイズ</h2><p>間違えた文だけが今日の復習に入ります。正解しても段階は変わりません。</p>' +
       btn('settings','記録・設定に戻る',0,'gap'));
   }
@@ -2334,7 +2355,7 @@ window.ENGLISH80_ORDER = [1,11,43,46,21,51,52,53,13,17,6,4,31,37,41,65,67,54,45,
       // The menu tab returns to a review that is already under way.
       if (active() && quiz.kind === 'review') question(); else start(a,n);
       break;
-    case 'auto': case 'catgo': case 'practice': start(a,n); break;
+    case 'auto': case 'catgo': case 'practice': case 'weak': start(a,n); break;
     case 'show':
       if (quiz && quiz.index < quiz.queue.length) { quiz.shown = true; question(); }
       break;
