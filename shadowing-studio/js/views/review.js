@@ -1,5 +1,5 @@
 // Review exchange. Learner: import result. Reviewer: open request, add timed comments, export result.
-import { h, $$, fmtTime, fmtDate, toast, saveFile, pickFile, confirmDialog } from '../util.js';
+import { h, $$, fmtTime, fmtDate, toast, saveFile, pickFile, confirmDialog, setLabel } from '../util.js';
 import { db } from '../db.js';
 import { Player } from '../player.js';
 import { blobUrlById } from '../lessons.js';
@@ -37,7 +37,7 @@ export async function reviewHomeView(root, app) {
   };
 
   root.replaceChildren(h('div.page',
-    h('a.back', { href: '#/recordings' }, '‹ 録音一覧'),
+    h('a.back', { href: '#/recordings' }, '録音一覧'),
     h('h1', '添削'),
     h('p.lead', '録音を講師などに見てもらい、時刻付きのコメントを受け取ります。サーバーは使わず、ファイルで受け渡します。'),
     h('ol.flow',
@@ -93,7 +93,7 @@ export async function reviewSessionView(root, id, app) {
     const t = mine.time;
     if (!dragging) { seek.max = dur(); seek.value = t; }
     tLbl.textContent = `${fmtTime(t, 1)} / ${fmtTime(dur())}`;
-    playBtn.textContent = mine.paused ? '▶' : '⏸';
+    setLabel(playBtn, mine.paused ? '▶' : '⏸');
     const c = chunkAtRec(rec, lesson, t);
     nowEl.textContent = c ? `${c.id.replace('c', '#')} ${c.en}` : '';
     if (formOpen && !timeTouched) tInput.value = t.toFixed(1);
@@ -125,7 +125,7 @@ export async function reviewSessionView(root, id, app) {
       drawList();
       toast('コメントを追加しました');
     },
-  }, '＋ この時刻にコメント');
+  }, 'この時刻にコメント');
 
   const list = h('ul.cmts.review-list');
   function drawList() {
@@ -166,7 +166,7 @@ export async function reviewSessionView(root, id, app) {
   }));
 
   root.replaceChildren(h('div.page.review',
-    h('a.back', { href: '#/review' }, '‹ 添削'),
+    h('a.back', { href: '#/review' }, '添削'),
     h('h1', `レビュー：${lesson.title}`),
     h('p.small', `${S.learnerName ? `学習者 ${S.learnerName}・` : ''}録音 ${fmtDate(rec.createdAt)}・${fmtTime(dur())}`),
     S.message ? h('p.card.note', '学習者からのメッセージ：', S.message) : null,

@@ -9,6 +9,7 @@ Run after shadowing/generate_shadowing_kokoro.py in the repo root.
 import json
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -188,6 +189,7 @@ def main():
     index_path.write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (SAMPLE / "kokoro-alignment.json").write_text(
         json.dumps(derived,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    subprocess.run([sys.executable, str(ROOT/"tools/build_peaks.py")], check=True)
     # The app plays only the continuous tracks, so only those are cached offline.
     # Bump the cache so installed copies fetch the regenerated audio.
     sw=ROOT/"sw.js"

@@ -34,6 +34,11 @@ const L = 'lesson/s01-morning-routine/';
     await p.evaluate(() => window.__app.lessonView.player.clearAB());
     pass('A–B区間は別音声のリピートに持ち込まれず、戻ると復元される');
 
+    const box = await p.locator('.playerbar .seek-wrap').boundingBox();
+    await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForFunction(() => { const v = window.__app.lessonView.player; return Math.abs(v.time / v.duration - 0.5) < 0.02; });
+    await p.evaluate(() => window.__app.lessonView.player.seek(0));
+    pass('波形をタップした位置へ移動する');
     await p.click('button.btn.rec'); await p.waitForTimeout(900);
     assert.equal(await p.locator('.pb-row .rate').isDisabled(), true);
     assert.equal(await p.locator('.playerbar .btn.round').getAttribute('aria-label'), '録音を終了');
@@ -83,7 +88,7 @@ const L = 'lesson/s01-morning-routine/';
     pass('苦手の旗・絞り込み・反復');
 
     const broken = await p.evaluate(async () => {
-      const h = await import(new URL('js/views/history.js?v=10', document.baseURI).href);
+      const h = await import(new URL('js/views/history.js?v=11', document.baseURI).href);
       const b = JSON.parse(await (await h.exportBackup()).text());
       b.data.blobs[0].data = '***';
       let msg = ''; try { await h.restoreBackup(JSON.stringify(b)); } catch (e) { msg = e.message; }
@@ -95,7 +100,7 @@ const L = 'lesson/s01-morning-routine/';
     pass('壊れたバックアップでは今のデータを消さない');
 
     const units = await p.evaluate(async () => {
-      const g = await import(new URL('js/progress.js?v=10', document.baseURI).href);
+      const g = await import(new URL('js/progress.js?v=11', document.baseURI).href);
       const now = new Date(2026, 11, 24, 9), d = {};
       for (let i = 1; i <= 20; i++) { const x = new Date(2026, 11, 24 - i, 12); d[`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`] = 60; }
       const at = +new Date(2026, 11, 20, 22);

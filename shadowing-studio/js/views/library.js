@@ -1,7 +1,8 @@
 // Home: today's progress, where to continue, reviews that are due, and the lesson list.
-import { h, $$, fmtTime, fmtDuration, todayKey, icon } from '../util.js';
+import { h, $$, fmtTime, todayKey, icon } from '../util.js';
 import { listLessons, LEVELS } from '../lessons.js';
 import { allProgress, getResume, getDaily, streakDays, reviewDueAt, STEPS } from '../progress.js';
+import { lessonPeaks, waveform, barsFor } from '../waveform.js';
 import { settings } from '../settings.js';
 
 const state = { q: '', level: '', theme: '', fav: false, sort: 'default', open: false };
@@ -12,11 +13,23 @@ function todayCard(daily) {
   const streak = streakDays(daily);
   const min = Math.floor(sec / 60);
   return h('a.today', { href: '#/history', 'aria-label': `今日の学習 ${min}分、目標 ${goal / 60}分。学習記録を開く` },
-    h('div.today-main',
-      h('span.small', '今日の練習'),
-      h('div.today-v', h('b', String(min)), h('span', `/ ${goal / 60}分`))),
+    h('div.today-main', '今日の練習 ', h('b', `${min}分`), h('span.small', `目標 ${goal / 60}分`)),
     h('div.today-side', sec >= goal ? '目標達成！' : streak ? `${streak}日連続` : '今日から始めよう'),
     h('div.progress', h('div', { style: { width: `${Math.min(100, (sec / goal) * 100)}%` } })));
+}
+
+/** The lesson to open next, shown by the sound of its own recording. */
+function hero(l, resume) {
+  if (!l) return null;
+  const step = (resume && resume.step) || 1;
+  const wave = waveform('', null, barsFor(Math.min(innerWidth, 820) - 72, 6));
+  lessonPeaks(l).then(p => wave.setPeaks(p));
+  wave.setProgress(resume ? (resume.pos || 0) / (l.duration || 1) : 0);
+  return h('a.resume', { href: `#/lesson/${encodeURIComponent(l.id)}/${step}${resume ? `?t=${resume.pos || 0}` : ''}` },
+    h('div.t', { lang: 'en' }, l.title),
+    l.titleJa ? h('div.rs-ja', l.titleJa) : null,
+    wave,
+    h('div.rs-foot', h('span', resume ? `${STEPS[step - 1].title}の続きから` : 'この教材から始める'), h('span.rs-go', icon('play'))));
 }
 
 export async function libraryView(root) {
@@ -76,13 +89,8 @@ export async function libraryView(root) {
   }, icon('filter'), '絞り込み');
   root.replaceChildren(
     h('div.page',
+      hero(resumeLesson || lessons[0], resumeLesson ? resume : null),
       todayCard(daily),
-      resumeLesson ? h('a.resume', { href: `#/lesson/${encodeURIComponent(resumeLesson.id)}/${resume.step || 1}?t=${resume.pos || 0}` },
-        h('div.rs-main',
-          h('div.rs-k', '続きから'),
-          h('div.t', resumeLesson.title),
-          h('div.rs-k', `${resume.step || 1}. ${(STEPS[(resume.step || 1) - 1] || STEPS[0]).title}`)),
-        h('span.rs-go', { 'aria-hidden': 'true' }, '▶')) : null,
       due.length ? h('section.due',
         h('h2', '復習の時期です'),
         due.map(({ l }) => h('a.due-item', { href: `#/lesson/${encodeURIComponent(l.id)}/5` },
@@ -96,14 +104,14 @@ export async function libraryView(root) {
 function card(l, p) {
   p = p || { steps: {}, completions: [], totalSec: 0 };
   const done = Object.keys(p.steps || {}).length;
-  return h('a.card.lesson-card', { href: `#/lesson/${encodeURIComponent(l.id)}/${p.lastStep || 1}` },
-    h('div.lc-top',
-      h('span.badge.lv', l.level || '—'),
-      h('span.small', [l.theme, fmtTime(l.duration), l.kind === 'user' ? '自分の教材' : null].filter(Boolean).join(' ・ ')),
-      p.favorite ? h('span.star', { 'aria-label': 'お気に入り' }, '★') : null),
-    h('div.t', { lang: 'en' }, l.title),
-    l.titleJa ? h('div.small', l.titleJa) : null,
-    h('div.lc-foot',
-      h('div.dots', { role: 'img', 'aria-label': `6ステップ中 ${Math.min(6, done)}つ完了` }, STEPS.map(s => h('i', { class: p.steps && p.steps[s.n] ? 'on' : '' }))),
-      h('span.small', p.completions.length ? `完了 ${p.completions.length}回` : p.totalSec ? fmtDuration(p.totalSec) : 'まだ練習していません')));
+  const wave = waveform('', null, 24);
+  lessonPeaks(l).then(ps => (ps ? wave.setPeaks(ps) : wave.remove()));
+  wave.setProgress(Math.min(6, done) / 6);
+  return h('a.lesson-card', { href: `#/lesson/${encodeURIComponent(l.id)}/${p.lastStep || 1}` },
+    h('div.lc-main',
+      h('div.t', { lang: 'en' }, l.title, p.favorite ? h('span.star', { role: 'img', 'aria-label': 'お気に入り' }, icon('star')) : null),
+      l.titleJa ? h('div.lc-ja', l.titleJa) : null,
+      h('div.lc-meta', h('span.lv', l.level || '—'), l.theme ? h('span', l.theme) : null, h('span', fmtTime(l.duration)), l.kind === 'user' ? h('span', '自分の教材') : null)),
+    h('div.lc-side', { role: 'img', 'aria-label': `6ステップ中 ${Math.min(6, done)}つ完了` }, wave,
+      h('span', p.completions.length ? `完了 ${p.completions.length}回` : `${Math.min(6, done)} / 6`)));
 }

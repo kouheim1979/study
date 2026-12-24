@@ -29,9 +29,16 @@ export function h(tag, attrs, ...children) {
 function append(node, children) {
   for (const c of children.flat(Infinity)) {
     if (c == null || c === false) continue;
-    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    if (c instanceof Node) { node.append(c); continue; }
+    // Leading media symbols in buttons become icons: phones may draw the characters as emoji.
+    const g = node.tagName === 'BUTTON' && /^([▶⏸■●✕]) ?([^]*)$/.exec(String(c));
+    if (g) node.append(icon(GLYPHS[g[1]]), g[2]); else node.append(String(c));
   }
 }
+
+const GLYPHS = { '▶': 'play', '⏸': 'pause', '■': 'stop', '●': 'rec', '✕': 'close' };
+/** Replace a button's label, with the same symbol handling as h(). */
+export function setLabel(node, text) { node.replaceChildren(); append(node, [text]); }
 
 export function fmtTime(sec, digits = 0) {
   if (!isFinite(sec) || sec < 0) sec = 0;
@@ -153,6 +160,12 @@ export async function keepAwake(on) {
 }
 
 const ICONS = {
+  play: '<path class="f" d="M8 5.6v12.8a.9.9 0 0 0 1.4.75l9.6-6.4a.9.9 0 0 0 0-1.5L9.4 4.85A.9.9 0 0 0 8 5.6z"/>',
+  pause: '<rect class="f" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect class="f" x="13.5" y="5" width="4" height="14" rx="1.2"/>',
+  stop: '<rect class="f" x="6" y="6" width="12" height="12" rx="2"/>',
+  rec: '<circle class="f" cx="12" cy="12" r="5.5"/>',
+  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  star: '<path d="M12 4l2.45 5.1 5.55.75-4.05 3.9 1 5.55L12 16.6l-4.95 2.7 1-5.55L4 9.85l5.55-.75z"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   chart: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
@@ -166,7 +179,7 @@ const ICONS = {
   filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
 };
 export function icon(name) {
-  return h('span.ic', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>` });
+  return h('span.ic', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>` });
 }
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

@@ -104,7 +104,7 @@ export async function settingsView(root, app) {
       h('h2', 'この端末のデータ'),
       h('p', `自分の教材 ${counts.lessons}件・録音 ${counts.recordings}件・添削 ${counts.reviews}件`),
       est ? h('p.small', `使用量 約${mb(est.usage || 0)}${est.quota ? `（上限の目安 ${mb(est.quota)}）` : ''}`) : null,
-      h('p.small', persisted ? '✓ 保存領域は「永続」に設定されています。' : 'ブラウザが容量不足のときにデータを消す可能性があります。定期的にバックアップしてください。iPhoneでは「ホーム画面に追加」して使うと消えにくくなります。'),
+      h('p.small', persisted ? '保存領域は「永続」に設定されています。' : 'ブラウザが容量不足のときにデータを消す可能性があります。定期的にバックアップしてください。iPhoneでは「ホーム画面に追加」して使うと消えにくくなります。'),
       !persisted ? h('button.btn.sm', { onclick: async () => { toast((await requestPersist()) ? '永続保存が有効になりました' : 'ブラウザに許可されませんでした'); settingsView(root, app); } }, '永続保存をリクエスト') : null),
     h('div.card',
       h('h2', 'バックアップと復元'),
@@ -145,6 +145,6 @@ export async function settingsView(root, app) {
     h('div.card.about',
       h('h2', 'このアプリについて'),
       h('p', 'Shadowing Studio は、ログイン不要・サーバー不要で動く英語シャドーイング練習アプリです。録音や教材はこの端末の中（IndexedDB）に保存され、外部には送信されません。'),
-      h('p.small', '同梱サンプル4本は本アプリのオリジナル教材です（英文・和訳・解説は CC BY 4.0）。お手本音声は Kokoro-82M（Apache-2.0）の af_heart によるAI合成音声で、実際の話し言葉の音声変化を完全には再現しません。解説は一般的な音声変化の傾向を示しています。'),
+      h('p.small', '同梱サンプル4本は本アプリのオリジナル教材です（英文・和訳・解説は CC BY 4.0）。お手本音声は Kokoro-82M（Apache-2.0）の af_heart によるAI合成音声で、実際の話し言葉の音声変化を完全には再現しません。解説は一般的な音声変化の傾向を示しています。英文の書体は Source Sans 3（SIL Open Font License 1.1）です。'),
       h('p.small', 'iPhone：共有ボタン →「ホーム画面に追加」でアプリのように使えます。録音にはマイクの許可が必要です。'))));
 }

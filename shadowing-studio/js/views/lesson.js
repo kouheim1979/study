@@ -1,5 +1,6 @@
 // Lesson practice screen: the six steps, shared player bar, display toggles, recording.
-import { h, $$, fmtTime, toast, pickFile, saveFile, keepAwake, icon } from '../util.js';
+import { h, $$, fmtTime, toast, pickFile, saveFile, keepAwake, icon, setLabel } from '../util.js';
+import { lessonPeaks, waveform, barsFor, scrub } from '../waveform.js';
 import { Player } from '../player.js';
 import { buildRepeatUnits, repeatRecordingMarks } from '../repeat-units.mjs';
 import { micErrorMessage, Recorder } from '../recorder.js';
@@ -16,7 +17,7 @@ const RATINGS = ['ほとんど聞き取れない', '3割くらい', '半分く�
 const STEP_GUIDE = {
   1: ['英文を見ながら、音声を最初から最後まで通して聞きます。', '意味がすべて分からなくても大丈夫です。2〜3回聞いてもかまいません。力試しをしたいときは「英文を隠す」を押してから聞きましょう。英文をタップすると、その部分だけ聞けます。'],
   2: ['知らない単語と、発音があいまいな単語を確認します。', '「単語」で単独の発音、「文中で聞く」で実際の文の中での聞こえ方を比べましょう。'],
-  3: ['意味のかたまりごとに、英語の語順のまま意味をとります。', '▶ か英文をタップするとその部分を再生、くり返しボタンでA–Bリピートします。「和訳」をオフにすると、タップするまで訳を隠せます。聞き取りにくい所は旗を付けると、あとで「苦手だけ」を練習できます。'],
+  3: ['意味のかたまりごとに、英語の語順のまま意味をとります。', '英文をタップするとその部分を再生、くり返しボタンでA–Bリピートします。「和訳」をオフにすると、タップするまで訳を隠せます。聞き取りにくい所は旗を付けると、あとで「苦手だけ」を練習できます。'],
   4: ['短く聞いて、すぐに同じ部分を声に出します。', 'お手本のあとに声を出す時間が入り、自動で次へ進みます。途中から始めるときは、その行の「ここから」を押します。'],
   5: ['お手本を聞きながら、少し遅れて声を重ねます。', '「3周チャレンジ」は、英文あり → 頭文字だけ → 英文なし、と自動で難しくなります。録音すると、お手本と自分の声を聞き比べられます。録音中はイヤホンを使うと、お手本の音が入りにくくなります。'],
   6: ['和訳と確認問題で、内容の理解を確かめます。', '最後に「完了を記録」を押すと履歴に残り、日をあけて復習の時期をお知らせします。'],
@@ -72,7 +73,7 @@ export class LessonView {
     this.player.addEventListener('state', () => this.onState());
     this.player.addEventListener('ab', () => this.renderAB());
     this.player.addEventListener('meta', () => this.onTime());
-    this.player.addEventListener('blocked', () => toast('再生できませんでした。もう一度 ▶ を押してください。'));
+    this.player.addEventListener('blocked', () => toast('再生できませんでした。もう一度再生ボタンを押してください。'));
     this.player.addEventListener('error', () => { if (this.player.src) toast('音声を読み込めませんでした。通信状態を確認してください。', 5000); });
   }
 
@@ -119,7 +120,7 @@ export class LessonView {
   // ---------- layout ----------
   render() {
     const L = this.lesson;
-    this.favBtn = h('button.icon-btn.fav', { 'aria-label': 'お気に入り', onclick: () => this.toggleFav() }, '☆');
+    this.favBtn = h('button.icon-btn.fav', { 'aria-label': 'お気に入り', onclick: () => this.toggleFav() }, icon('star'));
     this.metaEl = h('span.meta');
     this.stepNav = h('nav.steps', { 'aria-label': '練習ステップ' }, STEPS.map(s =>
       h('a.step', { href: `#/lesson/${encodeURIComponent(L.id)}/${s.n}`, dataset: { n: s.n } },
@@ -164,7 +165,6 @@ export class LessonView {
     this.root.classList.toggle('hide-note', !s.showNote);
   }
   renderFav() {
-    this.favBtn.textContent = this.prog.favorite ? '★' : '☆';
     this.favBtn.classList.toggle('on', !!this.prog.favorite);
     this.favBtn.setAttribute('aria-pressed', String(!!this.prog.favorite));
   }
@@ -183,9 +183,12 @@ export class LessonView {
   renderPlayerBar() {
     const p = this.player;
     this.seek = h('input.seek', { type: 'range', min: 0, max: this.lesson.duration || 1, step: 0.01, value: 0, 'aria-label': '再生位置' });
-    this.seek.addEventListener('input', () => { this.dragging = true; this.timeLbl.textContent = fmtTime(+this.seek.value); });
+    this.seek.addEventListener('input', () => { this.dragging = true; this.timeLbl.textContent = fmtTime(+this.seek.value); this.wave.setProgress(this.seek.value / this.seek.max); });
     this.seek.addEventListener('change', () => { this.dragging = false; p.seek(+this.seek.value); });
     this.abBand = h('div.ab-band');
+    this.wave = waveform('', null, barsFor(Math.min(innerWidth, 820) - 32));
+    this.waveBox = h('div.seek-wrap', this.wave, this.abBand, this.seek);
+    scrub(this.waveBox, this.seek);
     this.timeLbl = h('span.time', '0:00');
     this.durLbl = h('span.time.dur', fmtTime(this.lesson.duration));
     this.playBtn = h('button.btn.round.primary', { 'aria-label': '再生', onclick: () => this.togglePlay() }, '▶');
@@ -199,7 +202,7 @@ export class LessonView {
       h('button.btn.xs', { onclick: () => this.nudgeAB('b', -0.1), 'aria-label': 'Bを0.1秒前へ' }, 'B−'),
       h('button.btn.xs', { onclick: () => this.nudgeAB('b', 0.1), 'aria-label': 'Bを0.1秒後へ' }, 'B+'));
     this.bar = h('div.playerbar',
-      h('div.pb-seek', h('div.seek-wrap', this.abBand, this.seek), h('div.pb-times', this.timeLbl, this.durLbl)),
+      h('div.pb-seek', this.waveBox, h('div.pb-times', this.timeLbl, this.durLbl)),
       h('div.pb-row',
         h('button.btn.icon', { onclick: () => this.jumpChunk(-1), 'aria-label': '前のかたまり' }, icon('prev')),
         this.playBtn,
@@ -254,7 +257,8 @@ export class LessonView {
   /** While recording, the big button in the fixed bar is always the stop button. */
   paintPlay() {
     const playing = !this.player.paused, rec = !!this.recLocked;
-    this.playBtn.textContent = rec ? '■' : playing ? '⏸' : '▶';
+    const face = rec ? '■' : playing ? '⏸' : '▶';
+    if (this.playFace !== face) { this.playFace = face; setLabel(this.playBtn, face); }
     this.playBtn.setAttribute('aria-label', rec ? '録音を終了' : playing ? '一時停止' : '再生');
     this.playBtn.classList.toggle('rec', rec);
   }
@@ -286,7 +290,7 @@ export class LessonView {
   }
   onTime() {
     const t = this.player.time;
-    if (!this.dragging) { this.seek.max = this.player.duration || this.lesson.duration || 1; this.seek.value = t; this.timeLbl.textContent = fmtTime(t); }
+    if (!this.dragging) { this.seek.max = this.player.duration || this.lesson.duration || 1; this.seek.value = t; this.timeLbl.textContent = fmtTime(t); this.wave.setProgress(t / this.seek.max); }
     this.durLbl.textContent = fmtTime(this.player.duration || this.lesson.duration);
     // In Step 5, keep the just-spoken phrase highlighted through short
     // natural pauses between chunks instead of flashing the glow off.
@@ -323,7 +327,7 @@ export class LessonView {
     this.shadowFollow.dataset.active = c ? 'true' : 'false';
     this.shadowFollowText.classList.toggle('tx-en', !!c);
     this.shadowFollowText.classList.remove('revealed');
-    this.shadowFollowText.replaceChildren(...(c ? hintWords(c.en).flat() : ['▶ を押すと、読み上げ中の英文がここに出ます']));
+    this.shadowFollowText.replaceChildren(...(c ? hintWords(c.en).flat() : ['再生すると、読み上げ中の英文がここに出ます']));
   }
 
   /** Only scroll when the highlighted chunk is actually hidden behind the
@@ -386,7 +390,7 @@ export class LessonView {
     this.cancelTask(false);
     this.player.setAB(c.start, c.end);
     this.player.playFrom(c.start);
-    toast('この部分をくり返します（✕で解除）');
+    toast('この部分をくり返します（下の×で解除）');
   }
 
   onBodyClick(e) {
@@ -459,9 +463,9 @@ export class LessonView {
     this.player.clearAB();
     const tok = this.tok = { cancel: false };
     const prev = this.onTaskCancel;
-    const reset = () => { this.drillBtn.textContent = '▶ 苦手を3回ずつ'; this.onTaskCancel = prev; };
+    const reset = () => { setLabel(this.drillBtn, '▶ 苦手を3回ずつ'); this.onTaskCancel = prev; };
     this.onTaskCancel = reset;
-    this.drillBtn.textContent = '■ 停止';
+    setLabel(this.drillBtn, '■ 停止');
     for (const c of this.weakChunks()) {
       for (let k = 0; k < 3; k++) {
         if (!(await this.player.playThrough(c.start, c.end)) || tok.cancel) { if (this.tok === tok) { this.tok = null; reset(); } return; }
@@ -503,6 +507,7 @@ export class LessonView {
     this.onTaskCancel = null;
     this.status = null;
     this.follow = n === 3 || n === 5;
+    lessonPeaks(this.lesson, !!(n === 4 && this.lesson.repeatAudioUrl)).then(p => { if (this.step === n) this.wave.setPeaks(p); });
     this.weakEl = null;
     this.followKey = null;
     this.body.classList.remove('weak-only');
@@ -538,7 +543,7 @@ export class LessonView {
     this.renderMeta();
     if (query.ab) {
       const c = this.lesson.chunks.find(x => x.id === query.ab);
-      if (c) { this.player.setAB(c.start, c.end); this.player.seek(c.start); toast('添削箇所をA–Bリピートに設定しました。▶で再生'); const row = body.querySelector(`[data-cid="${c.id}"]`); if (row) { row.classList.add('flash'); row.scrollIntoView({ block: 'center' }); } }
+      if (c) { this.player.setAB(c.start, c.end); this.player.seek(c.start); toast('添削箇所をA–Bリピートに設定しました。再生ボタンで聞けます'); const row = body.querySelector(`[data-cid="${c.id}"]`); if (row) { row.classList.add('flash'); row.scrollIntoView({ block: 'center' }); } }
     } else if (query.t != null && !isNaN(+query.t)) this.player.seek(+query.t);
     this.saveResume();
     window.scrollTo(0, 0);
@@ -547,7 +552,7 @@ export class LessonView {
   nextNav(n) {
     const L = this.lesson;
     return h('div.next-nav',
-      n > 1 ? h('a.btn', { href: `#/lesson/${encodeURIComponent(L.id)}/${n - 1}` }, `‹ ${STEPS[n - 2].label}`) : null,
+      n > 1 ? h('a.btn', { href: `#/lesson/${encodeURIComponent(L.id)}/${n - 1}` }, `${STEPS[n - 2].label}に戻る`) : null,
       n < 6 ? h('button.btn.primary', {
         onclick: async () => {
           this.prog = await markStep(L.id, n);
@@ -836,9 +841,9 @@ export class LessonView {
     this.cancelTask();
     this.player.unlock();
     const p = this.player, tok = this.tok = { cancel: false };
-    const reset = () => { this.roundBtn.textContent = ROUND_LABEL; this.recState.textContent = ''; };
+    const reset = () => { setLabel(this.roundBtn, ROUND_LABEL); this.recState.textContent = ''; };
     this.onTaskCancel = reset;
-    this.roundBtn.textContent = '■ 停止';
+    setLabel(this.roundBtn, '■ 停止');
     for (let i = 0; i < SHADOW_TEXT.length; i++) {
       const [v, label] = SHADOW_TEXT[i];
       this.setShadowText(v);
@@ -868,7 +873,7 @@ export class LessonView {
     try { await this.recorder.start(); } catch (e) { toast(micErrorMessage(e), 6000); return; }
     if (this.step !== 5 || this.leaving) { await this.recorder.stop(); return; }
     this.lockBar(true);
-    this.recBtn.textContent = '■ 録音を終了';
+    setLabel(this.recBtn, '■ 録音を終了');
     this.recBtn.classList.add('on');
     this.recRun = { from, to, rate: p.effectiveRate, leadIn: 0 };
     const ok = await p.playRange(from, to, { onEnd: () => setTimeout(() => this.finishShadowRec(), 400) });
@@ -878,14 +883,14 @@ export class LessonView {
       await this.recorder.stop();
       this.recRun = null;
       this.lockBar(false);
-      this.recBtn.textContent = REC_LABEL;
+      setLabel(this.recBtn, REC_LABEL);
       this.recBtn.classList.remove('on');
       toast('お手本を再生できませんでした。もう一度押してください。');
       return;
     }
     const tick = () => {
       if (!this.recorder.recording) return;
-      this.recState.textContent = `● 録音中 ${fmtTime(this.recorder.elapsed())}`;
+      this.recState.textContent = `録音中 ${fmtTime(this.recorder.elapsed())}`;
       this.recTimer = setTimeout(tick, 250);
     };
     tick();
@@ -905,7 +910,7 @@ export class LessonView {
     this.recRun = null;
     this.lockBar(false);
     keepAwake(false);
-    if (this.recBtn) { this.recBtn.textContent = REC_LABEL; this.recBtn.classList.remove('on'); }
+    if (this.recBtn) { setLabel(this.recBtn, REC_LABEL); this.recBtn.classList.remove('on'); }
     if (this.recState) this.recState.textContent = '';
     if (!r || !r.blob.size) { toast('録音データが空でした'); return; }
     const rec = await saveRecording({

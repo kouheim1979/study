@@ -113,7 +113,9 @@ shadowing-studio/
 │   ├── recordings.js   録音・添削依頼／結果の入出力
 │   ├── lessons.js / progress.js / db.js / settings.js / util.js
 │   └── views/          画面（教材一覧・6ステップ・録音・添削・自分の教材・記録・設定）
-├── samples/            同梱サンプル（JSON・MP3）
+│   ├── waveform.js     実際の音声から描く波形（お手本＝緑、自分＝赤）
+├── fonts/              英文用の Source Sans 3（SIL OFL 1.1、`fonts/OFL.txt`）
+├── samples/            同梱サンプル（JSON・MP3・波形データ peaks.json）
 ├── tools/              サンプル生成スクリプト
 └── tests/e2e.cjs       ブラウザ自動テスト
 ```
@@ -138,7 +140,9 @@ BASE=http://127.0.0.1:8080/shadowing-studio/ node shadowing-studio/tests/renewal
 
 ## 更新するとき
 
-JS・CSSを変えたら、`index.html`（importmap とCSS・app.js）と `sw.js` の `?v=10` を同じ数字へ一括で上げ、`sw.js` の `VERSION` も変えてください。新旧ファイルの混在を防げます。
+サンプル音声を差し替えたら `python3 shadowing-studio/tools/build_peaks.py` で波形データも作り直してください（ffmpeg と numpy が必要。音声の自動生成では一緒に実行されます）。
+
+JS・CSSを変えたら、`index.html`（importmap とCSS・app.js）と `sw.js` の `?v=11` を同じ数字へ一括で上げ、`sw.js` の `VERSION` も変えてください。新旧ファイルの混在を防げます。
 
 ## 出典・ライセンス
 

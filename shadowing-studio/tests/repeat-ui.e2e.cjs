@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
     assert.match(await page.locator('.repeat-status .st-label').textContent(), /1文目/);
     assert.equal(await list.first().evaluate(el => el.classList.contains('now') && el.classList.contains('speaking')), true,
       'Keep the active sentence highlighted during the speaking pause');
-    await page.locator('button:has-text("■ 停止")').click();
+    await page.locator('button:has-text("停止")').click();
     // Exercise the same follow-scroll path used when the next sentence
     // becomes active. A local Python HTTP server may not serve MP3 byte
     // ranges, making a direct seek to later audio unreliable in Chromium.

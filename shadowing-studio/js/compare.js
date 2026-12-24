@@ -1,6 +1,7 @@
 // "Model vs my voice" comparison panel. Used after recording, in the recordings tab,
 // and with imported review comments.
-import { h, $$, fmtTime, toast } from './util.js';
+import { h, $$, fmtTime, toast, setLabel } from './util.js';
+import { lessonPeaks, measure, slicePeaks, waveform, barsFor, scrub } from './waveform.js';
 import { Player } from './player.js';
 import { chunkWindow, recToModel, modelToRec, chunkAtRec, catLabel, CATEGORIES } from './recordings.js';
 import { db } from './db.js';
@@ -40,6 +41,15 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
 
   const playBtn = h('button.btn.round.primary', { 'aria-label': '再生', onclick: () => togglePlay() }, '▶');
   const seek = h('input.seek', { type: 'range', min: 0, max: recDur(), step: 0.01, value: 0, 'aria-label': '再生位置' });
+  const bars = barsFor(Math.min(innerWidth, 820) - 64);
+  const waveModel = waveform('', null, bars), waveMine = waveform('mine', null, bars);
+  const showModel = linear && !!lesson.audioUrl;
+  const waves = h('div.seek-wrap.duo', showModel ? waveModel : null, waveMine, seek);
+  scrub(waves, seek);
+  const drawModel = () => showModel && lessonPeaks(lesson).then(p => waveModel.setPeaks(slicePeaks(p, recToModel(rec, 0), recToModel(rec, recDur()))));
+  drawModel();
+  measure(recUrl).then(p => waveMine.setPeaks(p));
+  const setWaves = t => { for (const w of [waveModel, waveMine]) w.setProgress(t / recDur()); };
   const timeLbl = h('span.time', '0:00');
   const nowText = h('div.now-chunk', '');
   const segModel = h('button', { type: 'button', onclick: () => switchTo('model'), 'aria-pressed': 'false' }, 'お手本');
@@ -51,6 +61,7 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
     if (!rec.sync) rec.sync = { modelStart: 0, leadIn: 0, rate: 1, offset: 0 };
     rec.sync.offset = Math.round(((rec.sync.offset || 0) + d) * 100) / 100;
     showOffset();
+    drawModel();
     if (!rec.external) await db.put('recordings', rec).catch(() => {});
   }
 
@@ -125,7 +136,7 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
     return items;
   }
 
-  seek.addEventListener('input', () => { dragging = true; timeLbl.textContent = `${fmtTime(+seek.value)} / ${fmtTime(recDur())}`; });
+  seek.addEventListener('input', () => { dragging = true; setWaves(+seek.value); timeLbl.textContent = `${fmtTime(+seek.value)} / ${fmtTime(recDur())}`; });
   seek.addEventListener('change', () => {
     dragging = false;
     const t = +seek.value;
@@ -136,10 +147,11 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
   let lastChunk;
   function update() {
     const playing = !!seq || !active().paused;
-    playBtn.textContent = playing ? '⏸' : '▶';
+    if (playBtn.dataset.on !== String(playing)) { playBtn.dataset.on = String(playing); setLabel(playBtn, playing ? '⏸' : '▶'); }
     playBtn.setAttribute('aria-label', playing ? '一時停止' : '再生');
     const t = posRec() || 0;
-    if (!dragging) { seek.max = recDur(); seek.value = Math.min(t, recDur()); }
+    if (!dragging) { seek.max = recDur(); seek.value = Math.min(t, recDur()); setWaves(t); }
+    waves.dataset.source = source;
     timeLbl.textContent = `${fmtTime(t)} / ${fmtTime(recDur())}`;
     const c = source === 'model' && !seq
       ? lesson.chunks.find(x => model.time >= x.start && model.time < x.end)
@@ -202,11 +214,11 @@ export function createCompare({ rec, lesson, recUrl, comments = [], onPractice =
     h('div.cmp-head',
       h('div.seg', { role: 'group', 'aria-label': '聞く音声' }, segModel, segMine),
       playBtn),
-    h('div.cmp-seek', seek, timeLbl),
-    nowText,
+    waves,
+    h('div.cmp-seek', nowText, timeLbl),
     h('button.btn.primary.wide', {
       onclick: () => playSeq(lesson.chunks.flatMap(c => (chunkWindow(rec, c) ? pairFor(c) : []))),
-    }, '▶ お手本 → 自分 を順に聞く'),
+    }, '▶ お手本と自分を順に聞く'),
     linear && lesson.audioUrl ? h('details.offset', h('summary', '位置がずれるとき'),
       h('div.row.wrap',
         h('button.btn.sm', { onclick: () => nudge(-0.05) }, '−0.05'),

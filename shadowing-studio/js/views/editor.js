@@ -1,5 +1,5 @@
 // "My materials": register your own audio + pasted text, then edit chunk timings.
-import { h, $, $$, fmtTime, toast, confirmDialog } from '../util.js';
+import { h, $, $$, fmtTime, toast, confirmDialog, setLabel } from '../util.js';
 import { Player } from '../player.js';
 import { db } from '../db.js';
 import { LEVELS, splitText, estimateTimings, parseWords, saveUserLesson, deleteUserLesson, getLesson, audioDuration } from '../lessons.js';
@@ -18,14 +18,14 @@ export async function mineView(root) {
   root.replaceChildren(h('div.page',
     h('h1', '自分の教材'),
     h('p.lead', '手持ちの音声ファイルと英文を登録して、サンプルと同じ6ステップで練習できます。登録した教材はこの端末の中だけに保存されます。'),
-    h('div.row', h('a.btn.primary', { href: '#/edit/new' }, '＋ 新しい教材を登録')),
+    h('div.row', h('a.btn.primary', { href: '#/edit/new' }, '新しい教材を登録')),
     h('div.card.note',
       h('p', h('strong', '使える教材の例：'), '無料の学習サイトの音声とスクリプト、受講中の教材の音声・本文、自分で用意した音声。'),
       h('p.small', '利用規約で個人の学習利用が認められている範囲で使ってください。登録した音声・本文はこのアプリから外部へ送信されず、GitHub などにも含まれません（バックアップファイルには含まれるので取り扱いに注意してください）。')),
     lessons.length ? h('div.lesson-list', lessons.map(l => h('div.card.lesson-card',
       h('div.lc-top', h('span.badge.lv', l.level || '—'), h('span.badge', l.theme || 'テーマなし')),
       h('div.t', l.title),
-      h('div.lc-meta', h('span', `⏱ ${fmtTime(l.duration)}`), h('span', `${l.chunks.length}チャンク`), l.credit ? h('span', l.credit) : null),
+      h('div.lc-meta', h('span', `${fmtTime(l.duration)}`), h('span', `${l.chunks.length}チャンク`), l.credit ? h('span', l.credit) : null),
       h('div.row.wrap',
         h('a.btn.sm.primary', { href: `#/lesson/${encodeURIComponent(l.id)}/1` }, '練習する'),
         h('a.btn.sm', { href: `#/edit/${encodeURIComponent(l.id)}` }, '区間・内容を編集'))))) : h('p.empty', 'まだ登録した教材はありません。')));
@@ -83,7 +83,7 @@ export async function newLessonView(root, app) {
       app.navigate(`#/edit/${encodeURIComponent(lesson.id)}?new=1`);
     },
   },
-  h('a.back', { href: '#/mine' }, '‹ 自分の教材'),
+  h('a.back', { href: '#/mine' }, '自分の教材'),
   h('h1', '教材を登録'),
   field('タイトル *', f.title),
   field('日本語タイトル', f.titleJa),
@@ -95,7 +95,7 @@ export async function newLessonView(root, app) {
   h('div.field', h('span.fl', 'チャンクの分け方'), modeRow, prev),
   field('和訳', f.ja),
   field('単語', f.words),
-  h('div.row', h('button.btn.primary.lg', { type: 'submit' }, '登録して区間を編集する ›')));
+  h('div.row', h('button.btn.primary.lg', { type: 'submit' }, '登録して区間を編集する')));
   root.replaceChildren(form);
 }
 
@@ -118,12 +118,12 @@ export async function editLessonView(root, id, query, app) {
   const playBtn = h('button.btn.round.primary', { type: 'button', onclick: () => { p.range = null; p.toggle(); } }, '▶');
   const rateSel = h('select', { onchange: e => p.setRate(+e.target.value), 'aria-label': '再生速度' }, [0.5, 0.75, 1, 1.25].map(r => h('option', { value: r, selected: r === 1 }, `${r}x`)));
   const tapBtn = h('button.btn.lg.tap', { type: 'button', onclick: () => tap() }, '✂ ここで区切る');
-  const tapToggle = h('button.btn', { type: 'button', onclick: () => toggleTap() }, '⏱ タップで区切るモード');
+  const tapToggle = h('button.btn', { type: 'button', onclick: () => toggleTap() }, 'タップで区切るモード');
   const list = h('div.edit-list');
 
   function toggleTap() {
     tapMode = !tapMode;
-    tapToggle.textContent = tapMode ? '■ 区切りモードを終了' : '⏱ タップで区切るモード';
+    setLabel(tapToggle, tapMode ? '■ 区切りモードを終了' : 'タップで区切るモード');
     tapBtn.hidden = !tapMode;
     if (tapMode) {
       const c = L.chunks[sel] || L.chunks[0];
@@ -158,7 +158,7 @@ export async function editLessonView(root, id, query, app) {
       r.classList.toggle('now', !!c && t >= c.start && t < c.end && !p.paused);
     });
   });
-  p.addEventListener('state', () => { playBtn.textContent = p.paused ? '▶' : '⏸'; });
+  p.addEventListener('state', () => { setLabel(playBtn, p.paused ? '▶' : '⏸'); });
 
   const num = (c, k) => {
     const inp = h('input.num', { type: 'number', step: 0.01, min: 0, value: c[k].toFixed(2), 'aria-label': k === 'start' ? '開始（秒）' : '終了（秒）' });
@@ -257,7 +257,7 @@ export async function editLessonView(root, id, query, app) {
   app.setLeaveGuard(() => (dirty ? '保存していない変更があります。移動しますか？' : null));
 
   root.replaceChildren(h('div.page.editor',
-    h('a.back', { href: '#/mine' }, '‹ 自分の教材'),
+    h('a.back', { href: '#/mine' }, '自分の教材'),
     h('h1', '区間と内容の編集'),
     query.new ? h('p.card.note', '区間は文字数から自動で仮に割り当てています。「タップで区切るモード」で音声を聞きながら各チャンクの終わりでボタンを押すか、数値・±0.1ボタンで合わせてください。') : null,
     h('div.editor-player',
@@ -273,12 +273,12 @@ export async function editLessonView(root, id, query, app) {
       h('label.field', h('span.fl', '音声ファイルを差し替える'), meta.audio)),
     h('h2', 'チャンク'),
     list,
-    h('div.row', h('button.btn.sm', { type: 'button', onclick: () => { const last = L.chunks[L.chunks.length - 1]; const s = last ? last.end : 0; L.chunks.push({ id: '', en: 'New chunk', ja: '', note: '', start: s, end: Math.min(p.duration || s + 2, s + 2), sentence: last ? last.sentence + 1 : 0 }); mark(); draw(); } }, '＋ チャンクを追加')),
+    h('div.row', h('button.btn.sm', { type: 'button', onclick: () => { const last = L.chunks[L.chunks.length - 1]; const s = last ? last.end : 0; L.chunks.push({ id: '', en: 'New chunk', ja: '', note: '', start: s, end: Math.min(p.duration || s + 2, s + 2), sentence: last ? last.sentence + 1 : 0 }); mark(); draw(); } }, 'チャンクを追加')),
     h('h2', '文ごとの和訳'),
     sentBox,
     h('div.sticky-save',
       saveBtn,
-      h('a.btn', { href: `#/lesson/${encodeURIComponent(L.id)}/1`, onclick: async e => { if (dirty) { e.preventDefault(); await save(); app.navigate(`#/lesson/${encodeURIComponent(L.id)}/1`); } } }, '保存して練習 ›'),
+      h('a.btn', { href: `#/lesson/${encodeURIComponent(L.id)}/1`, onclick: async e => { if (dirty) { e.preventDefault(); await save(); app.navigate(`#/lesson/${encodeURIComponent(L.id)}/1`); } } }, '保存して練習'),
       h('span.grow'),
       h('button.btn.danger.sm', { type: 'button', onclick: async () => { if (await confirmDialog('この教材を削除しますか？（録音は残ります）', '削除')) { dirty = false; await deleteUserLesson(L.id); toast('削除しました'); app.navigate('#/mine'); } } }, '教材を削除'))));
   draw();

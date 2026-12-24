@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:8080/shadowing-studio/#/lesson/s01-morning-routine/5');
     await page.waitForSelector('.shadow-follow', { timeout: 20000 });
-    assert.match(await page.locator('.shadow-follow-text').innerText(), /▶/);
+    assert.match(await page.locator('.shadow-follow-text').innerText(), /再生/);
 
     // A genuine tap starts playback; the current phrase must light up.
     await page.getByRole('button', { name: 'お手本だけで練習' }).click();

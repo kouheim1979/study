@@ -31,7 +31,7 @@ export async function recordingsView(root) {
           h('div.t', fmtDate(r.createdAt)),
           h('div.lc-meta',
             h('span.badge', MODE_LABEL[r.mode] || r.mode),
-            h('span', `⏱ ${fmtTime(r.duration)}`),
+            h('span', `${fmtTime(r.duration)}`),
             reviewsCount.get(r.id) ? h('span.badge.c-good', `添削 ${reviewsCount.get(r.id)}件`) : null))))))) : h('p.empty', 'まだ録音はありません。教材の「リピート」「シャドー」で録音できます。')));
 }
 
@@ -93,7 +93,7 @@ export async function recordingDetailView(root, id, app) {
   }, '添削依頼ファイルを書き出す');
 
   root.replaceChildren(h('div.page',
-    h('a.back', { href: '#/recordings' }, '‹ 録音一覧'),
+    h('a.back', { href: '#/recordings' }, '録音一覧'),
     h('h1', L.title),
     h('p.small', `${fmtDate(rec.createdAt)}・${MODE_LABEL[rec.mode] || rec.mode}・${fmtTime(rec.duration)}${rec.sync && rec.sync.rate !== 1 ? `・速度 ${Math.round(rec.sync.rate / (L.kind === 'sample' ? (L.appPlaybackRateAt1x || 1.08) : 1) * 100) / 100}x` : ''}`),
     !lesson ? h('p.warn', 'この録音の教材がこの端末にありません（お手本との聞き比べはできません）。') : null,
@@ -102,7 +102,7 @@ export async function recordingDetailView(root, id, app) {
       h('p.small', `添削日 ${fmtDate(rv.reviewedAt || rv.importedAt)}・コメント ${rv.comments.length}件`),
       Object.keys(rv.scores || {}).length ? h('div.scores', SCORE_KEYS.filter(([k]) => rv.scores[k]).map(([k, label]) => h('span.score', `${label} ${'★'.repeat(rv.scores[k])}${'☆'.repeat(5 - rv.scores[k])}`))) : null,
       rv.overall ? h('p.overall', rv.overall) : null,
-      h('p.hint', '下のチャンク一覧で、コメントの付いた箇所を「▶ 自分」「▶ お手本」で聞き直せます。'))),
+      h('p.hint', '下のチャンク一覧で、コメントの付いた箇所を「自分」「お手本」で聞き直せます。'))),
     h('div.card', h('h3', '聞き比べ'), current.el),
     h('div.card',
       h('h3', '保存・添削'),
